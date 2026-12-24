@@ -17,7 +17,7 @@ import {registerAutomation} from './automation.js'
 import {localFiles,archiveDraft} from './local-files.js'
 import {layeredExample} from './layer-example.js'
 import {impactExample} from './impact-example.js'
-import {curveExample,sequenceExample,productionExample} from './example.js'
+import {auroraExample,curveExample,sequenceExample,productionExample} from './example.js'
 import {desk} from './desk.js'
 import {slate} from './slate.js'
 import {workbench} from './workbench.js'
@@ -28,10 +28,15 @@ if(startDefault){
  try{window.history.replaceState(window.history.state,'',editorURL.href)}catch{}
 }
 const sampleName=editorURL.searchParams.get('example')
-const example=['curves','shared','production','details','docking','impact','layered','stack'].includes(sampleName)
+const examples={
+ curves:()=>curveExample(false),shared:()=>curveExample(true),
+ production:productionExample,details:productionExample,docking:productionExample,
+ impact:impactExample,layered:()=>layeredExample(false),stack:()=>layeredExample(true),aurora:auroraExample
+}
+const example=Object.hasOwn(examples,sampleName)?examples[sampleName]:null
 const localKey=sampleName==='production'?'flux-production-v1':example?'flux-niagara-'+sampleName+'-v1':'flux-studio-v1'
 function restore(){
-  try{return validate(JSON.parse(localStorage.getItem(localKey)))}catch{return ['stack','layered'].includes(sampleName)?layeredExample(sampleName==='stack'):sampleName==='impact'?impactExample():['production','details','docking'].includes(sampleName)?productionExample():example?curveExample(sampleName==='shared'):preset()}
+ try{return validate(JSON.parse(localStorage.getItem(localKey)))}catch{return example?example():preset()}
 }
 const st=new Studio(restore())
 const ui={tab:'timeline',inspection:'emitter',focusOnly:true,channel:'size',list:['size','alpha','speed'],visible:['size','alpha','speed'],point:null,yMin:0,yMax:1,graphTarget:'size',library:false,fold:{},solo:null,time:0,playing:true,grid:false,orbit:false,speed:1,raised:false}
@@ -331,6 +336,10 @@ if(['stack','layered'].includes(sampleName)&&st.e.scripts.some(a=>a.id==='grain'
  ui.time=Math.min(108/st.p.sequence.fps,st.p.duration-.0001)
  ui.playing=false;ui.initialGroup='script-grain';ui.leftTab='user'
  for(const key of ['Energy','Pulse'])ui.fold['value_'+key]=false
+}
+if(sampleName==='aurora'&&st.e.id==='glow'){
+ ui.initialGroup='initialize'
+ Object.assign(view.cam,{pitch:.09,yaw:.08,zoom:1.28})
 }
 const wb=api.workbench=workbench(api);wb.mount()
 api.slate=slate(api)

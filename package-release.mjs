@@ -15,7 +15,7 @@ function include(path){
    }
  }else if(info.isFile())files['SwarmFX/'+path]=fs.readFileSync(path)
 }
-for(const name of ['README.md','GUIDE.md','docs/images/niagara.jpg','docs/images/material.jpg','NIAGARA-PARITY.md','WORKSPACES.md','WINDOWS.md','Open-Docking.cmd','DETAILS.md','Open-Details.cmd','Open-Production.cmd','package.json','package-lock.json','build.mjs','build-cli.mjs','build-vfx.mjs','resources/vfx','cli.mjs','public','wrangler.jsonc','package-release.mjs','serve.mjs','eslint.config.mjs','Open-Niagara.cmd','Open-WebGPU.cmd','Open-Shared-Curves.cmd','.gitignore','src','tests','examples','native','dist'])include(name)
+for(const name of ['README.md','GUIDE.md','docs/images/aurora-niagara.jpg','docs/images/material.jpg','NIAGARA-PARITY.md','WORKSPACES.md','WINDOWS.md','Open-Docking.cmd','DETAILS.md','Open-Details.cmd','Open-Production.cmd','package.json','package-lock.json','build.mjs','build-cli.mjs','build-vfx.mjs','resources/vfx','cli.mjs','public','wrangler.jsonc','package-release.mjs','serve.mjs','eslint.config.mjs','Open-Niagara.cmd','Open-WebGPU.cmd','Open-Shared-Curves.cmd','.gitignore','src','tests','examples','native','dist'])include(name)
 const html='SwarmFX/dist/index.html'
 files[html]=Buffer.from(files[html].toString('utf8').replace(/\/\*LOCAL_SLATE_BEGIN\*\/[\s\S]*?\/\*LOCAL_SLATE_END\*\//g,''))
 assert.ok(!/--sl-Body:url|\/\*LOCAL_SLATE_BEGIN\*\/|--sl-Check:url/.test(files[html].toString('utf8').split('</style>',1)[0]),'Local editor brushes must not ship in the zip')

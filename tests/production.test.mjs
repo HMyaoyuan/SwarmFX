@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import 'fake-indexeddb/auto'
 import {Studio} from '../src/actions.js'
+import {auroraExample} from '../src/example.js'
 import {actors,actor,activeLevel,animatable,frameLevel,checkMaterial,newMaterial} from '../src/authoring.js'
 import {ops,graphFn,curveAt} from '../src/math.js'
 import {curveTemplates,keyModes} from '../src/curve-presets.js'
@@ -19,6 +20,19 @@ const rows=[],near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,a+' ≠ '+b)
 const start=()=>new Studio(preset('basic'))
 const pass=(group,key,test,details={})=>rows.push({group,key,test,...details})
 const round=p=>validate(JSON.parse(JSON.stringify(p)))
+test('AuroraTrail uses only built-in modules, editable position keys and independent emitter stacks',()=>{
+ const p=auroraExample()
+ assert.deepEqual(p.emitters.map(e=>e.kind),['smoke','ribbon','sprite'])
+ assert.equal(p.library.length+p.plugins.length+p.scripts.length,0)
+ for(const e of p.emitters){
+  assert.equal(e.scripts.length,0)
+  assert.ok(e.modules.includes('render')&&e.modules.includes('noise'))
+  for(const axis of ['x','y','z'])assert.equal(e.curves[axis].points.length,25)
+  const table=bake(e,p,1)
+  assert.ok(table.every(Number.isFinite))
+ }
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p)
+})
 test('all declared level templates and actor kinds can be saved, reopened, edited and undone',()=>{
  for(const template of ['empty','basic','studio']){
    const s=start()

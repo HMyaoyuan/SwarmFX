@@ -6,10 +6,9 @@ SwarmFX 是一款轻量的 WebGPU 特效引擎。熟悉 UE 的特效师可以沿
 
 你和 Agent 可以一起编辑同一份本机工程。先在网页里逐帧验证，再让 Agent 通过[本机 UE 桥接工具](native/README.md)把支持的发射器参数和序列同步到 UE。
 
+## [Niagara 系统](https://vfx.swarming.cn/?example=aurora&workspace=niagara)
 
-## [Niagara 系统](https://vfx.swarming.cn/?example=stack&workspace=niagara)
-
-![潮汐特效在单个发射器中叠加两层噪声，按粒子生命周期调节大小、透明度和速度](docs/images/niagara.jpg)
+![NS_AuroraTrail 的系统概览和时间轴，三个发射器分别控制极光、光带和金色火花](docs/images/aurora-niagara.jpg)
 
 ## [材质编辑器](https://vfx.swarming.cn/?example=production&workspace=material)
 
