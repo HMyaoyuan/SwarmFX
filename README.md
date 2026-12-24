@@ -16,6 +16,32 @@
 
 **本机小图标**　已有 UE 安装的用户可以在「工具 → 加载本机 UE 小图标」中选择安装目录下的 `Engine` 文件夹。浏览器请求只读访问，SwarmFX 仅按固定清单读取 Slate 和 Niagara 的图标，并在本浏览器中缓存它们。找不到的图标使用内置图形。可在同一菜单清除缓存。左上角始终使用独立的 SwarmFX 标识。
 
+## 特效资源
+
+[母材质](https://vfx.swarming.cn/?library=masters) · [实例](https://vfx.swarming.cn/?library=variants) · [烟雾与火焰](https://vfx.swarming.cn/?library=fire) · [噪声与流场](https://vfx.swarming.cn/?library=field)
+
+按 `Ctrl + 空格` 打开内容侧滑菜单，点「特效资源」。内置 105 张贴图、13 个可编辑的母材质和 19 个实例。单击选择，双击执行当前高亮操作，右击可下载原图或创建材质实例。支持在全部分组中搜索中文、英文和资产名。
+
+- **给粒子换图**　在 Niagara 选中发射器，进入「渲染器 → 特效贴图」。选择素材并点击「用于…」，会将该发射器切换为精灵并采用推荐的叠加或透明混合。WebGPU 加载原图并做双线性采样，CPU 和载入期间使用内嵌的兼容遮罩。数据贴图用红通道作为精灵遮罩。
+- **搭建材质**　将贴图拖到材质图，或在 Texture Sample 细节里选「特效贴图」。用 A 读取烟雾、刀光等轮廓，用线性 R 读取噪声或渐变。Flow 的 RG 是以 0.5 为中心的双向流场。每张卡片标有分辨率和通道。
+- **制作实例**　打开 `M_FX_Master` 或 `M_FX_MasterAlpha`，创建实例。主图通道参数 0 表示 A，1 表示 R。可分别调整主图、遮罩、RG 扭曲和溶解噪声的平铺及速度，设置亮边、颜色和透明度。实例中的纹理按钮可直接替换参数，取消覆盖可恢复继承。平面特效支持「显示 → 深色特效背景」。
+- **序列帧**　`M_FX_Flipbook` 自带一张 4×4 冲击波图集。播放顺序从左上角逐行向右。替换自己的透明图集后可调整行列数、帧率和起始帧。直接将图集作为普通精灵使用会显示整张图，动画请用序列帧材质。
+- **组合效果**　关卡选中网格体或 Niagara 对象，点击资源面板中的「应用到…」。Niagara 对象材质影响该对象在关卡中的全部粒子层。Niagara 单独预览使用发射器自己的精灵贴图。
+- **带走工程**　网站按分组读取同域资源包，加入工程时自动收集贴图和父材质。保存的 `.swarmfx.json` 和工程 ZIP 内含用到的 PNG。重复添加会复用现有资源，保留已编辑的值。
+
+运行 `swarmfx catalog /vfx` 查询键名和操作示例。以下批次为默认工程加入蓝焰实例、替换主图、调整发光并将烟雾分配给一个发射器。实际操作前先读工程确认 ID。网页脚本应使用 `await window.SwarmFX.apply(actions, revision)` 等待资源载入。
+
+```json
+[
+  {"op":"vfx","target":"material","key":"BlueFire"},
+  {"op":"vfx","target":"sample","key":"flame_03","material":"sfx_mat_BlueFire","node":"mainTex"},
+  {"op":"materialOverride","id":"sfx_mat_BlueFire","node":"gain","value":5},
+  {"op":"vfx","target":"sprite","key":"smoke_07","emitter":"em1"}
+]
+```
+
+[Kenney Particle Pack](https://kenney.nl/assets/particle-pack) 的 80 张原图与 [RPicster](https://github.com/RPicster/Godot-particle-and-vfx-textures) 的 12 张原图按 CC0 提供。其余 13 张由本项目生成，包括 6 张可平铺的噪声与流场、6 张遮罩或渐变以及 1 张序列图集。材质图由 SwarmFX 实现，不包含 UE 的二进制材质资产。可查阅[来源、许可与重建说明](resources/vfx/CREDITS.md)。
+
 ## 文件、隐私与冲突处理
 
 - 公共站点提供静态编辑器、使用指南、CC0 环境图和命令行下载。工程、草稿与导入的资源由本机保存。站点没有工程上传、云同步或模型推理接口。外部智能体的数据处理方式取决于所用服务及其配置。
@@ -34,6 +60,7 @@ swarmfx init scene.swarmfx.json
 swarmfx read scene.swarmfx.json --summary
 swarmfx read scene.swarmfx.json --path /emitters/0
 swarmfx catalog /fields
+swarmfx catalog /vfx/examples
 swarmfx catalog /production/actions
 swarmfx details scene.swarmfx.json --id peach
 swarmfx check scene.swarmfx.json
@@ -89,6 +116,7 @@ npm start
 | `npm run lint` | 静态检查 |
 | `npm test` | 工程、曲线、材质、事件、文件冲突、CLI 与 MCP 测试 |
 | `npm run test:gpu` | 使用 Dawn 在本机 GPU 上执行计算、回读粒子、比较视口像素和检查缩略图 |
+| `node build-vfx.mjs` | 从归档原图离线重建特效资源，核对来源并生成 PNG 哈希清单 |
 | `npm run package:local` | 生成含离线编辑器、命令行和工程源码的私有归档 |
 | `npm run build:local` | 可选。读取本机 UE 源码配置和界面资源，产物只用于本机检查 |
 | `npm run deploy` | 使用已授权的 Cloudflare 账户构建并发布白名单中的静态文件 |

@@ -1,3 +1,5 @@
+import {textureByKey} from './vfx-catalog.js'
+import {bytesFor,isLibraryTexture} from './vfx-media.js'
 import {decodeProject,encodeProject,toBase64,fromBase64} from './project-file.js'
 import {poseAt} from './movie.js'
 import * as T from 'three/webgpu'
@@ -34,7 +36,11 @@ async function store(id,files){
 }
 async function getSource(asset){
  if(sources.has(asset.id))return sources.get(asset.id)
- const files=await store(asset.id)
+ let files=await store(asset.id)
+ if(!files&&isLibraryTexture(asset)){
+  files={[asset.file]:await bytesFor(asset.library)}
+  await store(asset.id,files)
+ }
  if(!files)throw Error('本机缺少 '+asset.name+'，请导入包含资源的项目包')
  sources.set(asset.id,files);return files
 }
@@ -99,7 +105,11 @@ export async function importFiles(files,validate){
     await store(next,part);sources.set(next,part)
   }
   for(const level of project.production.levels)for(const a of level.actors)if(a.asset)a.asset=mapping.get(a.asset)
-  for(const mat of project.production.materials)for(const n of mat.nodes)if(n.type==='TextureSample'&&n.value)n.value=mapping.get(n.value)||''
+  for(const e of project.emitters)if(e.spriteAsset)e.spriteAsset=mapping.get(e.spriteAsset)
+  for(const mat of project.production.materials)for(const n of mat.nodes)if(n.type==='TextureSample'&&n.value){
+   n.value=mapping.get(n.value)||''
+   if(mat.parent&&Object.hasOwn(mat.overrides,n.id))mat.overrides[n.id]=n.value
+  }
   return {project}
  }
  const names=Object.keys(data),filesOf=list=>names.find(n=>list.includes(ext(n)))
@@ -111,7 +121,7 @@ export async function importFiles(files,validate){
  return {asset}
 }
 export async function loadAsset(asset){
- if(!media.has(asset.id))media.set(asset.id,load(asset))
+ if(!media.has(asset.id))media.set(asset.id,load(asset).catch(e=>{media.delete(asset.id);throw e}))
  return media.get(asset.id)
 }
 async function load(asset){
@@ -132,8 +142,22 @@ export async function parseAsset(asset,files){
  })
  try{
    if(asset.kind==='texture'){
+    if(isLibraryTexture(asset)&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas==='function'){
+     const {size}=textureByKey.get(asset.library)
+     const image=await createImageBitmap(new Blob([data],{type:'image/png'}),{colorSpaceConversion:'none'})
+     const canvas=new OffscreenCanvas(size,size),ctx=canvas.getContext('2d')
+     try{
+      if(image.width!==size||image.height!==size)throw Error('内置贴图尺寸不符 '+asset.name)
+      ctx.drawImage(image,0,0)
+     }finally{image.close?.()}
+     const pixels=new Uint8Array(ctx.getImageData(0,0,size,size).data.buffer)
+     const tex=new T.DataTexture(pixels,size,size)
+     tex.flipY=true;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter
+     tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=asset.linear?T.NoColorSpace:T.SRGBColorSpace;tex.needsUpdate=true
+     return {texture:tex,canvas}
+    }
     const tex=await new T.TextureLoader().loadAsync(url(data,'image/'+(type==='jpg'?'jpeg':type)))
-    tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;return {texture:tex}
+    tex.colorSpace=asset.linear?T.NoColorSpace:T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;return {texture:tex}
    }
    let scene,animations=[]
    const buf=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)

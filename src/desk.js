@@ -1,3 +1,7 @@
+import {shelfState,renderVfx} from './vfx-drawer.js'
+import {bytesFor} from './vfx-media.js'
+import {folders,textureByKey,materialByKey,materialId} from './vfx-catalog.js'
+import {prepareVfx,libraryPreview} from './vfx-materials.js'
 import {assetDrawer} from './asset-drawer.js'
 import {bindInstance} from './instance-editor.js'
 import {editorURL} from './editor-url.js'
@@ -185,7 +189,50 @@ export function desk(api){
  }
  const shelf=document.createElement('section');shelf.id='niShelf';shelf.hidden=true;$('#app').append(shelf)
  bindInstance(root,api,graph.current)
+ let library,stopShelf
+ const initialSection=editorURL.searchParams.get('library')
+ if(!window.frameElement&&(initialSection==='masters'||initialSection==='variants'||Object.hasOwn(folders,initialSection))){
+  library=shelfState(initialSection);drawer='content'
+ }
+ async function useVfx(key,action,point){
+   const rev=st.rev,m=materialByKey.get(key),spec=m||textureByKey.get(key)
+   if(!spec)throw Error('未知特效资源')
+   if(action==='download'){
+    if(m)throw Error('请选择贴图')
+    api.download(spec.name+'.png',new Blob([await bytesFor(key)],{type:'image/png'}))
+    return
+   }
+   const a={op:'vfx',key,target:m?'material':action}
+   if(action==='assign')a.actor=actor()?.id
+   if(action==='sprite')a.emitter=st.selected
+   if(action==='sample'||action==='replace'){
+    a.target='sample';a.material=graph.current().id
+    if(action==='replace')a.node=library?.node
+    else if(point){a.x=point[0];a.y=point[1]}
+   }
+   const origin=library
+   await prepareVfx([a])
+   if(origin!==library||st.rev!==rev)throw Error('工程或资源面板已变化，请重新选择')
+   apply([a],'使用特效资源 · '+spec.title,rev)
+   if(action==='instance'){
+    preview=['Shield','Fresnel','Dissolve'].includes(m.parent||key)?'sphere':'plane'
+    run('miCreate:'+materialId(key));return
+   }
+   if(action==='open'){
+    preview=['Shield','Fresnel','Dissolve'].includes(m.parent||key)?'sphere':'plane'
+    library=null;material=materialId(key);api.dock?.session.edit(material);workspace('material')
+   }else{
+    toast((action==='sprite'?'已应用到 '+st.e.name+' · ':action==='assign'?'已应用到 '+actor().name+' · ':action==='replace'?'已替换 · ':'已加入工程 · ')+spec.name)
+    if(['replace','sample','assign'].includes(action)){drawer='';library=null;sync()}
+   }
+ }
  function showShelf(panel){
+   stopShelf?.();stopShelf=null
+   if(library){
+    const target=actor()
+    stopShelf=renderVfx(panel,library,{mode,menu,run,actor:target&&!sample()&&[...primitives,'model','rig','fx'].includes(target.kind)?target:null,emitter:st.e,graph:graph.current(),render:(el,p)=>stage?.thumbnails.populate(el,p)})
+    return
+   }
    panel.innerHTML=assetDrawer(st.p)
    panel.querySelector('[data-asset-search]').oninput=e=>{
      for(const el of panel.querySelectorAll('.wdTile'))el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase())
@@ -197,10 +244,10 @@ export function desk(api){
     const id=el.dataset.act.split(':')[1]
     menu([['wdMat:'+id,'disc','打开'],['miCreate:'+id,'plus','创建材质实例'],['miAssign:'+id,'check','应用到选中的关卡对象']],{getBoundingClientRect:()=>({left:e.clientX,top:e.clientY,bottom:e.clientY})})
    }
-   requestAnimationFrame(()=>stage?.thumbnails.populate(panel,st.p))
+   requestAnimationFrame(()=>{if(!library&&drawer==='content')stage?.thumbnails.populate(panel,st.p)})
  }
  document.addEventListener('swarmfx-environment-ready',()=>{
-   if(stage&&drawer==='content')stage.thumbnails.populate(root.hidden?shelf:$('#wdLower'),st.p)
+   if(stage&&drawer==='content')stage.thumbnails.populate(root.hidden?shelf:$('#wdLower'),library?libraryPreview():st.p)
  })
  let linked=null
  const evaluates=()=>drawer==='tracks'||!!linked
@@ -216,6 +263,7 @@ export function desk(api){
   sq.lock(mode==='level'&&evaluates(),linked?.cutLock)
  }
  function sync(){
+  if(drawer!=='content'){stopShelf?.();stopShelf=null;library=null}
   if(!w().materials.some(m=>m.id===material))material=w().materials[0].id
   if(!actor())chosen=level().actors.find(a=>a.kind==='fx')?.id||level().actors[0]?.id||''
   if(mode==='mesh'&&!sample()&&!level().actors.some(a=>a.id===previewId))mode='level'
@@ -324,7 +372,7 @@ export function desk(api){
    levels:[['wdNew:level','plus','新建关卡'],['wdNew:copy','copy','复制当前关卡'],'-',...w().levels.map(l=>['wdLevel:'+l.id,mark(l.id===w().level),l.name])],
    cameras:[['wdCam:perspective','box','透视'],['wdCam:top','axis-3d','顶视方向'],['wdCam:front','axis-3d','前视方向'],['wdCam:right','axis-3d','右视方向'],'-',...level().actors.filter(a=>a.kind==='camera').map(a=>['wdCam:'+a.id,'camera',a.name]),['wdAdd:camera','plus','添加电影摄像机']],
    shading:[['wdLit','sun','光照'],['wdWire','grid-2x2','切换线框']],
-   show:mode==='material'||mode==='mesh'?[['wdToggle:environment',mark(stage?.manual.environment),'显示环境'],['wdToggle:floor',mark(stage?.manual.floor),'显示地板']]:[['wdToggle:grid',mark(stage?.manual.grid),'网格'],['wdToggle:helpers',mark(stage?.manual.helpers),'光源和相机图标'],['wdToggle:showFX',mark(stage?.manual.showFX),'粒子系统']],
+   show:mode==='material'||mode==='mesh'?[...(mode==='material'&&preview==='plane'&&graph.current().library?[['wdToggle:darkBackdrop',mark(stage?.manual.darkBackdrop),'深色特效背景'],'-']:[]),['wdToggle:environment',mark(stage?.manual.environment),'显示环境'],['wdToggle:floor',mark(stage?.manual.floor),'显示地板']]:[['wdToggle:grid',mark(stage?.manual.grid),'网格'],['wdToggle:helpers',mark(stage?.manual.helpers),'光源和相机图标'],['wdToggle:showFX',mark(stage?.manual.showFX),'粒子系统']],
    view:[['wdFrame','focus','聚焦所选 F'],['wdCam:perspective','rotate-ccw','恢复透视视图'],['wdMenu:show','eye','显示选项'],['wdBackground','palette','环境底色'],['wdScreenshot','camera','保存视口截图']],
    create:[['wdNew:level','mountain','关卡'],['wdNew:mat','disc','材质'],['miCreate','disc','材质实例'],['wdAdd:fx','atom','Niagara 系统实例'],['wdRig','bone','机械翼'],['wdImport','file-up','导入文件']],
    help:[['wdHelp','book-open','关卡操作指南'],['help','atom','Niagara 操作指南'],['api','braces','AI 与指令']]
@@ -377,6 +425,10 @@ export function desk(api){
   if(op.startsWith('mg'))return graph.handle(op,k,x,anchor)
   const a=actor()
   switch(op){
+   case 'vfxShelf':case 'vfxSprites':case 'vfxPick':
+    library=shelfState(op==='vfxShelf'?'masters':'fire',op==='vfxPick'?k:undefined);drawer='content';sync();break
+   case 'vfxBack':library=null;sync();break
+   case 'vfxUse':useVfx(k,x).catch(e=>toast(e.message));break
    case 'workspace':workspace(k);break
    case 'wdMenu':menu(menus(k),anchor);break
    case 'wdObject':componentOnly=k==='component';propertySearch='';inspector();$('#wdProps').scrollTop=0;break
@@ -408,7 +460,12 @@ export function desk(api){
    case 'wdDup':if(a){const {id,kind,...v}=a;add(kind,{...v,x:v.x+75,name:v.name+' 副本'},'复制 Actor')}break
    case 'wdDelete':if(sample()){workspace('level');break}if(a){mode='level';apply([{op:'actor',id:a.id,remove:true}],'移除 '+a.name)}break
    case 'wdDrawer':if(k==='none'&&document.body.dataset.pane==='sequencer'){api.dock.closePane();break}drawer=drawer===k||k==='none'?'':k;sync();break
-   case 'wdMat':material=k;api.dock?.session.edit(k);workspace('material');break
+   case 'wdMat':{
+    material=k
+    const lib=graph.current().library
+    if(lib)preview=['Shield','Fresnel','Dissolve'].includes(lib)?'sphere':'plane'
+    api.dock?.session.edit(k);workspace('material');break
+   }
    case 'wdModel':pick(k);workspace('mesh');break
    case 'wdLevel':apply([{op:'level',id:k}],'切换关卡');workspace('level');break
    case 'wdShape':preview=k;sync();break
@@ -466,7 +523,7 @@ export function desk(api){
   if(act){e.preventDefault();if(!e.repeat||act==='back'||act==='next')run(act)}
   return true
  }
- return {start,sync,tick,workspace,handle,keydown,mode:modeName,
+ return {start,sync,tick,workspace,handle,keydown,mode:modeName,dropTexture:(key,point)=>useVfx(key,'sample',point).catch(e=>toast(e.message)),
   timeline:()=>mode==='level'&&drawer==='tracks'?{time:ui.time,playing:ui.playing,cutLock:sq.info().cutLock}:null,
   record:canvas=>{if(mode==='level'&&drawer==='tracks'&&document.body.dataset.pane==='sequencer')sq.recordFrame(canvas)},
   followTime:()=>{

@@ -68,7 +68,7 @@ export function materialGraph(api,current,sync,shape){
  }
  function toolbar(){
    if(current().parent)return cmd('miHierarchy','git-fork','层次结构','层次结构')+cmd('wdMat:'+current().parent,'external-link','打开父材质','父材质')+cmd('miCreate:'+current().id,'plus','创建子材质实例','创建子实例')+cmd('mgAssign','check','应用到选中的关卡对象','应用到选择')
-   return cmd('miCreate:'+current().id,'disc','创建材质实例','创建实例')+cmd('mgApply','badge-check','应用并保存','应用')+cmd('mgFit','scan','适配整个图表','适配')+cmd('mgMenu','plus','添加表达式','添加表达式')+cmd('mgPalette','list-tree','调色板','调色板',open?'blue':'')+cmd('mgStats','table-2','统计数据','统计数据',stats?'blue':'')+cmd('mgPreview','eye',preview?'停止预览节点':'开始预览节点',preview?'停止预览':'预览节点',preview?'blue':'')+cmd('mgAssign','check','应用到选中的关卡对象','应用到选择')
+   return cmd('vfxShelf','library','浏览特效资源','特效资源')+cmd('miCreate:'+current().id,'disc','创建材质实例','创建实例')+cmd('mgApply','badge-check','应用并保存','应用')+cmd('mgFit','scan','适配整个图表','适配')+cmd('mgMenu','plus','添加表达式','添加表达式')+cmd('mgPalette','list-tree','调色板','调色板',open?'blue':'')+cmd('mgStats','table-2','统计数据','统计数据',stats?'blue':'')+cmd('mgPreview','eye',preview?'停止预览节点':'开始预览节点',preview?'停止预览':'预览节点',preview?'blue':'')+cmd('mgAssign','check','应用到选中的关卡对象','应用到选择')
  }
  function details(){
   if(current().parent)return ''
@@ -94,7 +94,7 @@ export function materialGraph(api,current,sync,shape){
   <div class="scroll mgDetails">${tab==='params'?grouped||'<p class="wdNote">添加参数节点后在此编辑。</p>':tab==='overview'?m.nodes.map(n=>cmd('mgSelect:'+n.id,'square-function',n.name,esc(label(n))+' · '+esc(n.name),'moduleItem')).join(''):`
    <div class="stageStrip">${esc(label(n))}</div>
    ${t==='Output'?field('name','名称',m.name)+nativeFields:
-    (native.some(f=>f.prop==='name')?'':field('nodeName','节点名称',n.name))+functionField+legacyValue+legacyConstants+nativeFields+(t==='TextureSample'?cmd('wdImport','file-up','导入纹理','导入纹理'):'')+cmd('mgDelete','trash-2','删除所选节点','删除节点')+cmd('mgSelect:'+m.nodes.find(n=>n.type==='Output').id,'disc','材质属性','材质属性')}`}
+    (native.some(f=>f.prop==='name')?'':field('nodeName','节点名称',n.name))+functionField+legacyValue+legacyConstants+nativeFields+(t==='TextureSample'?cmd('wdImport','file-up','导入纹理','导入纹理')+cmd('vfxPick:'+n.id,'library','从特效资源替换纹理','特效贴图'):'')+cmd('mgDelete','trash-2','删除所选节点','删除节点')+cmd('mgSelect:'+m.nodes.find(n=>n.type==='Output').id,'disc','材质属性','材质属性')}`}
    </div>`
  }
  function fit(){
@@ -210,6 +210,13 @@ export function materialGraph(api,current,sync,shape){
     <div id="mgLibrary"></div><button data-act="mgPalette" id="mgSide">调色板</button>
     ${stats?`<section class="mgStats"><div class="dockTitle"><b>${icon('table-2',14)}统计数据</b><span class="grow"></span>${cmd('mgStats','x','关闭统计')}</div><div class="scroll">表达式　${m.nodes.length}<br>连接　${count}<br>纹理采样　${m.nodes.filter(n=>n.type==='TextureSample').length}<br>着色模型　${m.shading==='lit'?'Default Lit':'Unlit'}<br>混合模式　${m.blend}</div></section>`:''}`
    const surface=$('#mgCanvas'),local=e=>[(e.clientX-surface.getBoundingClientRect().x-pan.x)/pan.z,(e.clientY-surface.getBoundingClientRect().y-pan.y)/pan.z]
+   surface.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-swarmfx-texture')){e.preventDefault();e.dataTransfer.dropEffect='copy'}}
+   surface.ondrop=e=>{
+    const key=e.dataTransfer.getData('application/x-swarmfx-texture')
+    if(!key)return
+    e.preventDefault();e.stopPropagation()
+    api.desk.dropTexture(key,local(e).map(v=>Math.round(v/16)*16))
+   }
    if(reset||autoFit)fit();else transform()
    watching?.disconnect();watching?.observe(surface)
    for(const el of $$('.mgNode'))watching?.observe(el)

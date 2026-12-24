@@ -1,3 +1,4 @@
+import {verifyVfx} from './vfx-gpu.mjs'
 // Use the production viewport and post-processing with a real offscreen Dawn texture.
 import {createCanvas,ImageData} from '@napi-rs/canvas'
 import {create,globals} from 'webgpu'
@@ -95,6 +96,7 @@ try{
   }finally{delete globalThis.document}
  }
  assert.equal(stage.inspect().particleBuffers[0].length,st.p.emitters.length)
+ await verifyVfx({stage,st,engine,frame,delta,base,errors})
  const change=(id,values)=>({op:'actor',id,values})
  for(const [id,key,value] of [['fx','visible',false],['fx','size',2],['fx','material','rim'],['sun','intensity',0],['sky','intensity',0],['blue','intensity',0],['mist','density',.18],['inner','material','rim'],['grade','exposure',-2],['grade','contrast',.55],['grade','saturation',0],['grade','vignette',.95],['grade','bloom',0],['grade','threshold',4],['grade','visible',false]]){
   await compare('关卡画面',id+'.'+key,[change(id,{[key]:value})],base)

@@ -262,8 +262,12 @@ fn project(p:vec3f)->vec3f{
    let material=u32(U.v[10].x);let uv=abs(v.uv);
    let glow=v.glow*(.18*exp(-d*7.)+.036*exp(-d*3.));
    if(material==4u){
-     let ix=vec2u(clamp((v.uv*vec2f(.5,-.5)+.5)*96.,vec2f(0.),vec2f(95.)));
-     let texel=unpack4x8unorm(pixels[ix.x+96u*ix.y]);
+     let side=u32(round(sqrt(f32(arrayLength(&pixels)))));
+     let st=clamp((v.uv*vec2f(.5,-.5)+.5)*f32(side)-.5,vec2f(0.),vec2f(f32(side-1u)));
+     let lo=vec2u(st);let hi=min(lo+vec2u(1u),vec2u(side-1u));let f=fract(st);
+     let a=mix(unpack4x8unorm(pixels[lo.x+side*lo.y]),unpack4x8unorm(pixels[hi.x+side*lo.y]),f.x);
+     let b=mix(unpack4x8unorm(pixels[lo.x+side*hi.y]),unpack4x8unorm(pixels[hi.x+side*hi.y]),f.x);
+     let texel=mix(a,b,f.y);
      return vec4f(texel.rgb*v.color.rgb*(1.+v.glow*.42),texel.a*v.color.a);
    }
    if(material==1u){intensity=exp(-pow(abs(sqrt(d)-.46),2.)*(450.-softness*355.))+glow;}

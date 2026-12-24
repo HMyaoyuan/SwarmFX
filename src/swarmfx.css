@@ -1,3 +1,20 @@
+.fxBrowser{display:flex;min-height:0;flex:1;background:var(--ue-Recessed)}
+.fxBrowser .fxNav{display:flex;flex-direction:column;align-items:stretch;gap:1px;overflow:auto;min-width:148px;width:clamp(148px,12vw,205px);padding:4px;border-right:3px solid var(--ue-WindowBorder);background:var(--ue-Panel)}
+:is(#app,#desk) .fxNav button{display:flex;flex-shrink:0;align-items:center;justify-content:flex-start;height:25px;gap:7px;padding:0 9px;border-radius:2px;font-size:12px;white-space:nowrap;color:var(--ue-Foreground);background:transparent}
+:is(#app,#desk) .fxNav button:hover{background:var(--ue-Hover)}
+:is(#app,#desk) .fxNav button.selected,:is(#app,#desk) .fxGrid .wdTile[aria-pressed=true]{background:var(--ue-Primary);color:white}
+.fxNav small{margin-left:auto;opacity:.75}.fxNav button:nth-child(2){margin-bottom:5px}
+.fxToolbar .fxCount{color:var(--ue-Foreground);font-size:11px;white-space:nowrap}
+.fxToolbar .fxActions{display:flex;gap:3px}.fxActions button{max-width:185px;overflow:hidden;text-overflow:ellipsis}
+.fxToolbar .searchline{min-width:126px;max-width:225px;flex:1}
+.fxGrid .wdTile img{width:100px;height:100px;object-fit:contain;pointer-events:none}
+:is(#niShelf,#wdLower) .fxGrid .wdTile>span{background:repeating-conic-gradient(#222429 0% 25%,#292b30 0% 50%) 0 0/18px 18px}
+.fxGrid .wdTile b,.fxGrid .wdTile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#desk .miParam .ddValue:has([data-act^="vfxPick:"]){display:flex;gap:4px;align-items:center}
+#desk .miParam .ddValue select{min-width:0;flex:1}
+#desk .miParam .ddValue button{flex:none;width:20px;padding:0}
+#desk[data-drawer=content] #wdLower:has(.fxBrowser),#app #niShelf:has(.fxBrowser){min-height:min(202px,45vh)}
+@media(max-width:870px){.fxToolbar .fxCount,.fxToolbar>b,.fxToolbar>.sep,.fxToolbar>svg{display:none}.fxActions button.label:not(:first-child){font-size:0;gap:0}.fxBrowser .fxNav{min-width:125px}}
 #app #niShelf{position:absolute;inset:auto 0 27px;z-index:18;display:flex;flex-direction:column;min-height:195px;height:32%;background:var(--ue-Panel);border-top:1px solid var(--ue-WindowBorder);box-shadow:0 -8px 20px #0009}
 #app #niShelf[hidden],.wdAssets .wdTile[hidden],.miParam[hidden],body.inWorld #niShelf{display:none!important}
 :is(#wdLower,#niShelf) .wdAssets{display:flex;align-items:flex-start;flex:1;min-height:0;gap:7px;padding:8px;background:var(--ue-Recessed)}

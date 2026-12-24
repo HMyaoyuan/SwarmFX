@@ -1,3 +1,6 @@
+import {retainSpriteMaps,setSpriteMap} from './gpu.js'
+import {loadAsset} from './content.js'
+import {isLibraryTexture} from './vfx-media.js'
 import {chooseIcons,initIcons} from './local-icons.js'
 import {editorURL} from './editor-url.js'
 import {docking} from './docking.js'
@@ -123,7 +126,16 @@ function renderRight(reset=false){
  $('#right').innerHTML=api.slate?.right()||wb.inspect();wb.filters();$('.properties').scrollTop=scroll
  $$('.properties details').forEach(d=>d.addEventListener('toggle',()=>{if(d.isConnected)ui.fold[d.dataset.group]=!d.open}))
 }
+let spriteAssets=new Set()
 function refresh(){
+ const active=new Set(st.p.emitters.filter(e=>e.material==='texture'&&e.spriteAsset).map(e=>e.spriteAsset))
+ retainSpriteMaps(active)
+ for(const a of st.p.production.assets)if(active.has(a.id)&&!spriteAssets.has(a.id)&&isLibraryTexture(a)){
+  loadAsset(a).then(({texture})=>{
+   if(spriteAssets.has(a.id)){setSpriteMap(a,texture);view.invalidate()}
+  }).catch(err=>{spriteAssets.delete(a.id);toast('已使用低分辨率备用图 · '+err.message)})
+ }
+ spriteAssets=active
  $('#projectTitle').textContent=st.p.name
  document.title=st.p.name+' · SwarmFX'
  $('#footInfo').textContent=st.p.emitters.filter(e=>e.enabled).length+' / '+st.p.emitters.length+' 个发射器 · '+Math.round(st.p.quality*100)+'% 采样'

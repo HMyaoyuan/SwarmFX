@@ -6,7 +6,10 @@ import {Studio,catalog} from './src/actions.js'
 import {preset} from './src/model.js'
 import {productionExample} from './src/example.js'
 import {describeDetails} from './src/detail-rules.js'
-import {revisionOf,decodeProject,encodeProject,limit} from './src/project-file.js'
+import {prepareVfx} from './src/vfx-materials.js'
+import {provideVfx,bytesFor,isLibraryTexture} from './src/vfx-media.js'
+import {revisionOf,decodeProject,encodeProject,toBase64,limit} from './src/project-file.js'
+provideVfx(folder=>typeof SWARMFX_PACKS==='undefined'?fs.readFile(new URL('./resources/vfx/'+folder+'.zip',import.meta.url)):Buffer.from(SWARMFX_PACKS[folder],'base64'))
 
 const version='1.0.0'
 const [cmd,path,...flags]=process.argv.slice(2)
@@ -88,7 +91,11 @@ async function tool(name,a={}){
  if(name==='undo')text=(await snapshot(f+'.bak')).text
  else{
   const studio=new Studio(project)
+  await prepareVfx(a.actions)
   studio.apply(a.actions,'CLI')
+  for(const asset of studio.p.production.assets)if(isLibraryTexture(asset)&&!Object.hasOwn(files,asset.id)){
+   files[asset.id]={[asset.file]:toBase64(await bytesFor(asset.library))}
+  }
   text=encodeProject(studio.p,files)
   decodeProject(text)
  }

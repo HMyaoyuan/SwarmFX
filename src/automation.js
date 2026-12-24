@@ -1,3 +1,4 @@
+import {prepareVfx} from './vfx-materials.js'
 import {$} from './ui.js'
 import {describeDetails} from './detail-rules.js'
 import {catalog,localRequest} from './actions.js'
@@ -12,7 +13,10 @@ export function registerAutomation(api){
       read:()=>({...st.read(),workspace:api.desk?.info(),live:clone(api.live?.emitters.find(e=>e.id===st.selected)?._vars||{}),camera:{...api.liveCam}}),catalog:()=>clone(catalog()),
       stats:()=>({...api.view.info(),webMCP:registry,revision:st.rev}),
       layout:params=>api.dock.action(params),workspace:mode=>{if(mode)api.desk.workspace(mode);return api.desk.info()},capture:()=>capture(),inspect:params=>api.view.inspect(params),
-      apply:(a,rev=st.rev)=>{if(!!document.querySelector('dialog[open]'))throw Error('请先关闭正在编辑的对话框');apply(a,'外部工具 · '+a.length+' 条指令',rev);api.view.draw(0,true);return {ok:true,revision:st.rev,selected:st.selected}},
+      apply:(a,rev=st.rev)=>{
+       const commit=()=>{if(!!document.querySelector('dialog[open]'))throw Error('请先关闭正在编辑的对话框');apply(a,'外部工具 · '+a.length+' 条指令',rev);api.view.draw(0,true);return {ok:true,revision:st.rev,selected:st.selected}}
+       return Array.isArray(a)&&a.some(v=>v?.op==='vfx')?prepareVfx(a).then(commit):commit()
+      },
       undo:()=>{api.history(false);return st.read()},redo:()=>{api.history(true);return st.read()},
       playback:({time,playing,speed,cam}={})=>{
         const animation=api.desk?.animationPlayback({time,playing,speed})

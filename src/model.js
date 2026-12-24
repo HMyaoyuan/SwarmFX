@@ -136,6 +136,10 @@ export function validate(raw){
       if(src[k]){if(!Array.isArray(src[k])||!src[k].length||src[k].length>(k==='data'?60000:4608)||src[k].length%(k==='mesh'?9:3)||!src[k].every(v=>Number.isFinite(v)&&Math.abs(v)<=1000))fail('空间数据格式错误');e[k]=src[k]}
     }
     if(src.texture){if(typeof src.texture!=='string'||src.texture.length!==49152||!/^[a-zA-Z0-9+/]+$/.test(src.texture))fail('材质贴图应为 96 × 96 RGBA');e.texture=src.texture}
+    if(src.spriteAsset!==undefined){
+      if(!e.texture||typeof src.spriteAsset!=='string'||!raw.production?.assets?.some(a=>a.id===src.spriteAsset&&a.kind==='texture'))fail('精灵纹理引用无效')
+      e.spriteAsset=src.spriteAsset
+    }
     if(e.material==='texture'&&!e.texture)fail('请先导入精灵贴图')
     if(e.shape==='data'&&!e.data)fail('请先导入点云文件')
     if(e.model==='custom'&&!e.mesh)fail('请先导入 OBJ')

@@ -35,7 +35,17 @@ codex mcp list</pre>
 <p>支持 WebMCP 的浏览器还可以直接操作打开的页面，包括布局、播放、预览截图和粒子读回。网页工具使用数字版本号，文件工具使用内容哈希，两种版本号不能互用。</p>
 <h2>5　查看材质与粒子</h2>
 <p>用 Ctrl + 空格打开内容侧滑菜单。右击材质球选择「创建材质实例」，勾选参数后可覆盖父材质值。Niagara 发射器标题的「…」菜单可以添加 Death 或 Collision 子发射器。关卡与资源可以用「文件 → 导出含资源的工程包」打包。</p>
-<h2>6　预览环境和本机小图标</h2>
+<h2 id="vfx">6　特效资源</h2>
+<p><a href="/?library=masters">13 个母材质</a>　<a href="/?library=variants">19 个材质实例</a>　<a href="/?library=fire">105 张特效贴图</a></p>
+<p>按 Ctrl + 空格，点「特效资源」。搜索烟雾、刀光、法阵、光束、噪声或英文资产名。右击贴图可下载原始 PNG。选中发射器后，点击「用于…」切换到精灵渲染器。若当前打开的是材质图，可把贴图拖进图中，也能从实例的纹理参数旁选图替换。</p>
+<p>从 <code>M_FX_Master</code> 开始做叠加特效，半透明效果可选 <code>M_FX_MasterAlpha</code>。创建实例后，调整主图、流场、遮罩、滚动速度、溶解和亮边。主图通道设为 0 使用 Alpha，设为 1 使用红通道。Flow 的 RG 为线性数据，中心值为 0.5。<code>M_FX_Flipbook</code> 使用从左上角逐行排列的 4×4 序列图集。</p>
+<p>在关卡选中模型或 Niagara 对象，选择母材质或实例并点「应用到…」。关卡对象的材质作用于其全部粒子层。Niagara 单独预览显示发射器贴图。平面特效预览可在「显示」里切换深色背景。保存本机文件时会嵌入使用过的贴图。</p>
+<p>本机智能体使用 <code>swarmfx catalog /vfx</code> 查询清单。命令行自带资源，可以离线操作。例如将以下数组保存为 edits.json，按第 3 节提交。</p>
+<pre>[{"op":"vfx","target":"material","key":"BlueFire"},
+ {"op":"vfx","target":"sample","key":"flame_03","material":"sfx_mat_BlueFire","node":"mainTex"},
+ {"op":"materialOverride","id":"sfx_mat_BlueFire","node":"gain","value":5}]</pre>
+<p>原图来自 <a href="https://kenney.nl/assets/particle-pack" rel="noreferrer">Kenney</a> 和 <a href="https://github.com/RPicster/Godot-particle-and-vfx-textures" rel="noreferrer">RPicster</a>，采用 CC0。其余贴图、母材质和实例由 SwarmFX 制作。<a href="/LICENSES.txt">查看来源和许可</a>。</p>
+<h2>7　预览环境和本机小图标</h2>
 <p>材质、模型和动画预览会自动载入 <a href="https://polyhaven.com/a/quadrangle_sunny" rel="noreferrer">Quadrangle Sunny</a>。这是 Savva Zakharov 为 Poly Haven 制作的 CC0 庭院 HDR。可在视口「显示」菜单开关环境和地板。</p>
 <p>装有 UE 的电脑可在桌面 Chrome 或 Edge 里选择「工具 → 加载本机 UE 小图标」，选安装目录里的 <code>Engine</code> 文件夹，例如 <code>D:/Program Files/Epic Games/UE_5.8/Engine</code>。浏览器会请求该目录的只读权限。编辑器只按固定清单读取 Slate 和 Niagara 图标，不扫描工程，不上传图标，也不保存目录句柄。左上角主标始终独立。图标只保存在本浏览器，可从同一个菜单清除。</p>
 <footer>SwarmFX　·　<a href="/">打开编辑器</a>　·　<a href="/LICENSES.txt">第三方许可</a></footer></main></body></html>

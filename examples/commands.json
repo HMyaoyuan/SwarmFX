@@ -14,6 +14,1572 @@
       "eventColor": "#ffee88"
     }
   },
+  "vfx": {
+    "folders": {
+      "fire": "火焰与烟雾",
+      "impact": "火花与冲击",
+      "energy": "能量与法阵",
+      "trail": "刀光与拖尾",
+      "glow": "光晕与星芒",
+      "lens": "镜头与光束",
+      "field": "噪声与流场",
+      "mask": "渐变与遮罩"
+    },
+    "textures": [
+      {
+        "key": "smoke_01",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 1",
+        "name": "T_FX_Smoke_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_02",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 2",
+        "name": "T_FX_Smoke_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_03",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 3",
+        "name": "T_FX_Smoke_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_04",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 4",
+        "name": "T_FX_Smoke_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_05",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 5",
+        "name": "T_FX_Smoke_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_06",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 6",
+        "name": "T_FX_Smoke_06",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_07",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 7",
+        "name": "T_FX_Smoke_07",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_08",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 8",
+        "name": "T_FX_Smoke_08",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_09",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 9",
+        "name": "T_FX_Smoke_09",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "smoke_10",
+        "folder": "fire",
+        "tags": "烟雾 烟尘 雾气 smoke dust fog",
+        "title": "烟雾 10",
+        "name": "T_FX_Smoke_10",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "flame_01",
+        "folder": "fire",
+        "tags": "火苗 火焰 烈焰 flame fire",
+        "title": "火苗 1",
+        "name": "T_FX_Flame_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "flame_02",
+        "folder": "fire",
+        "tags": "火苗 火焰 烈焰 flame fire",
+        "title": "火苗 2",
+        "name": "T_FX_Flame_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "flame_03",
+        "folder": "fire",
+        "tags": "火苗 火焰 烈焰 flame fire",
+        "title": "火苗 3",
+        "name": "T_FX_Flame_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "flame_04",
+        "folder": "fire",
+        "tags": "火苗 火焰 烈焰 flame fire",
+        "title": "火苗 4",
+        "name": "T_FX_Flame_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "flame_05",
+        "folder": "fire",
+        "tags": "火苗 火焰 烈焰 flame fire",
+        "title": "火苗 5",
+        "name": "T_FX_Flame_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "flame_06",
+        "folder": "fire",
+        "tags": "火苗 火焰 烈焰 flame fire",
+        "title": "火苗 6",
+        "name": "T_FX_Flame_06",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "fire_01",
+        "folder": "fire",
+        "tags": "燃烧 火焰 fire",
+        "title": "燃烧 1",
+        "name": "T_FX_Fire_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "fire_02",
+        "folder": "fire",
+        "tags": "燃烧 火焰 fire",
+        "title": "燃烧 2",
+        "name": "T_FX_Fire_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_01",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 1",
+        "name": "T_FX_Spark_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_02",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 2",
+        "name": "T_FX_Spark_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_03",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 3",
+        "name": "T_FX_Spark_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_04",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 4",
+        "name": "T_FX_Spark_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_05",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 5",
+        "name": "T_FX_Spark_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_06",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 6",
+        "name": "T_FX_Spark_06",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "spark_07",
+        "folder": "impact",
+        "tags": "火花 火星 飞溅 spark hit",
+        "title": "火花 7",
+        "name": "T_FX_Spark_07",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "muzzle_01",
+        "folder": "impact",
+        "tags": "枪口焰 枪火 冲击 muzzle flash",
+        "title": "枪口焰 1",
+        "name": "T_FX_Muzzle_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "muzzle_02",
+        "folder": "impact",
+        "tags": "枪口焰 枪火 冲击 muzzle flash",
+        "title": "枪口焰 2",
+        "name": "T_FX_Muzzle_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "muzzle_03",
+        "folder": "impact",
+        "tags": "枪口焰 枪火 冲击 muzzle flash",
+        "title": "枪口焰 3",
+        "name": "T_FX_Muzzle_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "muzzle_04",
+        "folder": "impact",
+        "tags": "枪口焰 枪火 冲击 muzzle flash",
+        "title": "枪口焰 4",
+        "name": "T_FX_Muzzle_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "muzzle_05",
+        "folder": "impact",
+        "tags": "枪口焰 枪火 冲击 muzzle flash",
+        "title": "枪口焰 5",
+        "name": "T_FX_Muzzle_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "dirt_01",
+        "folder": "impact",
+        "tags": "泥土 碎屑 尘土 dirt debris",
+        "title": "泥土 1",
+        "name": "T_FX_Dirt_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "dirt_02",
+        "folder": "impact",
+        "tags": "泥土 碎屑 尘土 dirt debris",
+        "title": "泥土 2",
+        "name": "T_FX_Dirt_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "dirt_03",
+        "folder": "impact",
+        "tags": "泥土 碎屑 尘土 dirt debris",
+        "title": "泥土 3",
+        "name": "T_FX_Dirt_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "scorch_01",
+        "folder": "impact",
+        "tags": "灼痕 弹痕 爆炸 scorch",
+        "title": "灼痕 1",
+        "name": "T_FX_Scorch_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "scorch_02",
+        "folder": "impact",
+        "tags": "灼痕 弹痕 爆炸 scorch",
+        "title": "灼痕 2",
+        "name": "T_FX_Scorch_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "scorch_03",
+        "folder": "impact",
+        "tags": "灼痕 弹痕 爆炸 scorch",
+        "title": "灼痕 3",
+        "name": "T_FX_Scorch_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "scratch_01",
+        "folder": "impact",
+        "tags": "划痕 破碎 scratch",
+        "title": "划痕 1",
+        "name": "T_FX_Scratch_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "normal"
+      },
+      {
+        "key": "circle_01",
+        "folder": "energy",
+        "tags": "圆环 冲击波 光圈 circle shockwave ring",
+        "title": "圆环 1",
+        "name": "T_FX_Circle_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "circle_02",
+        "folder": "energy",
+        "tags": "圆环 冲击波 光圈 circle shockwave ring",
+        "title": "圆环 2",
+        "name": "T_FX_Circle_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "circle_03",
+        "folder": "energy",
+        "tags": "圆环 冲击波 光圈 circle shockwave ring",
+        "title": "圆环 3",
+        "name": "T_FX_Circle_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "circle_04",
+        "folder": "energy",
+        "tags": "圆环 冲击波 光圈 circle shockwave ring",
+        "title": "圆环 4",
+        "name": "T_FX_Circle_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "circle_05",
+        "folder": "energy",
+        "tags": "圆环 冲击波 光圈 circle shockwave ring",
+        "title": "圆环 5",
+        "name": "T_FX_Circle_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "magic_01",
+        "folder": "energy",
+        "tags": "魔法 法术 法阵 magic spell",
+        "title": "魔法 1",
+        "name": "T_FX_Magic_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "magic_02",
+        "folder": "energy",
+        "tags": "魔法 法术 法阵 magic spell",
+        "title": "魔法 2",
+        "name": "T_FX_Magic_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "magic_03",
+        "folder": "energy",
+        "tags": "魔法 法术 法阵 magic spell",
+        "title": "魔法 3",
+        "name": "T_FX_Magic_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "magic_04",
+        "folder": "energy",
+        "tags": "魔法 法术 法阵 magic spell",
+        "title": "魔法 4",
+        "name": "T_FX_Magic_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "magic_05",
+        "folder": "energy",
+        "tags": "魔法 法术 法阵 magic spell",
+        "title": "魔法 5",
+        "name": "T_FX_Magic_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "twirl_01",
+        "folder": "energy",
+        "tags": "旋涡 漩涡 旋风 twirl vortex",
+        "title": "旋涡 1",
+        "name": "T_FX_Twirl_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "twirl_02",
+        "folder": "energy",
+        "tags": "旋涡 漩涡 旋风 twirl vortex",
+        "title": "旋涡 2",
+        "name": "T_FX_Twirl_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "twirl_03",
+        "folder": "energy",
+        "tags": "旋涡 漩涡 旋风 twirl vortex",
+        "title": "旋涡 3",
+        "name": "T_FX_Twirl_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "symbol_01",
+        "folder": "energy",
+        "tags": "符文 符号 法阵 symbol rune",
+        "title": "符文 1",
+        "name": "T_FX_Symbol_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "symbol_02",
+        "folder": "energy",
+        "tags": "符文 符号 法阵 symbol rune",
+        "title": "符文 2",
+        "name": "T_FX_Symbol_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "slash_01",
+        "folder": "trail",
+        "tags": "刀光 斩击 剑气 slash arc",
+        "title": "刀光 1",
+        "name": "T_FX_Slash_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "slash_02",
+        "folder": "trail",
+        "tags": "刀光 斩击 剑气 slash arc",
+        "title": "刀光 2",
+        "name": "T_FX_Slash_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "slash_03",
+        "folder": "trail",
+        "tags": "刀光 斩击 剑气 slash arc",
+        "title": "刀光 3",
+        "name": "T_FX_Slash_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "slash_04",
+        "folder": "trail",
+        "tags": "刀光 斩击 剑气 slash arc",
+        "title": "刀光 4",
+        "name": "T_FX_Slash_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_01",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 1",
+        "name": "T_FX_Trace_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_02",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 2",
+        "name": "T_FX_Trace_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_03",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 3",
+        "name": "T_FX_Trace_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_04",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 4",
+        "name": "T_FX_Trace_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_05",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 5",
+        "name": "T_FX_Trace_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_06",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 6",
+        "name": "T_FX_Trace_06",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "trace_07",
+        "folder": "trail",
+        "tags": "拖尾 尾迹 速度线 trace trail streak",
+        "title": "拖尾 7",
+        "name": "T_FX_Trace_07",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_01",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 1",
+        "name": "T_FX_Star_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_02",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 2",
+        "name": "T_FX_Star_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_03",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 3",
+        "name": "T_FX_Star_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_04",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 4",
+        "name": "T_FX_Star_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_05",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 5",
+        "name": "T_FX_Star_05",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_06",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 6",
+        "name": "T_FX_Star_06",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_07",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 7",
+        "name": "T_FX_Star_07",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_08",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 8",
+        "name": "T_FX_Star_08",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "star_09",
+        "folder": "glow",
+        "tags": "星芒 闪烁 星光 star sparkle",
+        "title": "星芒 9",
+        "name": "T_FX_Star_09",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "light_01",
+        "folder": "glow",
+        "tags": "光晕 光斑 light glow",
+        "title": "光晕 1",
+        "name": "T_FX_Light_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "light_02",
+        "folder": "glow",
+        "tags": "光晕 光斑 light glow",
+        "title": "光晕 2",
+        "name": "T_FX_Light_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "light_03",
+        "folder": "glow",
+        "tags": "光晕 光斑 light glow",
+        "title": "光晕 3",
+        "name": "T_FX_Light_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "flare_01",
+        "folder": "glow",
+        "tags": "耀斑 光晕 flare",
+        "title": "耀斑 1",
+        "name": "T_FX_Flare_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "window_01",
+        "folder": "glow",
+        "tags": "窗影 遮光片 window cookie",
+        "title": "窗影 1",
+        "name": "T_FX_Window_01",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "window_02",
+        "folder": "glow",
+        "tags": "窗影 遮光片 window cookie",
+        "title": "窗影 2",
+        "name": "T_FX_Window_02",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "window_03",
+        "folder": "glow",
+        "tags": "窗影 遮光片 window cookie",
+        "title": "窗影 3",
+        "name": "T_FX_Window_03",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "window_04",
+        "folder": "glow",
+        "tags": "窗影 遮光片 window cookie",
+        "title": "窗影 4",
+        "name": "T_FX_Window_04",
+        "channel": "A",
+        "size": 512,
+        "source": "Kenney",
+        "blend": "add"
+      },
+      {
+        "key": "effect_1",
+        "folder": "lens",
+        "tags": "镜头耀斑 光效 lens flare",
+        "title": "镜头耀斑 1",
+        "name": "T_FX_Effect_1",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "effect_2",
+        "folder": "lens",
+        "tags": "镜头耀斑 光效 lens flare",
+        "title": "镜头耀斑 2",
+        "name": "T_FX_Effect_2",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "effect_3",
+        "folder": "lens",
+        "tags": "镜头耀斑 光效 lens flare",
+        "title": "镜头耀斑 3",
+        "name": "T_FX_Effect_3",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "effect_4",
+        "folder": "lens",
+        "tags": "镜头耀斑 光效 lens flare",
+        "title": "镜头耀斑 4",
+        "name": "T_FX_Effect_4",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_1",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 1",
+        "name": "T_FX_Spotlight_1",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_2",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 2",
+        "name": "T_FX_Spotlight_2",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_3",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 3",
+        "name": "T_FX_Spotlight_3",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_4",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 4",
+        "name": "T_FX_Spotlight_4",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_5",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 5",
+        "name": "T_FX_Spotlight_5",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_6",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 6",
+        "name": "T_FX_Spotlight_6",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_7",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 7",
+        "name": "T_FX_Spotlight_7",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "spotlight_8",
+        "folder": "lens",
+        "tags": "聚光灯 光束 灯光遮罩 spotlight beam cookie",
+        "title": "聚光灯 8",
+        "name": "T_FX_Spotlight_8",
+        "channel": "A",
+        "size": 1024,
+        "source": "RPicster",
+        "blend": "add"
+      },
+      {
+        "key": "Clouds",
+        "folder": "field",
+        "tags": "烟云 溶解 云雾 fbm noise clouds",
+        "title": "云噪声",
+        "name": "T_FX_Clouds",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Turbulence",
+        "folder": "field",
+        "tags": "翻滚 扰动 火焰 turbulence noise",
+        "title": "湍流",
+        "name": "T_FX_Turbulence",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Cells",
+        "folder": "field",
+        "tags": "晶格 泰森多边形 细胞 voronoi cells",
+        "title": "细胞",
+        "name": "T_FX_Cells",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Cracks",
+        "folder": "field",
+        "tags": "裂缝 雷电 闪电 lightning cracks",
+        "title": "裂纹",
+        "name": "T_FX_Cracks",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Streaks",
+        "folder": "field",
+        "tags": "光柱 速度线 条纹 streaks",
+        "title": "纵向流纹",
+        "name": "T_FX_Streaks",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Flow",
+        "folder": "field",
+        "tags": "流向 扭曲 扰动 噪声 curl noise distortion flow",
+        "title": "卷曲流场",
+        "name": "T_FX_Flow",
+        "channel": "RG",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "SoftDisc",
+        "folder": "mask",
+        "tags": "渐变 柔光 soft disc gradient",
+        "title": "柔光圆斑",
+        "name": "T_FX_SoftDisc",
+        "channel": "A",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "SoftRing",
+        "folder": "mask",
+        "tags": "圆形 圆环 冲击波 shockwave ring",
+        "title": "冲击圆环",
+        "name": "T_FX_SoftRing",
+        "channel": "A",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "BeamMask",
+        "folder": "mask",
+        "tags": "光束 激光 beam laser",
+        "title": "光束截面",
+        "name": "T_FX_BeamMask",
+        "channel": "A",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "TrailMask",
+        "folder": "mask",
+        "tags": "丝带 拖尾 trail ribbon",
+        "title": "拖尾衰减",
+        "name": "T_FX_TrailMask",
+        "channel": "A",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Ramp",
+        "folder": "mask",
+        "tags": "渐变 横向 ramp gradient",
+        "title": "线性渐变",
+        "name": "T_FX_Ramp",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "Radial",
+        "folder": "mask",
+        "tags": "渐变 圆形 radial gradient",
+        "title": "径向渐变",
+        "name": "T_FX_Radial",
+        "channel": "R",
+        "size": 512,
+        "source": "SwarmFX",
+        "blend": "add"
+      },
+      {
+        "key": "ShockAtlas",
+        "name": "T_FX_ShockAtlas",
+        "title": "爆破序列 4×4",
+        "folder": "mask",
+        "tags": "冲击波 爆炸 序列帧 图集 flipbook explosion shockwave atlas",
+        "channel": "A",
+        "size": 1024,
+        "source": "SwarmFX",
+        "blend": "add",
+        "columns": 4,
+        "rows": 4
+      }
+    ],
+    "masters": [
+      {
+        "key": "Master",
+        "title": "通用特效 · 叠加",
+        "description": "主贴图、独立遮罩、RG 流场和溶解噪声。支持 A / R 选通、分层平移、亮边和粒子颜色。",
+        "cover": "magic_05",
+        "name": "M_FX_Master"
+      },
+      {
+        "key": "MasterAlpha",
+        "title": "通用特效 · 半透明",
+        "description": "烟尘与半透明网格。可选主图通道、遮罩权重、流场、动态溶解和边缘色。",
+        "cover": "smoke_06",
+        "name": "M_FX_MasterAlpha"
+      },
+      {
+        "key": "Flipbook",
+        "title": "序列帧动画",
+        "description": "按行从左上角播放。可设置列数、行数、帧率和起始帧。",
+        "cover": "ShockAtlas",
+        "name": "M_FX_Flipbook"
+      },
+      {
+        "key": "Sprite",
+        "title": "通用粒子",
+        "description": "透明通道、粒子颜色、发光和透明度。适合火花、光斑与能量弹。",
+        "cover": "spark_03",
+        "name": "M_FX_Sprite"
+      },
+      {
+        "key": "Smoke",
+        "title": "柔烟",
+        "description": "低频噪声滚动，软化烟尘的轮廓。使用半透明混合。",
+        "cover": "smoke_07",
+        "name": "M_FX_Smoke"
+      },
+      {
+        "key": "Fire",
+        "title": "火焰",
+        "description": "双层滚动湍流，控制火焰的内焰与外焰颜色。",
+        "cover": "flame_05",
+        "name": "M_FX_Fire"
+      },
+      {
+        "key": "Dissolve",
+        "title": "边缘溶解",
+        "description": "以噪声侵蚀网格表面。可调阈值、亮边宽度、边缘发光。",
+        "cover": "Clouds",
+        "name": "M_FX_Dissolve"
+      },
+      {
+        "key": "Distortion",
+        "title": "UV 扭曲",
+        "description": "用 RG 流场扭曲主纹理的采样坐标。可换贴图、调强度和方向。",
+        "cover": "magic_03",
+        "name": "M_FX_Distortion"
+      },
+      {
+        "key": "Shield",
+        "title": "能量护盾",
+        "description": "菲涅耳边缘叠加滚动细胞纹理。适合护盾和全息外壳。",
+        "cover": "Cracks",
+        "name": "M_FX_Shield"
+      },
+      {
+        "key": "Trail",
+        "title": "能量拖尾",
+        "description": "沿 U 方向滚动的拉丝纹理和尾部遮罩。适合条带网格。",
+        "cover": "TrailMask",
+        "name": "M_FX_Trail"
+      },
+      {
+        "key": "Beam",
+        "title": "激光束",
+        "description": "中心白热，外沿染色。用噪声和脉冲驱动亮度。",
+        "cover": "BeamMask",
+        "name": "M_FX_Beam"
+      },
+      {
+        "key": "Ring",
+        "title": "冲击波",
+        "description": "可调半径、宽度和软度的程序化圆环。用噪声打破边界。",
+        "cover": "Turbulence",
+        "name": "M_FX_Ring"
+      },
+      {
+        "key": "Fresnel",
+        "title": "菲涅耳辉光",
+        "description": "可调边缘范围和强度，适合网格高亮、法器与能量球。",
+        "cover": "SoftDisc",
+        "name": "M_FX_Fresnel"
+      }
+    ],
+    "variants": [
+      {
+        "key": "Void",
+        "title": "虚空漩涡",
+        "parent": "Master",
+        "cover": "twirl_03",
+        "values": {
+          "tint": "#934aff",
+          "edge": "#73e4ff",
+          "cut": 0.36,
+          "width": 0.09,
+          "strength": 0.16,
+          "gain": 3.4
+        },
+        "name": "MI_FX_Void",
+        "description": "主贴图、独立遮罩、RG 流场和溶解噪声。支持 A / R 选通、分层平移、亮边和粒子颜色。"
+      },
+      {
+        "key": "Disintegrate",
+        "title": "熔蚀碎片",
+        "parent": "MasterAlpha",
+        "cover": "dirt_02",
+        "values": {
+          "tint": "#532d20",
+          "edge": "#ff6718",
+          "cut": 0.42,
+          "width": 0.13,
+          "gain": 1.6,
+          "edgeGain": 5
+        },
+        "name": "MI_FX_Disintegrate",
+        "description": "烟尘与半透明网格。可选主图通道、遮罩权重、流场、动态溶解和边缘色。"
+      },
+      {
+        "key": "Aurora",
+        "title": "极光流纱",
+        "parent": "Master",
+        "cover": "Streaks",
+        "values": {
+          "tint": "#44ffd3",
+          "red": 1,
+          "maskAmount": 1,
+          "strength": 0.32,
+          "speedU": 0.1,
+          "speedV": 0.19,
+          "gain": 2.8
+        },
+        "name": "MI_FX_Aurora",
+        "description": "主贴图、独立遮罩、RG 流场和溶解噪声。支持 A / R 选通、分层平移、亮边和粒子颜色。"
+      },
+      {
+        "key": "Detonation",
+        "title": "爆破光环",
+        "parent": "Flipbook",
+        "cover": "ShockAtlas",
+        "values": {
+          "tint": "#ff812a",
+          "fps": 20,
+          "gain": 4
+        },
+        "name": "MI_FX_Detonation",
+        "description": "按行从左上角播放。可设置列数、行数、帧率和起始帧。"
+      },
+      {
+        "key": "Embers",
+        "title": "余烬火星",
+        "parent": "Sprite",
+        "cover": "spark_04",
+        "values": {
+          "tint": "#ff6a15",
+          "gain": 5
+        },
+        "name": "MI_FX_Embers",
+        "description": "透明通道、粒子颜色、发光和透明度。适合火花、光斑与能量弹。"
+      },
+      {
+        "key": "IceStar",
+        "title": "冰晶星芒",
+        "parent": "Sprite",
+        "cover": "star_06",
+        "values": {
+          "tint": "#73dfff",
+          "gain": 4
+        },
+        "name": "MI_FX_IceStar",
+        "description": "透明通道、粒子颜色、发光和透明度。适合火花、光斑与能量弹。"
+      },
+      {
+        "key": "Arc",
+        "title": "月牙斩击",
+        "parent": "Sprite",
+        "cover": "slash_03",
+        "values": {
+          "tint": "#5fbfff",
+          "gain": 3
+        },
+        "name": "MI_FX_Arc",
+        "description": "透明通道、粒子颜色、发光和透明度。适合火花、光斑与能量弹。"
+      },
+      {
+        "key": "Muzzle",
+        "title": "枪口闪光",
+        "parent": "Sprite",
+        "cover": "muzzle_02",
+        "values": {
+          "tint": "#ffa321",
+          "gain": 6
+        },
+        "name": "MI_FX_Muzzle",
+        "description": "透明通道、粒子颜色、发光和透明度。适合火花、光斑与能量弹。"
+      },
+      {
+        "key": "Dust",
+        "title": "扬尘",
+        "parent": "Smoke",
+        "cover": "smoke_04",
+        "values": {
+          "tint": "#c59868",
+          "gain": 1.1,
+          "opacity": 0.7
+        },
+        "name": "MI_FX_Dust",
+        "description": "低频噪声滚动，软化烟尘的轮廓。使用半透明混合。"
+      },
+      {
+        "key": "Mist",
+        "title": "冷雾",
+        "parent": "Smoke",
+        "cover": "smoke_10",
+        "values": {
+          "tint": "#8fb9d6",
+          "gain": 1.25,
+          "opacity": 0.55
+        },
+        "name": "MI_FX_Mist",
+        "description": "低频噪声滚动，软化烟尘的轮廓。使用半透明混合。"
+      },
+      {
+        "key": "BlueFire",
+        "title": "蓝焰",
+        "parent": "Fire",
+        "cover": "flame_02",
+        "values": {
+          "tint": "#1464ff",
+          "hot": "#8bffff",
+          "gain": 4
+        },
+        "name": "MI_FX_BlueFire",
+        "description": "双层滚动湍流，控制火焰的内焰与外焰颜色。"
+      },
+      {
+        "key": "Portal",
+        "title": "奥术传送门",
+        "parent": "Distortion",
+        "cover": "twirl_02",
+        "values": {
+          "tint": "#b151ff",
+          "strength": 0.11
+        },
+        "name": "MI_FX_Portal",
+        "description": "用 RG 流场扭曲主纹理的采样坐标。可换贴图、调强度和方向。"
+      },
+      {
+        "key": "Burn",
+        "title": "燃烧消散",
+        "parent": "Dissolve",
+        "cover": "Turbulence",
+        "values": {
+          "edge": "#ff4c04",
+          "width": 0.08,
+          "gain": 7
+        },
+        "name": "MI_FX_Burn",
+        "description": "以噪声侵蚀网格表面。可调阈值、亮边宽度、边缘发光。"
+      },
+      {
+        "key": "Frost",
+        "title": "冰裂溶解",
+        "parent": "Dissolve",
+        "cover": "Cells",
+        "values": {
+          "edge": "#5ceaff",
+          "width": 0.045,
+          "cut": 0.42
+        },
+        "name": "MI_FX_Frost",
+        "description": "以噪声侵蚀网格表面。可调阈值、亮边宽度、边缘发光。"
+      },
+      {
+        "key": "Plasma",
+        "title": "等离子护盾",
+        "parent": "Shield",
+        "cover": "Cracks",
+        "values": {
+          "tint": "#9458ff",
+          "gain": 3
+        },
+        "name": "MI_FX_Plasma",
+        "description": "菲涅耳边缘叠加滚动细胞纹理。适合护盾和全息外壳。"
+      },
+      {
+        "key": "Blade",
+        "title": "剑刃残影",
+        "parent": "Trail",
+        "cover": "TrailMask",
+        "values": {
+          "tint": "#2cdbff",
+          "gain": 3.2
+        },
+        "name": "MI_FX_Blade",
+        "description": "沿 U 方向滚动的拉丝纹理和尾部遮罩。适合条带网格。"
+      },
+      {
+        "key": "Laser",
+        "title": "赤红激光",
+        "parent": "Beam",
+        "cover": "BeamMask",
+        "values": {
+          "tint": "#ff1828",
+          "gain": 4
+        },
+        "name": "MI_FX_Laser",
+        "description": "中心白热，外沿染色。用噪声和脉冲驱动亮度。"
+      },
+      {
+        "key": "Pulse",
+        "title": "青色冲击波",
+        "parent": "Ring",
+        "cover": "Turbulence",
+        "values": {
+          "tint": "#57f8ff",
+          "radius": 0.74,
+          "width": 0.06
+        },
+        "name": "MI_FX_Pulse",
+        "description": "可调半径、宽度和软度的程序化圆环。用噪声打破边界。"
+      },
+      {
+        "key": "Hologram",
+        "title": "全息轮廓",
+        "parent": "Fresnel",
+        "cover": "SoftDisc",
+        "values": {
+          "tint": "#5ceaff",
+          "power": 3,
+          "gain": 2.4
+        },
+        "name": "MI_FX_Hologram",
+        "description": "可调边缘范围和强度，适合网格高亮、法器与能量球。"
+      }
+    ],
+    "targets": {
+      "sprite": "key + emitter，应用原图到指定的精灵渲染器",
+      "texture": "key，将 PNG 加入本机工程",
+      "sample": "key + material，新建采样节点，可选 x、y。指定 node 则替换现有采样或实例参数",
+      "material": "key，可选 actor，创建或复用 sfx_mat_<key> 和全部贴图依赖"
+    },
+    "examples": [
+      {
+        "op": "vfx",
+        "key": "smoke_07",
+        "target": "sprite",
+        "emitter": "em1"
+      },
+      {
+        "op": "vfx",
+        "key": "Dissolve",
+        "target": "material",
+        "actor": "inner"
+      },
+      {
+        "op": "vfx",
+        "key": "BlueFire",
+        "target": "material"
+      },
+      {
+        "op": "vfx",
+        "key": "flame_04",
+        "target": "sample",
+        "material": "sfx_mat_BlueFire",
+        "node": "mainTex"
+      },
+      {
+        "op": "materialOverride",
+        "id": "sfx_mat_BlueFire",
+        "node": "gain",
+        "value": 5
+      },
+      {
+        "op": "vfx",
+        "key": "Flow",
+        "target": "sample",
+        "material": "rim",
+        "x": -1024,
+        "y": 480
+      },
+      {
+        "op": "vfx",
+        "key": "Clouds",
+        "target": "texture"
+      }
+    ]
+  },
   "production": {
     "coordinates": "厘米，Z 向上，旋转单位为度。动画轨道时间单位为秒。",
     "actors": {

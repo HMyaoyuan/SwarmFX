@@ -110,7 +110,7 @@ export function meshMaterial(graph,textures,hasColor=false,mask=1,evaluateOffset
  const lit=graph.shading!=='unlit',cfg=graph.ue?.Material||{}
  const m=lit?litMaterial(undefined,mask):new T.MeshBasicNodeMaterial()
  const p=compileGraph(graph,textures,{hasColor})
- const base=p.base||vec3(.18),emit=p.emission||vec3(0)
+ const base=p.base||vec3(lit ? .18 : 0),emit=p.emission||vec3(0)
  m.colorNode=lit?base:base.add(emit)
  if(lit){
   if(graph.shading==='clearcoat'){

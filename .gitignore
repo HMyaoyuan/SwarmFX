@@ -23,6 +23,7 @@ test-output/
 *.tgz
 *.zip
 !examples/Orbit.flux.zip
+!resources/vfx/*.zip
 
 # Editor and user data. Only the bundled examples belong in source control.
 *.swarmfx.json

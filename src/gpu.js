@@ -37,6 +37,20 @@ export function uniform(e,t,w,h,dpr,cam,dt,total){
   params.set([Math.max(.001,e.attractRadius||420),e.falloff??.5,+(e.solve!==false),e.speedLimit||0],60)
   return params
 }
+// Full-size VFX masks are cached outside project snapshots. Old project files
+// and the CPU renderer still use the embedded 96 px compatibility image.
+const spriteMaps=new Map()
+export function setSpriteMap(asset,texture){
+ if(spriteMaps.has(asset.id)||!texture.isDataTexture)return
+ const {width,height,data}=texture.image
+ if(width!==height||![512,1024].includes(width))return
+ const bytes=new Uint8Array(data.length).fill(255)
+ for(let i=0;i<bytes.length;i+=4)bytes[i+3]=data[i+(asset.linear?0:3)]
+ spriteMaps.set(asset.id,bytes)
+}
+export function retainSpriteMaps(active){
+ for(const id of spriteMaps.keys())if(!active.has(id))spriteMaps.delete(id)
+}
 export function materialBytes(e){
  return e.texture?Uint8Array.from(atob(e.texture),ch=>ch.charCodeAt(0)):new Uint8Array(16)
 }
@@ -84,16 +98,17 @@ export async function createGPU(device,format='rgba8unorm'){
   }
   function getLayer(e,n,lut){
     const pipeline=simFor(e._program),fx=e._program?.values(e)
-    const old=layers.get(e.id),key=[e.kind,e.blend,e.model,e.mesh?.length,e.data?.length,!!e.texture,has(e,'fluid')].join('.')
+    const full=e.material==='texture'&&spriteMaps.get(e.spriteAsset)
+    const old=layers.get(e.id),key=[e.kind,e.blend,full?e.spriteAsset:'',full?.byteLength||0,e.model,e.mesh?.length,e.data?.length,!!e.texture,has(e,'fluid')].join('.')
     if(old&&old.key===key&&old.pipeline===pipeline&&old.fx?.size===(fx?.byteLength)&&n<=old.cap&&old.cap<Math.max(512,n*4)){
       if(fx)device.queue.writeBuffer(old.fx,0,fx)
-      if(old.rev!==lut){device.queue.writeBuffer(old.tab,0,lut);if(e.data&&old.e.data!==e.data)device.queue.writeBuffer(old.data,0,new Float32Array(e.data));if(e.mesh&&old.e.mesh!==e.mesh)device.queue.writeBuffer(old.mesh,0,meshBuffer(e));if(e.texture&&old.texture!==e.texture){device.queue.writeBuffer(old.tex,0,materialBytes(e));old.texture=e.texture;}old.e=e;old.rev=lut}
+      if(old.rev!==lut){device.queue.writeBuffer(old.tab,0,lut);if(e.data&&old.e.data!==e.data)device.queue.writeBuffer(old.data,0,new Float32Array(e.data));if(e.mesh&&old.e.mesh!==e.mesh)device.queue.writeBuffer(old.mesh,0,meshBuffer(e));if(e.texture&&old.texture!==e.texture){device.queue.writeBuffer(old.tex,0,full||materialBytes(e));old.texture=e.texture;}old.e=e;old.rev=lut}
       return old
     }
     drop(e.id)
     const cap=Math.ceil(n/128)*128,constants=buffer(256,U.UNIFORM|U.COPY_DST),tab=buffer(lut.byteLength),state=buffer(64*cap,U.STORAGE|U.COPY_SRC),
       flow=has(e,'fluid')?new Flow():null,grid=buffer(flow?.data.byteLength||16),data=buffer(e.data?.length*4||16),
-      trail=buffer(e.kind==='ribbon'?cap*112:16),verts=meshBuffer(e),mesh=buffer(verts.byteLength),pixels=materialBytes(e),tex=buffer(pixels.byteLength)
+      trail=buffer(e.kind==='ribbon'?cap*112:16),verts=meshBuffer(e),mesh=buffer(verts.byteLength),pixels=full||materialBytes(e),tex=buffer(pixels.byteLength)
     device.queue.writeBuffer(tex,0,pixels)
     device.queue.writeBuffer(tab,0,lut);device.queue.writeBuffer(mesh,0,verts)
     if(e.data)device.queue.writeBuffer(data,0,new Float32Array(e.data))

@@ -2,6 +2,8 @@ import {curveTypes,getChannel,enumTypes,arrayTypes,records,objectTypes} from './
 import {userKinds,functions,fieldLabels,initialValues,privateCurve,richChannel} from './links.js'
 import {inputKeys} from './model.js'
 import {curveTemplates,keyModes,editKeyMode} from './curve-presets.js'
+import {vfxAction} from './vfx-materials.js'
+import {vfxCatalog} from './vfx-catalog.js'
 import {authorAction,productionCatalog} from './authoring.js'
 import {validate,emitter,preset,groups,fields,enums,channels,assets,dynamic,uid,has} from './model.js'
 import {clone,curve,ops,graphFn} from './math.js'
@@ -47,6 +49,7 @@ export class Studio{
     if(!Array.isArray(actions)||!actions.length||actions.length>100)throw Error('每次操作需要 1 到 100 条指令')
     let p=clone(this.p),selected=this.selected
     for(const a of actions){
+      if(a.op==='vfx'){vfxAction(p,a,selected);continue}
       if(authorAction(p,a)||extraAction(p,a,selected))continue
       if(a.op==='preset'){p=validate({...preset(a.key),production:p.production});selected=p.emitters[0].id;continue}
       if(a.op==='system'){if(Number.isFinite(a.values?.duration)){
@@ -87,7 +90,7 @@ export class Studio{
       const e=getEmitter(p,a.id||selected)
       switch(a.op){
         case 'select':selected=e.id;break
-        case 'set':assign(e,a.values,allowed);break
+        case 'set':assign(e,a.values,allowed);if(Object.hasOwn(a.values,'texture'))delete e.spriteAsset;break
         case 'duplicate':{
           const copy={...clone(e),id:uid(),seed:(e.seed+11)%65536,name:e.name+' 副本'}
           if(copy.editorPos)copy.editorPos[0]+=238;p.emitters.splice(p.emitters.indexOf(e)+1,0,copy);selected=copy.id;break
@@ -141,7 +144,7 @@ export class Studio{
 }
 export const catalog=()=>({
   eventHandler:{op:'eventHandler',create:true,id:'sparks',source:'SOURCE_ID',event:'death',random:true,minimum:2,values:{eventCount:5,eventLife:.7,eventSpeed:2,eventColor:'#ffee88'}},
-  production:productionCatalog,parameterInputs:{attributes:'attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。',userKinds,enumTypes,records,arrayTypes,curveTypes,objectTypes,functions,fieldLabels,initialValues,inputKeys,examples:[
+  vfx:vfxCatalog,production:productionCatalog,parameterInputs:{attributes:'attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。',userKinds,enumTypes,records,arrayTypes,curveTypes,objectTypes,functions,fieldLabels,initialValues,inputKeys,examples:[
    {op:'curve',key:'di_rate_lo',value:{type:'linear',points:[[0,1],[1,0]]}},
    {op:'bind',key:'rate',value:{mode:'random',lo:0,hi:4100,recalculate:true,loInput:{mode:'curve',channel:'di_rate_lo',index:{mode:'parameter',path:'Emitter.NormalizedLoopAge'},scale:1800}}},
    {op:'user',name:'强度包络',type:'Curve'},{op:'curvePreset',key:'User.强度包络.Curve',name:'PulseOut'},

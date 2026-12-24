@@ -317,7 +317,7 @@ export function workbench(api){
       if(k==='spawn')body=control('rate')+opt('probability',e.timing.probability!==1||ui.spawnProb||e.bindings.probability,'spawnProb')+adv(k,control('rateScale')+control('burst')+control('burstTime')+control('seed')+'<div class="attr"><span>预热</span>'+tick('warm',e.prewarm,'切换预热')+'</div>')
       if(k==='shape')body+=sub('Transform')+['x','y','z'].map(v=>control(v)).join('')+button('data','file-up','导入点云','textlink')
       if(k==='motion')body=control('initialVelocity')+body
-      if(k==='render')body+=button('obj','file-up','导入 OBJ','textlink')+button('texture','image','导入贴图','textlink')
+      if(k==='render')body+=button('obj','file-up','导入 OBJ','textlink')+button('texture','image','导入贴图','textlink')+button('vfxSprites','library','特效贴图','textlink')
       const extra=cmd('modDel:'+k,'trash-2','移除 '+labelMod(e,k))+tick('toggle:'+k,has(e,k),'启用或禁用 '+labelMod(e,k))
       return panel(k,labelMod(e,k),body,!ui.fold[k],extra,(k==='spawn'?'emitter':k==='render'?'renderer':'particle')+(has(e,k)?'':' muted'))
    }

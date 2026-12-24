@@ -7,7 +7,7 @@ import {createLight,updateLight,litMaterial,lightOptions,lightingMask} from './l
 import {previewImage} from './environment.js'
 import {resolveReferences} from './user-schema.js'
 import * as T from 'three/webgpu'
-import {pass,uniform,screenUV,vec4,vec3,vec2,instanceIndex,uint,storage,varying,uv,positionWorld,positionView,fog as fogNode} from 'three/tsl'
+import {pass,texture,uniform,screenUV,vec4,vec3,vec2,instanceIndex,uint,storage,varying,uv,positionWorld,positionView,fog as fogNode} from 'three/tsl'
 import {dof} from 'three/addons/tsl/display/DepthOfFieldNode.js'
 import {bloom} from 'three/addons/tsl/display/BloomNode.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -30,9 +30,13 @@ function spriteLayer(engine,layer,graph,textures){
  m.positionNode=p.xyz
  const size=uniform(1)
  m.scaleNode=vec2(p.w.max(0).mul(.018).mul(size))
- m.colorNode=(out.base||c.rgb).add(out.emission||vec3(0)).mul(1.75)
- m.opacityNode=c.a.mul(fade.pow(1.8)).mul(out.opacity?.x||1).saturate()
- m.transparent=true;m.depthTest=true;m.depthWrite=false;m.blending=graph?.blend==='translucent'?T.NormalBlending:T.AdditiveBlending
+ const source=!graph&&layer.e.material==='texture'&&textures.get(layer.e.spriteAsset)
+ const sample=source?texture(source,uv()):null
+ const alpha=sample?(source.colorSpace===T.NoColorSpace?sample.r:sample.a):fade.pow(1.8)
+ m.colorNode=(out.base||(out.emission?vec3(0):c.rgb)).add(out.emission||vec3(0)).mul(graph?1:1.75)
+ const usesParticleAlpha=graph?.nodes.some(n=>n.type==='ParticleAlpha'||Object.values(n.inputs).some(link=>link.endsWith('.a')&&graph.nodes.find(o=>o.id===link.split('.')[0])?.type==='ParticleColor'))
+ m.opacityNode=out.opacity?out.opacity.x.mul(usesParticleAlpha?1:c.a).saturate():c.a.mul(alpha).saturate()
+ m.transparent=true;m.depthTest=true;m.depthWrite=false;m.blending=(graph?graph.blend==='translucent':layer.e.blend==='normal')?T.NormalBlending:T.AdditiveBlending
  const sprite=new T.Sprite(m)
  sprite.frustumCulled=false;sprite.count=0;sprite.renderOrder=2
  return {object:sprite,capacity:count,arr,size,dispose(){const buf=engine.backend.get(arr).buffer;buf?.destroy();m.dispose()}}
@@ -60,13 +64,16 @@ export async function createStage(api,canvas,events){
  // AdvancedPreviewScene keeps the preview floor and environment independent of the level.
  const floor=new T.Mesh(new T.PlaneGeometry(200,200).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#929292',roughness:.85}))
  floor.visible=false;floor.receiveShadow=true;scene.add(floor)
+ const swatchBackground=new T.Color('#14161c')
  function previewScene(active){
   const environment=active&&manual.environment?previewImage():null
-  scene.background=scene.environment=environment
+  const dark=mode==='material'&&previewKind==='plane'&&previewOverride?.library&&manual.darkBackdrop
+  scene.environment=environment
+  scene.background=dark?swatchBackground:environment
   scene.backgroundIntensity=1.55
   scene.environmentIntensity=1.1
   dome.visible=!scene.background
-  floor.visible=active&&manual.floor
+  floor.visible=active&&manual.floor&&!dark
   floor.position.y=mode==='material'?-1.253:-1.05
  }
  const fogRGB=uniform(new T.Color()),fogDensity=uniform(0),fogStart=uniform(0),fogHeight=uniform(0),fogRate=uniform(0)
@@ -88,10 +95,14 @@ export async function createStage(api,canvas,events){
  const objects=new Map(),textures=new Map(),materials=new Map()
  const previews=expressionPreviews(renderer,textures),thumbnails=assetThumbnails(renderer,textures)
  let width=0,height=0,selected='',mode='level',state=null,overview=null,rev=-1,refresh=true,worldKey='',previewOverride=null,previewKind='sphere',previewActor='',view='perspective',pilot='',busy=0,drawCount=0,reason='',usingPost=true
- const manual={grid:true,helpers:false,mode:'translate',evaluateSequence:true,cameraCuts:false,environment:true,floor:true,snaps:{move:0,rotate:0,scale:0},snap:false,wire:false,showFX:true}
+ const manual={grid:true,helpers:false,mode:'translate',evaluateSequence:true,cameraCuts:false,darkBackdrop:true,environment:true,floor:true,snaps:{move:0,rotate:0,scale:0},snap:false,wire:false,showFX:true}
  const webgpu=renderer.backend.isWebGPUBackend&&source?.device===renderer.backend.device
  function home(){
    if(mode==='level'||mode==='blueprint'){camera.position.set(7.3,5.45,8.1);orbit.target.set(0,1.35,0);camera.fov=42}
+   else if(mode==='material'&&previewKind==='plane'&&previewOverride?.library){
+     const aspect=Math.min(1,(canvas.clientWidth||1)/(canvas.clientHeight||1))
+     camera.position.set(0,0,4.3/aspect);orbit.target.set(0,0,0);camera.fov=39
+   }
    else{camera.position.set(...(mode==='mesh'?[1.15,1.3,4.6]:[3.6,1.3,4.6]));orbit.target.set(0,0,0);camera.fov=39}
    camera.up.set(0,1,0);camera.updateProjectionMatrix();orbit.update();pilot='';view='perspective'
  }
@@ -240,7 +251,8 @@ export async function createStage(api,canvas,events){
     const n=l.activeCount??l.n
     if(!n||!l.e?.enabled)continue
     seen.add(id);let part=item.particles.get(id)
-    if(part&&(part.capacity<n||part.gpu!==!!(webgpu&&l.state))){item.root.remove(part.object);part.dispose();part=null}
+    const style=graph?textures.size:[l.e.material,l.e.blend,l.e.spriteAsset,textures.has(l.e.spriteAsset)].join('/')
+    if(part&&(part.graph!==graph||part.style!==style||part.capacity<n||part.gpu!==!!(webgpu&&l.state))){item.root.remove(part.object);part.dispose();part=null}
     if(!part){
      if(webgpu&&l.state){part=spriteLayer(renderer,l,graph,textures);part.gpu=true}
      else if(l.debug){
@@ -249,7 +261,7 @@ export async function createStage(api,canvas,events){
       g.setAttribute('position',p);g.setAttribute('color',c);const object=new T.Points(g,mat);object.frustumCulled=false
       part={object,capacity:n,p,c,gpu:false,dispose(){g.dispose();mat.dispose()}}
      }else continue
-     item.particles.set(id,part);item.root.add(part.object)
+     part.graph=graph;part.style=style;item.particles.set(id,part);item.root.add(part.object)
     }
     part.object.renderOrder=2+(item.renderSettings.TranslucencySortPriority||0)
     if(part.gpu){
@@ -364,7 +376,7 @@ export async function createStage(api,canvas,events){
   screen(){busy=0;render();return canvas.toDataURL('image/jpeg',.88)},
   inspect(){return {mode,environment:scene.environment?.name||'',activeCamera:manual.cameraCuts&&state?frameLevel(state,ui.time).activeCamera:pilot,snaps:{...manual.snaps},backend:renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2',draws:drawCount,selected,camera:camera.position.toArray(),level:state?.id,actors:objects.size,particleBuffers:[...objects.values()].filter(x=>x.particles).map(x=>[...x.particles.values()].map(v=>[v.gpu,v.object.count])),post:usingPost&&!!state?.actors.some(a=>a.kind==='post'&&a.visible),error:reason}},
   setMode(value,graph,kind,id){
-    const changed=mode!==value;mode=value;previewOverride=graph;previewKind=kind||'sphere';previewActor=id
+    const changed=mode!==value||value==='material'&&kind!==previewKind;mode=value;previewOverride=graph;previewKind=kind||'sphere';previewActor=id
     if(changed)home()
     invalidate()
   },

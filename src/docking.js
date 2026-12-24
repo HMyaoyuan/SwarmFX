@@ -84,7 +84,7 @@ export function docking(api,key,receive){
   create(panel,'div','dkBar')
   // Reuse only the two trusted build artifacts. Never interpolate project data
   // or the live editor DOM into a frame; the native bridge stays non-frameable.
-  sourceDoc||='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'+$('#fluxStyle').outerHTML+'</head><body><div id="app"></div>'+($('#swarmfx-hdr')?.outerHTML||'')+$('#fluxEntry').outerHTML+'</body></html>'
+  sourceDoc||='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'+$('#fluxStyle').outerHTML+'</head><body><div id="app"></div>'+($('#swarmfx-hdr')?.outerHTML||'')+($('#vfx-bundles')?.outerHTML||'')+$('#fluxEntry').outerHTML+'</body></html>'
   const frame=document.createElement('iframe');frame.className='dkEditor'
   frame.dataset.fluxUrl=urlFor(node.active);frame.dataset.mode=node.active
   frame.title=names[node.active];frame.srcdoc=sourceDoc;panel.append(frame)

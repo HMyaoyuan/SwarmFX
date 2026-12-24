@@ -12,12 +12,14 @@ export function assetThumbnails(renderer,textures){
  scene.background=new T.Color('#313338')
  scene.add(key,edge,new T.HemisphereLight(0xeaf3ff,0x564e46,1.8))
  scene.environmentIntensity=1.1
- const sphere=new T.SphereGeometry(1,64,40),cache=new Map(),cpu=createCPU()
+ const sphere=new T.SphereGeometry(1,64,40),card=new T.PlaneGeometry(2,2),cache=new Map(),cpu=createCPU()
  let target,queue=Promise.resolve(),lastProject=null
  async function frame(obj){
   const bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new T.Vector3())
-  const radius=obj.geometry===sphere?1:Math.max(.1,bounds.getSize(new T.Vector3()).length()*.5)
+  const radius=obj.geometry===sphere||obj.geometry===card?1:Math.max(.1,bounds.getSize(new T.Vector3()).length()*.5)
   view.position.set(.65,.45,1.4).normalize().multiplyScalar(radius*3.56).add(center);view.lookAt(center)
+  if(obj.geometry===card)obj.quaternion.copy(view.quaternion)
+  scene.background.set(obj.geometry===card?'#16191f':'#313338')
   target??=new T.RenderTarget(size,size,{colorSpace:T.SRGBColorSpace})
   scene.environment=previewImage()
   const prev=renderer.getRenderTarget()
@@ -56,9 +58,10 @@ export function assetThumbnails(renderer,textures){
     const source=w.assets.find(a=>a.id===n.value);if(source)maps.set(n.value,(await loadAsset(source)).texture)
    }
    const mat=meshMaterial(graph,maps,false,1,false)
-   try{ctx.putImageData(await frame(new T.Mesh(sphere,mat)),0,0)}finally{mat.dispose()}
+   const shape=graph.library&&!['Shield','Fresnel','Dissolve'].includes(graph.library)?card:sphere
+   try{ctx.putImageData(await frame(new T.Mesh(shape,mat)),0,0)}finally{mat.dispose()}
   }else if(kind==='texture'){
-   const image=(await loadAsset(asset)).texture.image,r=size/Math.max(image.width,image.height)
+   const media=await loadAsset(asset),image=media.canvas||media.texture.image,r=size/Math.max(image.width,image.height)
    ctx.drawImage(image,(size-image.width*r)/2,(size-image.height*r)/2,image.width*r,image.height*r)
   }else if(kind==='cache'){
    const cache=(await loadAsset(asset)).cache,sample=cache.frames[Math.floor(cache.frames.length/2)].points

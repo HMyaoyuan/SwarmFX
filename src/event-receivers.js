@@ -15,7 +15,7 @@ export function bindReceivers(layers){
   const src=layers.find(x=>x.id===e.receiver.source)
   const active=(n,k)=>n.modules.includes(k)&&!n.muted.includes(k)
   const visible=src.enabled&&src._visible&&e.enabled&&e._visible&&active(e,'render')&&(e.event==='death'||active(src,'collision'))
-  const props=['id','name','receiver','event','eventCount','eventLife','eventSize','eventSpeed','eventColor','kind','blend','material','model','mesh','texture','sharpness','rotation','uvSpin','trail','_vars']
+  const props=['id','name','receiver','event','eventCount','eventLife','eventSize','eventSpeed','eventColor','kind','blend','material','model','mesh','texture','spriteAsset','sharpness','rotation','uvSpin','trail','_vars']
   const layer={...src,...Object.fromEntries(props.map(k=>[k,e[k]])),_visible:visible,enabled:visible,modules:[...src.modules.filter(x=>x!=='render'),'render'],muted:src.muted.filter(x=>x!=='render')}
   if(!e.receiver.random)layer.receiver={...e.receiver,minimum:e.eventCount}
   layer._vars['Emitter.NumParticles']=[visible?src._vars['Emitter.NumParticles'][0]*e.eventCount:0]
