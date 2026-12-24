@@ -1,0 +1,102 @@
+/* Starship detail tree. Offset the sRGB channels after resolving the base shade. */
+#desk :is(.ddWrap,.wdGroup,.wdField,.wdVector,.ddBar,.wdSelected,.ddTreeLine,.mgDetails){font-family:EditorRoboto,"Microsoft YaHei UI",sans-serif;font-size:9pt;line-height:1.25;color:var(--ue-Foreground)}
+#desk .wdGroup>summary{padding:0 6px;gap:4px;height:var(--sl-row);min-height:var(--sl-row);font-size:9pt;color:var(--ue-ForegroundHeader);background:var(--ue-Header);font-weight:700;border:0;border-bottom:1px solid var(--ue-Recessed)}
+#desk .wdGroup>summary:hover{background:var(--ue-Hover);color:var(--ue-ForegroundHover)}
+#desk .wdGroup>summary svg{width:12px;height:12px;flex:none;color:var(--ue-Foreground)}
+#desk .wdGroup :is(.ddRow,.wdField,.wdVector),#desk .mgDetails>.wdField{--base:var(--ue-Panel);min-height:var(--sl-row);padding-block:1px;border-bottom:1px solid var(--ue-Recessed);background:var(--base);background-color:rgb(from var(--base) calc(r + var(--shade,0)) calc(g + var(--shade,0)) calc(b + var(--shade,0)))}
+#desk .wdGroup :is(.ddRow,.wdField,.wdVector):hover,#desk .mgDetails>.wdField:hover{--base:var(--ue-Header)}
+#desk .ddRow .ddName{padding-inline:19px 3px;line-height:16px}
+#desk .ddDivider{background:linear-gradient(to right,transparent 1px,var(--ue-Recessed) 1px 2px,transparent 2px);border:0}
+#desk .ddDivider:hover{background:var(--ue-Primary)}
+#desk .ddRow .ddValue{padding-inline:3px}
+#desk .ddName small{font-family:EditorRoboto,sans-serif;font-size:8px;color:var(--ue-Hover2)}
+#desk .ddEnd .ddReset{color:var(--ue-Foreground);opacity:.85}
+#desk .ddEnd .ddReset:hover{color:var(--ue-ForegroundHover);opacity:1}
+#desk .ddGroup button.ddMore{height:14px;margin:0;justify-content:center;background:var(--ue-Panel);border:0;border-bottom:1px solid var(--ue-Recessed)}
+#desk .ddGroup button.ddMore:hover{background:var(--ue-Header)}
+#desk :is(.ddRow,.wdField,.wdVector,.mnInput) input:not([type=checkbox],[type=range],[type=color]){
+ --spin:var(--ue-Dropdown);height:21px;min-width:0;border:var(--sl-line) solid var(--ue-InputOutline);border-radius:var(--sl-radius);background:var(--ue-Input);color:var(--ue-ForegroundHover);font:9pt EditorRoboto,"Microsoft YaHei UI",sans-serif;outline:none;box-shadow:none;padding:var(--sl-spinY) var(--sl-spinX)}
+#desk :is(.ddRow,.wdField,.wdVector,.mnInput) input[type=number]:not(:focus){background:linear-gradient(to right,var(--spin) 0 var(--filled,0%),var(--ue-Input) var(--filled,0%) 100%) padding-box;cursor:ew-resize}
+#desk :is(.ddRow,.wdField,.wdVector,.mnInput) input:hover:not(:disabled){--spin:var(--ue-Hover);border-color:var(--ue-Hover)}
+#desk :is(.ddRow,.wdField,.wdVector,.mnInput) input:focus{border-color:var(--ue-Primary);outline:none}
+#desk :is(.ddRow,.wdField,.wdVector) input[type=checkbox],#app :is(.niParam,.properties) input[type=checkbox]{
+ -webkit-appearance:none;appearance:none;display:inline-grid;place-content:center;margin:0;width:var(--sl-box);height:var(--sl-box);border:var(--sl-line) solid var(--ue-Secondary);border-radius:var(--sl-radius);background:var(--ue-Input);cursor:pointer;color:var(--ue-Primary);flex:none}
+#desk :is(.ddRow,.wdField) input[type=checkbox]:hover,#app :is(.niParam,.properties) input[type=checkbox]:hover{border-color:var(--ue-Hover);color:var(--ue-PrimaryHover)}
+#desk :is(.ddRow,.wdField) input[type=checkbox]:checked:before,#app :is(.niParam,.properties) input[type=checkbox]:checked:before{content:"";display:block;width:var(--sl-check);height:var(--sl-check);background:currentColor;mask:var(--sl-Check,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")) center/contain no-repeat}
+#desk .ddRow .ddValue select,#desk .wdField select{appearance:none;min-width:0;height:21px;outline:none;padding:0 20px 0 6px;border:1px solid var(--ue-DropdownOutline);border-radius:3px;color:var(--ue-ForegroundHover);font:9pt EditorRoboto,"Microsoft YaHei UI",sans-serif;background:var(--ue-Dropdown) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' stroke='%23c0c0c0' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") right 4px center/11px no-repeat}
+#desk .ddRow .ddValue select:hover,#desk .wdField select:hover{background-color:var(--ue-Hover)}
+#desk .ddRow .ddValue select:focus{border-color:var(--ue-Primary)}
+#desk .ddValue small{background:transparent;color:var(--ue-Foreground);right:9px}
+#desk .ddValue:has(small:not(:empty)) input[type=number]{padding-right:24px}
+#desk .ddRow .ddVec input,#desk .wdVector label input[type=number]{padding-inline:3px}
+#desk .ddRow .ddVec input:nth-child(1),#desk .wdVector label:nth-of-type(1){border-left:2px solid var(--ue-AccentRed)}
+#desk .ddRow .ddVec input:nth-child(2),#desk .wdVector label:nth-of-type(2){border-left:2px solid var(--ue-AccentGreen)}
+#desk .ddRow .ddVec input:nth-child(3),#desk .wdVector label:nth-of-type(3){border-left:2px solid var(--ue-AccentBlue)}
+#desk .ddSegments button{background:var(--ue-Dropdown);border:1px solid var(--ue-DropdownOutline);font-size:9pt;color:var(--ue-Foreground)}
+#desk .ddSegments button:hover{background:var(--ue-Hover);color:var(--ue-ForegroundHover)}
+#desk .ddSegments button[aria-pressed=true]{background:var(--ue-Primary);border-color:var(--ue-Primary);color:white}
+#desk .ddRow input[type=color]{height:21px;border-radius:3px;border:1px solid var(--ue-InputOutline);padding:0}
+#desk .ddRow.ddOff .ddName span,#desk .ddRow.ddOff .ddValue{opacity:.5}
+#desk .ddBar label.searchline{height:22px;border-radius:4px;background:var(--ue-Input);border:1px solid var(--ue-InputOutline);padding:0 5px;gap:3px}
+#desk .ddBar label.searchline:focus-within{border-color:var(--ue-Primary)}
+#desk .ddBar .searchline input[type=search]{background:transparent;border:none;outline:none;height:19px;padding:0;font-size:9pt;color:var(--ue-ForegroundHover)}
+#desk .ddBar .searchline svg{width:13px;height:13px}
+#desk .ddBar{padding:4px 5px;gap:3px}
+#desk :is(#wdInspector,#wdProps,.mgDetails,.paFill,.ddWrap){scrollbar-width:thin;scrollbar-color:var(--ue-Hover) var(--ue-Recessed)}
+#desk .ddTreeLine:hover{background-color:var(--ue-Header)}
+#desk .ddTreeLine.ddSel:focus-within{background:var(--ue-Select)}
+#desk #wdDetails>.dockTitle,#desk #wdOut>.dockTitle,#desk .mgDetails+.dockTitle{background:var(--ue-Background);height:26px;min-height:26px;border-bottom:0}
+#desk :is(#wdDetails,#wdOut)>.dockTitle>b{background:var(--ue-Panel);border-radius:4px 4px 0 0;height:26px;color:var(--ue-ForegroundHeader)}
+body.dkNarrow #desk .ddRow .ddName{padding-left:9px}
+body.dkNarrow #desk .ddRow{grid-template-columns:var(--ddWidth) 3px minmax(0,1fr) 29px}
+body.dkNarrow #desk .ddRow .ddEnd button{width:14px}
+body.dkNarrow #desk .ddRow .ddValue{padding-inline:1px}
+body.dkNarrow #desk .ddRow .ddSegments button{font-size:10px;padding-inline:1px}
+body.dkNarrow #desk .ddRow .ddName small{display:none}
+/* SGraphNode, SGraphNodeMaterialBase, SGraphPin. Nine-slice images are resolved
+   from the installed engine only, using the local appearance service. */
+#desk #mgCanvas{background-color:#262626;background-image:linear-gradient(var(--sl-GridRuleColor) 1px,transparent 1px),linear-gradient(90deg,var(--sl-GridRuleColor) 1px,transparent 1px),linear-gradient(var(--sl-GridLineColor) 1px,transparent 1px),linear-gradient(90deg,var(--sl-GridLineColor) 1px,transparent 1px),var(--sl-Grid,none);background-size:calc(var(--mgStep)*8) calc(var(--mgStep)*8),calc(var(--mgStep)*8) calc(var(--mgStep)*8),var(--mgStep) var(--mgStep),var(--mgStep) var(--mgStep),16px 16px}
+#desk #mgCanvas:before,#desk #mgCanvas:after{content:"";position:absolute;pointer-events:none;background:var(--sl-GridCenterColor)}
+#desk #mgCanvas:before{left:var(--mgX);top:0;bottom:0;width:1px}
+#desk #mgCanvas:after{top:var(--mgY);left:0;right:0;height:1px}
+#desk #mgNodes{z-index:1}
+#desk .mgWater,#desk #mgZoom{pointer-events:none}
+#desk .mnFilters{position:absolute}
+#desk #mgNodes .mgNode{width:max-content;min-width:74px;position:absolute;isolation:isolate;border:0;background:#101110e8;box-shadow:0 0 0 1px black,0 3px 8px #0009;border-radius:7px;color:white;padding-bottom:6px;cursor:grab;font:var(--sl-pinFont) EditorRoboto,"Microsoft YaHei UI",sans-serif}
+#desk #mgNodes .mgNode.picked{box-shadow:0 0 0 3px #ffa200,0 4px 12px #0008}
+#desk #mgNodes .mgNode:before,#desk #mgNodes .mgNode:after,.mnTitle:before,.mnTitle:after,.mnSpill{content:"";position:absolute;pointer-events:none;inset:0;border:0 solid transparent;z-index:-1}
+#desk #mgNodes .mgNode:before{border-image:var(--sl-Body-9)}
+#desk #mgNodes .mgNode:after{inset:-12px;z-index:-2;border-image:var(--sl-Shadow-9)}
+#desk #mgNodes .mgNode.picked:after{border-image:var(--sl-ShadowSelected-9)}
+#desk #mgNodes .mgNode.previewing{outline:none}
+#desk .mnTitle{isolation:isolate;position:relative;display:flex;padding:var(--sl-titlePadding);min-height:26px;align-items:center;border-radius:6px 6px 0 0;background:linear-gradient(to right,color-mix(in srgb,var(--tone) 58%,#161717),#161717);font:bold var(--sl-titleFont)/1.27 EditorRoboto,"Microsoft YaHei UI",sans-serif;text-shadow:1px 1px 1px #0009}
+#desk .mnTitle>span{max-width:385px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#desk .mnTitle:before{border-image:var(--sl-TitleGloss-9);z-index:-3}
+#desk .mnSpill{display:none;border-image:var(--sl-ColorSpill-9);z-index:-2}
+#desk .mnTitle:after{border-image:var(--sl-TitleHighlight-9);z-index:-1}
+#desk .mnTitle .mnArrow{position:absolute;right:4px;top:3px;padding:2px;height:20px;width:20px;min-width:0;color:var(--ue-Foreground);background:none;border:0}
+#desk .mnTitle .mnArrow:hover{color:var(--ue-ForegroundHover);background:#ffffff20}
+#desk .mnArrow svg{width:12px;height:12px}
+#desk .mnSub{padding:2px 11px 1px;color:rgb(238 238 165 / 78%);font:italic 9pt/1.3 EditorRoboto,"Microsoft YaHei UI",sans-serif}
+#desk .mnColumns{display:flex;align-items:flex-start;justify-content:space-between;gap:0;padding:2px 0}
+#desk .mnInput,#desk .mnOutput{display:flex;gap:5px;align-items:center;min-height:23px;padding:var(--sl-pinTop) var(--sl-pinEdge) var(--sl-pinBottom);line-height:15px;white-space:nowrap;color:#eeeeee}
+#desk .mnInput{padding-right:14px}
+#desk .mnOutput{justify-content:flex-end;padding-left:10px}
+#desk .mnMuted{color:var(--ue-Hover2)}
+#desk .mnMuted .mnPin{--pin:var(--sl-InactivePinColor)!important}
+#desk .mnInput input[type=number]{cursor:text;width:49px;font-size:9pt;line-height:14px;padding:0 4px;height:18px;margin-left:2px}
+#desk .mnPin{background:transparent;position:relative;display:grid;place-items:center;cursor:crosshair;width:var(--sl-pinWidth);height:15px;color:var(--pin)}
+#desk .mnPin:before{content:"";box-sizing:border-box;display:block;width:var(--sl-pinHeight);height:var(--sl-pinHeight);background:#141414;border:2px solid currentColor;border-radius:50%}
+#desk .mnPin.linked:before{background:currentColor}
+body #desk #mgNodes .mnPin:before{width:var(--sl-pinWidth)}
+#desk .mnPin:after{content:"";position:absolute;inset:-4px}
+#desk .mnPin[data-disabled]{cursor:not-allowed}
+#desk .mnPin:hover:not([data-disabled]){color:var(--ue-AccentOrange);filter:brightness(1.35)}
+#desk .mnThumb{width:var(--sl-preview);height:var(--sl-preview);padding:var(--sl-previewPadding);margin-inline:auto}
+#desk .mnThumb canvas{display:block;width:100%;height:100%;background:var(--ue-Input);border-radius:1px}
+#desk #mgLinks path{fill:none;stroke-linecap:round;transition:opacity 85ms}
+#desk #mgLinks .dimWire{opacity:.17}
+#desk #mgLinks .live{stroke:white;stroke-width:var(--wireWidth,1.5)}
+#desk #mgNodes .mgPreviewing{background:var(--sl-PreviewNodeTitleColor);color:white}
+#desk .mgNode .ddDesc{padding:1px 6px;line-height:16px;background:#e0e0e0;color:#191919;border-radius:5px;bottom:calc(100% + 6px);width:max-content;max-width:320px;font-style:italic}
+#desk .mgNode .ddDesc:empty{display:none}

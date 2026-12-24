@@ -1,0 +1,156 @@
+/* FTabManager layout coefficients are supplied by workspace-profile.json. */
+#desk{--wdRight:clamp(242px,var(--levelRight),620px);--wdBottom:clamp(190px,var(--sequenceHeight),620px);background:var(--ue-WindowBorder);color:var(--ue-Foreground)}
+#desk :is(#wdInspector,#wdOut,#wdDetails,#wdLower,#wdGraph,#mgLibrary,#wdPersona,#wdMotion,.wdField,.wdVector){background-color:var(--ue-Panel)}
+#desk .wdTop,#desk #wdFooter{background:var(--ue-Title)}
+#desk .wdTabs .sel,#desk .wdGroup>summary,#desk .dockTitle{background-color:var(--ue-Header)}
+#desk button.sqOn,#desk .wdItem.active,#desk .paBone.active{color:white;background:var(--ue-Select)}
+#desk #wdOut{height:var(--outHeight);min-height:140px}
+#desk .wdTreeHeader{background:var(--ue-Header)}
+#desk input:not([type=checkbox],[type=range],[type=color]),#desk select{min-width:0;background:var(--ue-Input);border:1px solid var(--ue-InputOutline);height:21px;color:var(--ue-ForegroundHeader);padding:1px 5px;border-radius:3px}
+#desk input:focus{outline:1px solid var(--ue-Primary)}
+#desk .wdItem{height:21px}
+#desk .wdItem>button{height:20px}
+#desk .wdItem>button:first-child{opacity:.45}
+#desk .wdItem:hover>button:first-child,#desk .wdItem.active>button:first-child{opacity:1}
+#desk .wdVector label input,#desk .wdField>input:not([type=checkbox]){width:100%}
+#desk input[type=number]{appearance:textfield}
+#desk input[type=number]::-webkit-inner-spin-button{appearance:none}
+#desk .seg .blue{background:var(--ue-PrimaryPress)}
+#desk .toolRow{background:var(--ue-Panel)}
+#desk .wdCount{padding:4px 8px}
+#wdPersona,#wdMotion{display:none}
+#desk[data-mode=material] #wdBody{grid-template-columns:max(238px,var(--matLeft)) minmax(0,1fr);grid-template-rows:var(--matSplit) minmax(0,1fr)}
+#desk:is([data-mode=animation],[data-mode=mesh]) #wdBody{grid-template-columns:max(205px,var(--paLeft)) minmax(0,1fr) max(242px,var(--paRight));grid-template-rows:var(--paTop) minmax(0,1fr);gap:4px}
+#desk:is([data-mode=animation],[data-mode=mesh]) #wdView{grid-area:1/2}
+#desk[data-mode=mesh] #wdView{grid-row:1/3}
+#desk:is([data-mode=animation],[data-mode=mesh]) #wdPersona{grid-area:1/1/3/2;display:flex;flex-direction:column;overflow:hidden}
+#desk[data-mode=animation] #wdMotion{grid-area:2/2;display:flex;flex-direction:column;overflow:hidden;--tree:min(175px,31%)}
+#desk:is([data-mode=animation],[data-mode=mesh]) #wdInspector{grid-area:1/3/3/4;display:grid;grid-template-rows:var(--paUpper) minmax(0,1fr);gap:4px;background:var(--ue-WindowBorder)}
+#desk #wdInspector>section{display:flex;flex-direction:column;background:var(--ue-Panel);overflow:hidden}
+#desk:is([data-mode=animation],[data-mode=mesh]) :is(#wdVSplit,#wdHSplit){display:none}
+#desk:is([data-mode=animation],[data-mode=mesh]) #wdLower{position:absolute;inset:auto 0 0;height:var(--wdBottom);grid-area:auto;z-index:7}
+.paTabs,.paBone,.paActions,.paFoot,.sqBar,.sqFoot,#sqProps,.sqHead,.paRow>div:first-child,.paTool{display:flex;align-items:center;min-width:0;gap:3px}
+.paTabs{height:27px;background:var(--ue-Background);overflow:auto;scrollbar-width:none;flex:none}
+#desk .paTabs button{border-radius:4px 4px 0 0;height:26px;padding:0 9px;flex:none}
+#desk .paTabs button.sqOn{background:var(--ue-Panel);color:white}
+.paTabs svg,.paBone svg,.sqHead svg{flex:none}
+.paFill{flex:1;min-height:0;overflow:auto}
+.paBone{height:22px}
+.paBone:hover,.sqRow:not(.sqRuler):hover{background:var(--ue-Header)}
+.paBone i,.paBone button.ib{width:14px;flex:none}
+#desk .paBone button{height:21px;padding:0 2px;justify-content:flex-start}
+.paBone button.label{flex:1;min-width:0;overflow:hidden}
+.paBone button.label svg{color:var(--ue-AccentGray);width:13px}
+.paBone.active button{color:white}
+#desk .paBone.active svg{color:white}
+.paActions,.paTool{padding:6px;flex-wrap:wrap}
+#desk [data-act^="pa:clip:"],#desk [data-act^="pa:open:"]{display:flex;justify-content:flex-start;width:100%;overflow:hidden;border-radius:0;height:26px}
+#desk [data-act^="pa:clip:"] small{margin-left:auto}
+#desk .paBrowser svg,#desk [data-act^="pa:open:"] svg{color:#c395e4}
+.paMain{flex:1;min-height:0;position:relative}
+.paRows{position:absolute;inset:0;overflow:auto}
+.paRow{display:grid;grid-template-columns:var(--tree) minmax(0,1fr);height:24px;border-bottom:1px solid var(--ue-Background)}
+.paRow>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;font-size:11px}
+.paLane{position:relative;overflow:hidden;background-color:#1c1c1c;background-image:linear-gradient(to right,#0006 1px,transparent 1px);background-size:10% 100%;cursor:ew-resize}
+.paClip{margin-top:2px;border:1px solid #7199bf;background:#374f64;border-radius:2px;padding:1px 5px;height:19px;color:white;font-size:11px}
+.paRuler .paLane i{position:absolute;top:4px;font:11px var(--mono);color:#aaa;font-style:normal}
+.paKey,.paSource,.sqPoint,.sqSummary{position:absolute;top:50%;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);background:#dedede;cursor:ew-resize;z-index:1}
+.paSource{width:2px;height:11px;transform:translate(-50%,-50%);background:#9aabc0;pointer-events:none}
+.paParent,.sqGroup .sqHead{background:var(--ue-Header)}
+.paSelected,.sqRow.selected .sqHead{background:var(--ue-SelectInactive)}
+.paOverlay{position:absolute;inset:0 0 0 var(--tree);overflow:hidden;pointer-events:none;z-index:3}
+.paOverlay i,.sqOverlay>i{position:absolute;top:0;bottom:0;left:var(--pos);width:1px;background:var(--ue-AccentRed)}
+.paOverlay i:before,.sqScrub{position:absolute;content:"";top:0;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);width:13px;height:18px;background:#d34141}
+.paFoot,.sqFoot,.sqBar{height:29px;flex:none;padding:0 5px;border-top:1px solid var(--ue-WindowBorder);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#desk :is(.paFoot,.sqFoot,.sqBar,.sqHead,.paRow) button{height:22px;padding:0 5px;flex:none}
+#desk :is(.paFoot,.sqFoot,.sqBar,.sqHead) button.ib{width:21px;padding:0}
+#desk :is(.paFoot,.sqFoot,.sqBar,.sqHead,.paRow) svg{width:14px;height:14px}
+#desk [data-act="pa:back"] svg,#desk [data-act="sq:back"] svg{transform:rotate(180deg)}
+#paNow,#sqNow,#desk [data-seq-field]{width:58px;text-align:center;font-family:var(--mono);flex:none}
+#paTime,#sqProps{font-size:11px;color:var(--ue-Foreground)}
+#sq{height:100%;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.sqBar{height:31px;gap:5px}
+.sqBar strong{margin-right:10px;font-weight:500}
+.sqRows{min-height:0;flex:1;overflow:auto;overflow-x:hidden;background:#1a1a1a}
+.sqRow{display:grid;grid-template-columns:var(--head) minmax(0,1fr);height:23px;border-bottom:1px solid #121212}
+.sqRow.sqRuler{height:26px;flex:none;background:var(--ue-Background)}
+.sqRow.sqGroup{height:24px}
+.sqRow.sqCuts{height:35px}
+.sqRow.sqCurve{height:52px}
+.sqHead{padding:0 4px;white-space:nowrap;overflow:hidden;background:var(--ue-Panel)}
+.sqHead .grow{min-width:0}
+#desk .sqHead .sqName{min-width:0;overflow:hidden;flex-shrink:1;justify-content:flex-start}
+#sqSearch{flex:1}
+.sqIndent{width:32px}
+.sqLane{position:relative;overflow:hidden;background-image:linear-gradient(to right,#05050588 1px,transparent 1px),linear-gradient(to right,#05050542 1px,transparent 1px);background-size:var(--major) 100%,calc(var(--major) / 5) 100%;background-position:var(--origin) 0;cursor:ew-resize}
+.sqLane>svg{width:100%;height:100%;fill:none;stroke:#81caee;pointer-events:none}
+.sqLane polyline{stroke-width:1.4;vector-effect:non-scaling-stroke}
+.sqPoint{width:8px;height:8px;box-shadow:0 0 0 1px #090909}
+.sqPoint:is(.smooth,.auto,.smart){border-radius:50%;background:#e3815f}
+.sqPoint.linear{clip-path:polygon(50% 0,100% 100%,0 100%);transform:translate(-50%,-50%);background:#80d993}
+.sqPoint.step{transform:translate(-50%,-50%);background:#78b7ed}
+.sqSummary{width:6px;height:6px;pointer-events:none;background:#969696}
+.sqSegment{position:absolute;top:2px;bottom:2px;padding:0 8px;display:flex;align-items:center;gap:6px;color:#efefef;font-size:11px;white-space:nowrap;overflow:hidden;border:1px solid #739dbd;background:#35556f;cursor:grab;border-radius:2px}
+.sqSegment.cut{background:repeating-linear-gradient(125deg,#a1956b 0 4px,#362f21 4px 8px) top / 100% 3px no-repeat,#453e2e;border-color:#967c40}
+.sqSegment i{position:absolute;inset:0 auto 0 0;width:6px;cursor:ew-resize}
+.sqSegment i[data-edge=right]{left:auto;right:0}
+.sqSegment i:hover{background:#ffffff55}
+.sqSegment.chosen,.sqPoint.chosen,.paKey:hover,.sqPoint:hover{outline:1px solid var(--ue-AccentYellow);outline-offset:-1px;background-color:#b38335}
+.sqTick{position:absolute;font:11px var(--mono);color:#bbb;top:4px;padding-left:4px;border-left:1px solid #777;height:100%}
+.sqMark{position:absolute;bottom:0;width:9px;height:13px;background:#89b9e3;clip-path:polygon(0 0,100% 0,100% 66%,0 66%,0 100%);z-index:1}
+.sqOverlay{position:absolute;inset:57px 0 29px var(--head);pointer-events:none;overflow:hidden;z-index:2}
+.sqOverlay>div{position:absolute;left:var(--begin);right:calc(100% - var(--end));top:0;bottom:0;border-left:2px solid #65be67;border-right:2px solid #d04444;box-shadow:0 0 0 4000px #09090963}
+.sqOverlay>i,.sqScrub{left:var(--play);pointer-events:none}
+.sqSplit{position:absolute;top:31px;bottom:29px;width:5px;left:calc(var(--head) - 3px);cursor:col-resize;z-index:4}
+.sqSplit:hover{background:var(--ue-Primary)}
+#sqRange{width:34%;min-width:60px;accent-color:#646464}
+#desk [data-seq-field=in]{color:#86d08b}
+#desk [data-seq-field=out]{color:#ec7373}
+#desk [hidden]{display:none!important}
+@media(max-width:900px){#desk{--wdRight:218px}#desk:is([data-mode=animation],[data-mode=mesh]) #wdBody{grid-template-columns:160px minmax(0,1fr) 214px}.paFoot{gap:0}#desk .wdTabs button.wdTab{padding:0 5px}#wdTools .seg{flex-wrap:wrap}}
+
+#desk #mgCanvas{background-color:#252525;background-image:linear-gradient(#121212 1px,transparent 1px),linear-gradient(90deg,#121212 1px,transparent 1px),linear-gradient(#1d1d1d 1px,transparent 1px),linear-gradient(90deg,#1d1d1d 1px,transparent 1px);background-size:calc(var(--mgStep)*8) calc(var(--mgStep)*8),calc(var(--mgStep)*8) calc(var(--mgStep)*8),var(--mgStep) var(--mgStep),var(--mgStep) var(--mgStep)}
+#mgZoom{position:absolute;top:8px;right:34px;color:#b7b7b7;pointer-events:none;font-size:13px;font-weight:600}
+#desk .mgNode{background:#101010eb}
+#desk .mgNode b{background:linear-gradient(to right,var(--tone),#161616);border-bottom:1px solid #000}
+#desk .mgNode.picked{box-shadow:0 0 0 3px var(--ue-AccentOrange),0 6px 15px #0008}
+#desk .mgPins input{width:49px;height:18px;font-size:11px;padding:1px 3px;margin-left:5px;cursor:text}
+#desk .mgSample{position:absolute;left:10px;right:14px;top:41px;font-family:var(--mono);display:flex;align-items:center;gap:6px;font-size:11px;overflow:hidden}
+.mgSample em{width:45px;height:31px;display:block;border:1px solid #101010}
+.mgPin.output.mask-r,.mgPin.output.mask-g,.mgPin.output.mask-b,.mgPin.output.mask-a{border-color:#333}
+.mgPin.output.mask-r{background:#ee4c49}.mgPin.output.mask-g{background:#6fc740}.mgPin.output.mask-b{background:#338eee}
+.mgNode.previewing{outline:2px solid var(--ue-AccentGreen)}
+.mgPreviewing{position:absolute;top:100%;color:#141414;background:var(--ue-AccentGreen);padding:2px 8px}
+#desk #mgLibrary.mgFloat{position:absolute;inset:auto;width:min(330px,90%);height:min(425px,94%);border:1px solid #090909;border-radius:5px;box-shadow:0 6px 15px #000a}
+.mgGroup summary{cursor:pointer;color:#dedede;padding:4px 8px;background:var(--ue-Header);border-bottom:1px solid #181818}
+#desk .mgGroup .moduleItem{width:100%;justify-content:flex-start;padding:0 10px 0 23px;height:23px}
+.mgGroup small{margin-left:auto;color:#a2a2a2}
+#desk .mgStats{height:20%;border-top:4px solid var(--ue-WindowBorder);display:flex;flex-direction:column}
+.mgStats .scroll{overflow:auto;line-height:1.65;padding:5px 10px;font-family:var(--mono);font-size:11px}
+#desk #mgSide{top:9px;height:auto;font-size:12px;border-left:2px solid var(--ue-AccentGray)}
+
+#desk #paNow,#desk #sqNow,#desk .sqFoot input[data-seq-field],#desk #sqProps input[data-seq-field]{width:56px;max-width:56px;flex:0 0 56px}
+#desk #sqRange{width:27%;max-width:380px;flex:1}
+#desk .sqFoot,#desk .paFoot{overflow-y:hidden}
+#desk .sqLife{border-color:#528a8a;background:#204b4b;cursor:ew-resize;pointer-events:none}
+#desk #wdOut{border-bottom:0;flex-shrink:0}
+#wdOutSizer{height:4px;flex:none;cursor:row-resize;background:var(--ue-WindowBorder)}
+#wdOutSizer:hover{background:var(--ue-Primary)}
+#desk .mgPins>div{display:flex;align-items:center;gap:3px;padding:0 10px;white-space:nowrap;font-size:11px}
+#desk .mgPins>div input{width:42px;min-width:0}
+#desk .mgPins>div input:focus{width:55px}
+
+#desk .sqCuts.withThumbs{height:calc(var(--shot-height) + 5px)}
+.sqThumbs{position:absolute;inset:3px 0 1px;display:flex;pointer-events:none}
+.sqThumbs span{flex:1;background-repeat:no-repeat;background-size:cover;background-position:center;border-right:1px solid #15151566}
+.sqClipName{display:flex;align-items:center;gap:4px;position:relative;pointer-events:none}
+.withThumbs .sqClipName{position:absolute;top:5px;left:3px;color:white;background:#0b0b0bbd;padding:1px 6px;border-radius:2px;font-size:10px}
+#desk .sqCuts .sqHead{font-size:11px}
+#desk .sqSegment.chosen{box-shadow:inset 0 0 0 2px #e8ba40}
+
+#desk .wdTreeHeader button{padding:0 5px;height:20px;font-size:11px;color:var(--ue-Foreground)}
+#desk .wdTreeHeader button:hover{color:var(--ue-White);background:var(--ue-Secondary)}
+#desk #wdDetails{display:flex;flex-direction:column;overflow:hidden}
+#desk .sqCurve .sqLane{background-color:#151515}
+#desk .sqCurve .sqPoint{cursor:move}
+#desk .wdGroup .wdAnimated{color:var(--ue-AccentOrange)!important}

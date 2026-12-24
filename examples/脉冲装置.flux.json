@@ -1,0 +1,1338 @@
+{
+  "version": 1,
+  "name": "脉冲装置 · 模块与序列",
+  "duration": 8,
+  "loop": true,
+  "quality": 1,
+  "variable": 1,
+  "background": "#060d15",
+  "plugins": [],
+  "emitters": [
+    {
+      "id": "em1",
+      "name": "聚能粒子",
+      "enabled": true,
+      "start": 0,
+      "end": 8,
+      "prewarm": true,
+      "modules": [
+        "spawn",
+        "shape",
+        "motion",
+        "vortex",
+        "noise",
+        "size",
+        "color",
+        "render"
+      ],
+      "muted": [],
+      "rate": 1500,
+      "life": 3,
+      "burst": 0,
+      "seed": 25,
+      "shape": "sphere",
+      "radius": 1.25,
+      "width": 0.2,
+      "arms": 3,
+      "twist": 6,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "speed": -0.38,
+      "rise": 0,
+      "spread": 0.04,
+      "spin": 0.8,
+      "pull": 0,
+      "gravity": -2,
+      "drag": 0.18,
+      "noise": 0.075,
+      "frequency": 1.3,
+      "fluid": 1,
+      "lift": 1.65,
+      "turbulence": 0.8,
+      "viscosity": 0.16,
+      "floor": -1.3,
+      "bounce": 0.54,
+      "event": "none",
+      "eventCount": 3,
+      "eventLife": 0.56,
+      "eventSpeed": 1,
+      "eventSize": 1.8,
+      "eventColor": "#ffd7a3",
+      "size": 3.8,
+      "variance": 0.68,
+      "alpha": 0.85,
+      "kind": "sprite",
+      "material": "soft",
+      "rotation": 0,
+      "uvSpin": 0,
+      "glow": 0.68,
+      "sharpness": 0.36,
+      "stretch": 1,
+      "model": "diamond",
+      "blend": "add",
+      "trail": 0.28,
+      "palette": [
+        [
+          0,
+          "#47f8ff"
+        ],
+        [
+          0.5,
+          "#298aff"
+        ],
+        [
+          1,
+          "#9c66ff"
+        ]
+      ],
+      "colorBy": "age",
+      "curves": {
+        "size": {
+          "points": [
+            [
+              0,
+              0.16
+            ],
+            [
+              0.24,
+              1
+            ],
+            [
+              0.55,
+              0.74
+            ],
+            [
+              0.78,
+              0.39
+            ],
+            [
+              1,
+              0.04
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "alpha": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0.14,
+              0.72
+            ],
+            [
+              0.4,
+              0.91
+            ],
+            [
+              0.7,
+              0.82
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "speed": {
+          "points": [
+            [
+              0,
+              0.83
+            ],
+            [
+              0.45,
+              0.46
+            ],
+            [
+              1,
+              0.16
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "r": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "g": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "b": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "x": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "y": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "z": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        }
+      },
+      "bindings": {},
+      "graph": {
+        "nodes": [
+          {
+            "id": 1,
+            "op": "age",
+            "x": 22,
+            "y": 48,
+            "args": []
+          },
+          {
+            "id": 2,
+            "op": "mul",
+            "x": 202,
+            "y": 44,
+            "args": [
+              {
+                "link": 1
+              },
+              6.283
+            ]
+          },
+          {
+            "id": 3,
+            "op": "sin",
+            "x": 387,
+            "y": 46,
+            "args": [
+              {
+                "link": 2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "op": "add",
+            "x": 565,
+            "y": 42,
+            "args": [
+              {
+                "link": 3
+              },
+              1.1
+            ]
+          }
+        ],
+        "out": 4
+      },
+      "timing": {
+        "mode": "self",
+        "loop": "multiple",
+        "response": "complete",
+        "loops": 2,
+        "duration": 3.8,
+        "delay": 0,
+        "interval": 0.2,
+        "rateScale": 1,
+        "firstOnly": true,
+        "probability": 0.94,
+        "burstTime": 0,
+        "lifeRandom": 0.3,
+        "ageScale": 1,
+        "kill": true,
+        "initialAge": 0,
+        "warmup": 0
+      },
+      "scripts": [
+        {
+          "id": "use_wave",
+          "script": "wave",
+          "enabled": true,
+          "inputs": {}
+        }
+      ]
+    },
+    {
+      "id": "em2",
+      "name": "环绕光带",
+      "enabled": true,
+      "start": 0,
+      "end": 8,
+      "prewarm": true,
+      "modules": [
+        "spawn",
+        "shape",
+        "motion",
+        "vortex",
+        "noise",
+        "size",
+        "color",
+        "render"
+      ],
+      "muted": [],
+      "rate": 255,
+      "life": 4,
+      "burst": 0,
+      "seed": 25,
+      "shape": "ring",
+      "radius": 1.64,
+      "width": 0.075,
+      "arms": 3,
+      "twist": 6,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "speed": 0.02,
+      "rise": 0,
+      "spread": 0.01,
+      "spin": 1.1,
+      "pull": 0,
+      "gravity": -2,
+      "drag": 0.18,
+      "noise": 0.09,
+      "frequency": 1.3,
+      "fluid": 1,
+      "lift": 1.65,
+      "turbulence": 0.8,
+      "viscosity": 0.16,
+      "floor": -1.3,
+      "bounce": 0.54,
+      "event": "none",
+      "eventCount": 3,
+      "eventLife": 0.56,
+      "eventSpeed": 1,
+      "eventSize": 1.8,
+      "eventColor": "#ffd7a3",
+      "size": 2.5,
+      "variance": 0.68,
+      "alpha": 0.66,
+      "kind": "ribbon",
+      "material": "soft",
+      "rotation": 0,
+      "uvSpin": 0,
+      "glow": 0.68,
+      "sharpness": 0.36,
+      "stretch": 1,
+      "model": "diamond",
+      "blend": "add",
+      "trail": 0.34,
+      "palette": [
+        [
+          0,
+          "#91eeff"
+        ],
+        [
+          0.5,
+          "#3ebfff"
+        ],
+        [
+          1,
+          "#5e41ff"
+        ]
+      ],
+      "colorBy": "age",
+      "curves": {
+        "size": {
+          "points": [
+            [
+              0,
+              0.16
+            ],
+            [
+              0.24,
+              1
+            ],
+            [
+              0.55,
+              0.74
+            ],
+            [
+              0.78,
+              0.39
+            ],
+            [
+              1,
+              0.04
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "alpha": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0.14,
+              0.72
+            ],
+            [
+              0.4,
+              0.91
+            ],
+            [
+              0.7,
+              0.82
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "speed": {
+          "points": [
+            [
+              0,
+              0.83
+            ],
+            [
+              0.45,
+              0.46
+            ],
+            [
+              1,
+              0.16
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "r": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "g": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "b": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "x": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "y": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "z": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        }
+      },
+      "bindings": {},
+      "graph": {
+        "nodes": [
+          {
+            "id": 1,
+            "op": "age",
+            "x": 22,
+            "y": 48,
+            "args": []
+          },
+          {
+            "id": 2,
+            "op": "mul",
+            "x": 202,
+            "y": 44,
+            "args": [
+              {
+                "link": 1
+              },
+              6.283
+            ]
+          },
+          {
+            "id": 3,
+            "op": "sin",
+            "x": 387,
+            "y": 46,
+            "args": [
+              {
+                "link": 2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "op": "add",
+            "x": 565,
+            "y": 42,
+            "args": [
+              {
+                "link": 3
+              },
+              1.1
+            ]
+          }
+        ],
+        "out": 4
+      },
+      "timing": {
+        "mode": "self",
+        "loop": "infinite",
+        "response": "complete",
+        "loops": 3,
+        "duration": 8,
+        "delay": 0,
+        "interval": 0,
+        "rateScale": 1,
+        "firstOnly": true,
+        "probability": 1,
+        "burstTime": 0,
+        "lifeRandom": 0,
+        "ageScale": 1,
+        "kill": true,
+        "initialAge": 0,
+        "warmup": 0
+      },
+      "scripts": [
+        {
+          "id": "use_wave",
+          "script": "wave",
+          "enabled": true,
+          "inputs": {
+            "Strength": [
+              0.07
+            ]
+          }
+        },
+        {
+          "id": "use_orbit",
+          "script": "orbit",
+          "enabled": true,
+          "inputs": {}
+        }
+      ]
+    },
+    {
+      "id": "em3",
+      "name": "辉光核心",
+      "enabled": true,
+      "start": 0,
+      "end": 8,
+      "prewarm": true,
+      "modules": [
+        "spawn",
+        "shape",
+        "motion",
+        "vortex",
+        "noise",
+        "size",
+        "color",
+        "render"
+      ],
+      "muted": [],
+      "rate": 260,
+      "life": 3,
+      "burst": 0,
+      "seed": 55,
+      "shape": "sphere",
+      "radius": 0.24,
+      "width": 0.22,
+      "arms": 3,
+      "twist": 6,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "speed": 0,
+      "rise": 0,
+      "spread": 0,
+      "spin": 0.38,
+      "pull": 0,
+      "gravity": -2,
+      "drag": 0.18,
+      "noise": 0.04,
+      "frequency": 1.3,
+      "fluid": 1,
+      "lift": 1.65,
+      "turbulence": 0.8,
+      "viscosity": 0.16,
+      "floor": -1.3,
+      "bounce": 0.54,
+      "event": "none",
+      "eventCount": 3,
+      "eventLife": 0.56,
+      "eventSpeed": 1,
+      "eventSize": 1.8,
+      "eventColor": "#ffd7a3",
+      "size": 3.4,
+      "variance": 0.68,
+      "alpha": 0.85,
+      "kind": "sprite",
+      "material": "soft",
+      "rotation": 0,
+      "uvSpin": 0,
+      "glow": 1.1,
+      "sharpness": 0.36,
+      "stretch": 1,
+      "model": "diamond",
+      "blend": "add",
+      "trail": 0.28,
+      "palette": [
+        [
+          0,
+          "#ddfeff"
+        ],
+        [
+          0.5,
+          "#47c6ff"
+        ],
+        [
+          1,
+          "#2d63ff"
+        ]
+      ],
+      "colorBy": "age",
+      "curves": {
+        "size": {
+          "points": [
+            [
+              0,
+              0.16
+            ],
+            [
+              0.24,
+              1
+            ],
+            [
+              0.55,
+              0.74
+            ],
+            [
+              0.78,
+              0.39
+            ],
+            [
+              1,
+              0.04
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "alpha": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0.14,
+              0.72
+            ],
+            [
+              0.4,
+              0.91
+            ],
+            [
+              0.7,
+              0.82
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "speed": {
+          "points": [
+            [
+              0,
+              0.83
+            ],
+            [
+              0.45,
+              0.46
+            ],
+            [
+              1,
+              0.16
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "r": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "g": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "b": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "x": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "y": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "z": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        }
+      },
+      "bindings": {},
+      "graph": {
+        "nodes": [
+          {
+            "id": 1,
+            "op": "age",
+            "x": 22,
+            "y": 48,
+            "args": []
+          },
+          {
+            "id": 2,
+            "op": "mul",
+            "x": 202,
+            "y": 44,
+            "args": [
+              {
+                "link": 1
+              },
+              6.283
+            ]
+          },
+          {
+            "id": 3,
+            "op": "sin",
+            "x": 387,
+            "y": 46,
+            "args": [
+              {
+                "link": 2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "op": "add",
+            "x": 565,
+            "y": 42,
+            "args": [
+              {
+                "link": 3
+              },
+              1.1
+            ]
+          }
+        ],
+        "out": 4
+      },
+      "timing": {
+        "mode": "self",
+        "loop": "infinite",
+        "response": "complete",
+        "loops": 3,
+        "duration": 8,
+        "delay": 0,
+        "interval": 0,
+        "rateScale": 1,
+        "firstOnly": true,
+        "probability": 1,
+        "burstTime": 0,
+        "lifeRandom": 0,
+        "ageScale": 1,
+        "kill": true,
+        "initialAge": 0,
+        "warmup": 0
+      },
+      "scripts": [
+        {
+          "id": "use_phase",
+          "script": "phase",
+          "enabled": true,
+          "inputs": {}
+        },
+        {
+          "id": "use_energy",
+          "script": "energy",
+          "enabled": true,
+          "inputs": {}
+        }
+      ]
+    }
+  ],
+  "user": {
+    "Intensity": 1,
+    "Wind": [
+      0,
+      0,
+      0
+    ],
+    "Pulse": 1
+  },
+  "state": {
+    "mode": "self",
+    "loop": "infinite",
+    "response": "complete",
+    "loops": 3,
+    "duration": 8,
+    "delay": 0,
+    "interval": 0,
+    "rateScale": 1,
+    "firstOnly": true,
+    "probability": 1,
+    "burstTime": 0,
+    "lifeRandom": 0,
+    "ageScale": 1,
+    "kill": true,
+    "initialAge": 0,
+    "warmup": 0
+  },
+  "library": [
+    {
+      "id": "wave",
+      "name": "脉冲位移",
+      "stage": "particleUpdate",
+      "source": "input float Strength = 0.22\nlet float Wave = sin(Particles.NormalizedAge * 6.283 + Emitter.LoopedAge * 3)\nParticles.Position.y += Local.Wave * Module.Strength * User.Pulse\nParticles.SpriteSize *= 0.65 + User.Pulse * 0.32\nParticles.Color.b *= 1.1 + Local.Wave * 0.25"
+    },
+    {
+      "id": "phase",
+      "name": "初始相位",
+      "stage": "particleSpawn",
+      "source": "Particles.Custom0.x = Particles.Random * 6.283"
+    },
+    {
+      "id": "energy",
+      "name": "核心亮度",
+      "stage": "particleUpdate",
+      "source": "let float Phase = Engine.Time * 3 + Particles.Custom0.x\nParticles.Glowing *= 1.2 + 0.5 * sin(Local.Phase)\nParticles.Color.r *= 0.8 + 0.4 * User.Pulse"
+    },
+    {
+      "id": "orbit",
+      "name": "光带半径",
+      "stage": "emitterUpdate",
+      "source": "input float Radius = 1.64\nEmitter.Radius = Module.Radius + sin(Emitter.LoopedAge * 3.14159) * 0.15"
+    }
+  ],
+  "scripts": [],
+  "scene": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "environment": "studio",
+    "ground": -1.68,
+    "brightness": 0.61,
+    "bounds": false,
+    "objects": [
+      {
+        "id": "plinth",
+        "name": "展示台",
+        "kind": "platform",
+        "enabled": true,
+        "color": "#314453",
+        "x": 0,
+        "y": -1.57,
+        "z": 0,
+        "scale": 1.67,
+        "rotation": 0.48
+      },
+      {
+        "id": "sphere",
+        "name": "核心球体",
+        "kind": "sphere",
+        "enabled": true,
+        "color": "#3481bd",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "scale": 0.34,
+        "rotation": 0
+      }
+    ]
+  },
+  "sequence": {
+    "start": 0,
+    "end": 8,
+    "mode": "desired",
+    "speed": 1,
+    "fps": 60,
+    "snap": true,
+    "tracks": [
+      {
+        "target": "camera",
+        "key": "yaw",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            -0.65
+          ],
+          [
+            2,
+            0.22
+          ],
+          [
+            4,
+            1.1
+          ],
+          [
+            6,
+            0.22
+          ],
+          [
+            8,
+            -0.65
+          ]
+        ]
+      },
+      {
+        "target": "camera",
+        "key": "pitch",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0.28
+          ],
+          [
+            2.6666666666666665,
+            0.68
+          ],
+          [
+            5.333333333333333,
+            0.4
+          ],
+          [
+            8,
+            0.28
+          ]
+        ]
+      },
+      {
+        "target": "camera",
+        "key": "roll",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0.07
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      },
+      {
+        "target": "camera",
+        "key": "zoom",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            1.4
+          ],
+          [
+            4,
+            1.68
+          ],
+          [
+            8,
+            1.4
+          ]
+        ]
+      },
+      {
+        "target": "user",
+        "key": "Pulse",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0.4
+          ],
+          [
+            2,
+            1.45
+          ],
+          [
+            4,
+            0.7
+          ],
+          [
+            6,
+            1.65
+          ],
+          [
+            8,
+            0.4
+          ]
+        ]
+      },
+      {
+        "target": "plinth",
+        "key": "rotation",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0.45
+          ],
+          [
+            4,
+            0.85
+          ],
+          [
+            8,
+            0.45
+          ]
+        ]
+      },
+      {
+        "target": "owner",
+        "key": "y",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0.25
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      },
+      {
+        "target": "sphere",
+        "key": "y",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0.25
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      },
+      {
+        "target": "sphere",
+        "key": "scale",
+        "enabled": true,
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0.32
+          ],
+          [
+            4,
+            0.52
+          ],
+          [
+            8,
+            0.32
+          ]
+        ]
+      }
+    ]
+  }
+}

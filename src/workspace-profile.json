@@ -1,0 +1,537 @@
+{
+  "layouts": {
+    "material": {
+      "id": "Standalone_MaterialEditor_Layout_v17",
+      "coefficients": [
+        0.9,
+        0.2,
+        0.8,
+        0.8,
+        0.2,
+        0.2
+      ],
+      "tabs": [
+        [
+          "PreviewTabId",
+          "OpenedTab"
+        ],
+        [
+          "PropertiesTabId",
+          "OpenedTab"
+        ],
+        [
+          "PreviewSettingsTabId",
+          "ClosedTab"
+        ],
+        [
+          "ParameterDefaultsTabId",
+          "OpenedTab"
+        ],
+        [
+          "CustomPrimitiveTabId",
+          "ClosedTab"
+        ],
+        [
+          "LayerPropertiesTabId",
+          "ClosedTab"
+        ],
+        [
+          "MaterialOverviewTabId",
+          "OpenedTab"
+        ],
+        [
+          "GraphEditor",
+          "OpenedTab"
+        ],
+        [
+          "FindTabId",
+          "ClosedTab"
+        ],
+        [
+          "SubstrateTabId",
+          "OpenedTab"
+        ],
+        [
+          "PaletteTabId",
+          "SidebarTab"
+        ],
+        [
+          "NamedReroutesTabId",
+          "SidebarTab"
+        ]
+      ]
+    },
+    "animation": {
+      "id": "Standalone_AnimationEditor_Layout_v1.5",
+      "coefficients": [
+        0.9,
+        0.2,
+        0.6,
+        0.6,
+        0.4,
+        0.2,
+        0.6,
+        0.4
+      ],
+      "tabs": [
+        [
+          "SkeletonTreeTab",
+          "OpenedTab"
+        ],
+        [
+          "AssetDetailsTab",
+          "OpenedTab"
+        ],
+        [
+          "ViewportTab",
+          "OpenedTab"
+        ],
+        [
+          "DocumentTab",
+          "ClosedTab"
+        ],
+        [
+          "CurveEditorTab",
+          "ClosedTab"
+        ],
+        [
+          "FindReplaceTab",
+          "ClosedTab"
+        ],
+        [
+          "DetailsTab",
+          "OpenedTab"
+        ],
+        [
+          "AdvancedPreviewTab",
+          "OpenedTab"
+        ],
+        [
+          "AssetBrowserTab",
+          "OpenedTab"
+        ],
+        [
+          "AnimMontageSectionsTab",
+          "ClosedTab"
+        ],
+        [
+          "CurveNamesTab",
+          "ClosedTab"
+        ],
+        [
+          "SlotNamesTab",
+          "ClosedTab"
+        ]
+      ]
+    },
+    "mesh": {
+      "id": "Standalone_SkeletalMeshEditor_Layout_v5",
+      "coefficients": [
+        0.9,
+        0.2,
+        0.6,
+        0.65,
+        0.5,
+        0.2,
+        0.5,
+        0.5
+      ],
+      "tabs": [
+        [
+          "ToolboxID",
+          "OpenedTab"
+        ],
+        [
+          "ViewportTab",
+          "OpenedTab"
+        ],
+        [
+          "FindReplaceTab",
+          "ClosedTab"
+        ],
+        [
+          "SkeletonTreeTab",
+          "OpenedTab"
+        ],
+        [
+          "MorphTargetsTab",
+          "OpenedTab"
+        ],
+        [
+          "CurveMetadataTab",
+          "OpenedTab"
+        ],
+        [
+          "AssetDetailsTab",
+          "OpenedTab"
+        ],
+        [
+          "DetailsTab",
+          "OpenedTab"
+        ],
+        [
+          "AdvancedPreviewTab",
+          "OpenedTab"
+        ]
+      ]
+    },
+    "level": {
+      "id": "LevelEditor_Layout_v1.8",
+      "main": [
+        1,
+        0.75,
+        0.4000000059604645
+      ],
+      "side": [
+        0.25,
+        0.4000000059604645,
+        1
+      ]
+    }
+  },
+  "shortcuts": {
+    "1": "Constant",
+    "2": "Constant2Vector",
+    "3": "Constant3Vector",
+    "4": "Constant4Vector",
+    "A": "Add",
+    "B": "BumpOffset",
+    "D": "Divide",
+    "E": "Power",
+    "F": "MaterialFunctionCall",
+    "I": "If",
+    "L": "LinearInterpolate",
+    "M": "Multiply",
+    "N": "Normalize",
+    "O": "OneMinus",
+    "P": "Panner",
+    "R": "ReflectionVectorWS",
+    "S": "ScalarParameter",
+    "T": "TextureSample",
+    "U": "TextureCoordinate",
+    "V": "VectorParameter",
+    "Shift+R": "Reroute"
+  },
+  "expressions": {
+    "Constant": {
+      "inputs": [],
+      "defaults": {}
+    },
+    "Constant2Vector": {
+      "inputs": [],
+      "defaults": {}
+    },
+    "Constant3Vector": {
+      "inputs": [],
+      "defaults": {}
+    },
+    "Constant4Vector": {
+      "inputs": [],
+      "defaults": {}
+    },
+    "Add": {
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "defaults": {
+        "ConstA": 0,
+        "ConstB": 1
+      }
+    },
+    "BumpOffset": {
+      "inputs": [
+        "Coordinate",
+        "Height",
+        "HeightRatioInput"
+      ],
+      "defaults": {
+        "HeightRatio": 0.05,
+        "ReferencePlane": 0.5
+      }
+    },
+    "Divide": {
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "defaults": {
+        "ConstA": 1,
+        "ConstB": 2
+      }
+    },
+    "Power": {
+      "inputs": [
+        "Base",
+        "Exponent"
+      ],
+      "defaults": {
+        "ConstExponent": 2
+      }
+    },
+    "MaterialFunctionCall": {
+      "inputs": [
+        "Input"
+      ],
+      "defaults": {}
+    },
+    "If": {
+      "inputs": [
+        "A",
+        "B",
+        "AGreaterThanB",
+        "AEqualsB",
+        "ALessThanB"
+      ],
+      "defaults": {
+        "EqualsThreshold": 0.00001,
+        "ConstB": 0
+      }
+    },
+    "LinearInterpolate": {
+      "inputs": [
+        "A",
+        "B",
+        "Alpha"
+      ],
+      "defaults": {
+        "ConstA": 0,
+        "ConstB": 1,
+        "ConstAlpha": 0.5
+      }
+    },
+    "Multiply": {
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "defaults": {
+        "ConstA": 0,
+        "ConstB": 1
+      }
+    },
+    "Normalize": {
+      "inputs": [
+        "VectorInput"
+      ],
+      "defaults": {}
+    },
+    "OneMinus": {
+      "inputs": [
+        "Input"
+      ],
+      "defaults": {}
+    },
+    "Panner": {
+      "inputs": [
+        "Coordinate",
+        "Time",
+        "Speed"
+      ],
+      "defaults": {}
+    },
+    "ReflectionVectorWS": {
+      "inputs": [
+        "CustomWorldNormal"
+      ],
+      "defaults": {}
+    },
+    "ScalarParameter": {
+      "inputs": [],
+      "defaults": {
+        "SliderMin": 0,
+        "SliderMax": 0
+      }
+    },
+    "TextureSample": {
+      "inputs": [
+        "Coordinates",
+        "TextureObject",
+        "MipValue",
+        "CoordinatesDX",
+        "CoordinatesDY",
+        "AutomaticViewMipBiasValue"
+      ],
+      "defaults": {}
+    },
+    "TextureCoordinate": {
+      "inputs": [],
+      "defaults": {
+        "UTiling": 1,
+        "VTiling": 1
+      }
+    },
+    "VectorParameter": {
+      "inputs": [],
+      "defaults": {}
+    },
+    "Reroute": {
+      "inputs": [
+        "Input"
+      ],
+      "defaults": {}
+    },
+    "Fresnel": {
+      "inputs": [
+        "ExponentIn",
+        "BaseReflectFractionIn",
+        "Normal"
+      ],
+      "defaults": {
+        "Exponent": 5,
+        "BaseReflectFraction": 0.04
+      }
+    },
+    "Subtract": {
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "defaults": {
+        "ConstA": 1,
+        "ConstB": 1
+      }
+    }
+  },
+  "sequencer": {
+    "width": 250,
+    "pad": 4,
+    "jump": 5,
+    "keys": {
+      "TogglePlay": "SpaceBar",
+      "TogglePlayViewport": "Shift+SpaceBar",
+      "ScrubTimeViewport": "B",
+      "PlayForward": "Down",
+      "JumpToStart": "Up",
+      "JumpToEnd": "Control+Up",
+      "ShuttleBackward": "J",
+      "ShuttleForward": "L",
+      "Pause": "K",
+      "StepForward": "Right",
+      "StepBackward": "Left",
+      "StepForwardViewport": "Alt+Period",
+      "StepBackwardViewport": "Alt+Comma",
+      "JumpForward": "Shift+Right",
+      "JumpBackward": "Shift+Left",
+      "StepToNextKey": "Period",
+      "StepToPreviousKey": "Comma",
+      "StepToNextShot": "Shift+Period",
+      "StepToPreviousShot": "Shift+Comma",
+      "SetStartPlaybackRange": "LeftBracket",
+      "SetEndPlaybackRange": "RightBracket",
+      "ResetViewRange": "A",
+      "ZoomToFit": "F",
+      "ZoomInViewRange": "Equals",
+      "ZoomOutViewRange": "Hyphen",
+      "NavigateBackward": "ThumbMouseButton",
+      "NavigateForward": "ThumbMouseButton2",
+      "SetSelectionRangeToNextShot": "PageUp",
+      "SetSelectionRangeToPreviousShot": "PageDown",
+      "SetPlaybackRangeToAllShots": "End",
+      "ToggleExpandCollapseNodes": "V",
+      "ToggleExpandCollapseNodesAndDescendants": "Shift+V",
+      "SetSelectionRangeEnd": "O",
+      "SetSelectionRangeStart": "I",
+      "ClearSelectionRange": "Control+Shift+X",
+      "SelectForward": "Control+RightBracket",
+      "SelectBackward": "Control+LeftBracket",
+      "SelectNone": "Escape",
+      "AddActorsToSequencer": "Control+A",
+      "SetKey": "Enter",
+      "SetInterpolationCubicSmartAuto": "Zero",
+      "SetInterpolationCubicAuto": "One",
+      "SetInterpolationCubicUser": "Two",
+      "SetInterpolationCubicBreak": "Three",
+      "SetInterpolationLinear": "Four",
+      "SetInterpolationConstant": "Five",
+      "TrimSectionLeft": "Control+Comma",
+      "TrimSectionRight": "Control+Period",
+      "TrimOrExtendSectionLeft": "Alt+LeftBracket",
+      "TrimOrExtendSectionRight": "Alt+RightBracket",
+      "SplitSection": "Control+Slash",
+      "TranslateLeft": "Control+Left",
+      "TranslateRight": "Control+Right",
+      "ToggleMarkAtPlayPosition": "M",
+      "ToggleMarkAtPlayPositionWithoutDialog": "Shift+M",
+      "ToggleMarkRangeAtPlayPosition": "Control+Shift+R",
+      "SetViewRangeFromMarkRange": "Control+Alt+F",
+      "SetSelectionRangeFromMarkRange": "Control+Alt+G",
+      "SelectAllKeysInMarkRange": "Control+Alt+A",
+      "CycleMarkedFrameDisplayMode": "Control+Shift+Five",
+      "SetMarkedFrameDisplayMode_Hidden": "Control+Shift+One",
+      "SetMarkedFrameDisplayMode_Stack": "Control+Shift+Two",
+      "SetMarkedFrameDisplayMode_Compact": "Control+Shift+Three",
+      "SetMarkedFrameDisplayMode_Layer": "Control+Shift+Four",
+      "StepToNextMark": "Control+Shift+Period",
+      "StepToPreviousMark": "Control+Shift+Comma",
+      "ToggleSyncSelectionRangeToMarkRange": "Control+Shift+L",
+      "ToggleAutoScroll": "Shift+S",
+      "ChangeTimeDisplayFormat": "Control+Shift+T",
+      "ToggleShowGotoBox": "Control+T",
+      "ToggleShowTransformBox": "Control+M",
+      "BrowseToObject": "Control+B",
+      "PasteFromHistory": "Control+Shift+V",
+      "RestoreAnimatedState": "Control+R",
+      "QuickTreeSearch": "Control+F",
+      "MoveToNewFolder": "Control+G",
+      "RemoveFromFolder": "Shift+G",
+      "AddTransformKey": "S",
+      "AddTranslationKey": "Shift+W",
+      "AddRotationKey": "Shift+E",
+      "AddScaleKey": "Shift+R",
+      "TogglePilotCamera": "Shift+P",
+      "RefreshUI": "F5",
+      "ToggleSidebarSelectionDrawerOpen": "Control+E",
+      "ToggleSidebarDrawerDock": "Alt+D",
+      "ToggleSimpleView": "Control+BackSpace"
+    },
+    "thumbnailSize": [
+      128,
+      72
+    ],
+    "thumbnailsEnabled": true
+  },
+  "speeds": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1,
+    2,
+    5,
+    10
+  ],
+  "snap": {
+    "move": [
+      1,
+      5,
+      10,
+      50,
+      100,
+      500,
+      1000,
+      5000,
+      10000
+    ],
+    "rotate": [
+      5,
+      10,
+      15,
+      30,
+      45,
+      60,
+      90,
+      120
+    ],
+    "scale": [
+      10,
+      1,
+      0.5,
+      0.25,
+      0.125,
+      0.1,
+      0.0625,
+      0.03125
+    ]
+  }
+}

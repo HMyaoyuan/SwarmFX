@@ -1,0 +1,729 @@
+{
+  "colors": {
+    "Black": "#000000",
+    "Title": "#151515",
+    "Background": "#151515",
+    "WindowBorder": "#0F0F0F",
+    "Foldout": "#0F0F0F",
+    "Input": "#0F0F0F",
+    "InputOutline": "#383838",
+    "Recessed": "#1A1A1A",
+    "Panel": "#242424",
+    "Header": "#2F2F2F",
+    "Dropdown": "#383838",
+    "DropdownOutline": "#4C4C4C",
+    "Hover": "#575757",
+    "Hover2": "#808080",
+    "White": "#FFFFFF",
+    "White25": "#FFFFFF40",
+    "Highlight": "#0070E0",
+    "Primary": "#0070E0",
+    "PrimaryHover": "#0E86FF",
+    "PrimaryPress": "#0050A0",
+    "Secondary": "#383838",
+    "Foreground": "#C0C0C0",
+    "ForegroundHover": "#FFFFFF",
+    "ForegroundInverted": "#0F0F0F",
+    "ForegroundHeader": "#C8C8C8",
+    "Select": "#0070E0",
+    "SelectInactive": "#40576F",
+    "SelectParent": "#2C323A",
+    "SelectHover": "#242424",
+    "Notifications": "#464B50",
+    "AccentBlue": "#26BBFF",
+    "AccentPurple": "#A139BF",
+    "AccentPink": "#FF729C",
+    "AccentRed": "#FF4040",
+    "AccentOrange": "#FE9B07",
+    "AccentYellow": "#FFDC1A",
+    "AccentGreen": "#8BC24A",
+    "AccentBrown": "#804D39",
+    "AccentBlack": "#242424",
+    "AccentGray": "#808080",
+    "AccentWhite": "#FFFFFF",
+    "AccentFolder": "#B68F55",
+    "Warning": "#FFB800",
+    "Error": "#EF3535",
+    "Success": "#1FE44B",
+    "Stack-FlatButtonColor": "#cdcdcd",
+    "Parameters-ReadColor": "#856cb0",
+    "Parameters-WriteColor": "#60b87d",
+    "Stack-ForegroundColor": "#dcdcdc",
+    "Stack-GroupForegroundColor": "#dcdcdc",
+    "Stack-DividerColor": "#5c5c5c",
+    "Stack-Stats-EvalTypeColor": "#a8a8a8",
+    "Stack-Stats-RuntimePlaceholderColor": "#565656",
+    "Stack-Stats-RuntimeUsageColorDefault": "#c83c3c",
+    "Stack-Stats-RuntimeUsageColorParticleUpdate": "#f6038e",
+    "Stack-Stats-RuntimeUsageColorParticleSpawn": "#ffb500",
+    "Stack-Stats-RuntimeUsageColorSystem": "#14a1ff",
+    "Stack-Stats-RuntimeUsageColorEmitter": "#f16306",
+    "Stack-Stats-LowCostColor": "#8fb982",
+    "Stack-Stats-MediumCostColor": "#dcd256",
+    "Stack-Stats-HighCostColor": "#cd7245",
+    "Stack-Stats-MaxCostColor": "#c83c3c",
+    "Stack-AccentColor-System": "#43697c",
+    "Stack-AccentColor-Emitter": "#7e5743",
+    "Stack-AccentColor-Particle": "#576b3d",
+    "Stack-AccentColor-Render": "#865050",
+    "Stack-IconColor-System": "#01cafc",
+    "Stack-IconColor-Emitter": "#f16306",
+    "Stack-IconColor-StatelessEmitter": "#ff2902",
+    "Stack-IconColor-Particle": "#83da09",
+    "Stack-IconColor-Render": "#e66666",
+    "Stack-IconColor-VersionUpgrade": "#ffb500",
+    "SystemOverview-Item-BackgroundColor": "#3e3e3e",
+    "SystemOverview-CheckBoxColor": "#a0a0a0",
+    "SystemOverview-NodeBackgroundColor": "#303030",
+    "SystemOverview-AffectedAssetsWarningColor": "#ffb800",
+    "Stack-ItemHeaderFooter-BackgroundBrush": "#141414"
+  },
+  "panels": [
+    [
+      "Viewport",
+      "BlueprintPreview"
+    ],
+    [
+      "SystemParameters",
+      "UserParameters",
+      "ScratchPadScripts"
+    ],
+    [
+      "SystemOverview"
+    ],
+    [
+      "Sequencer",
+      "CurveEditor",
+      "MessageLog",
+      "ScriptStats"
+    ],
+    [
+      "Details"
+    ]
+  ],
+  "brushes": {
+    "NiagaraEditor.CurveDetails.Import.Small": {
+      "path": "Content/Editor/Slate/Icons/GeneralTools/Import_40x.png",
+      "size": 20
+    },
+    "NiagaraEditor.CurveDetails.ShowInOverview.Small": {
+      "path": "Content/Editor/Slate/Common/GoToSource.png",
+      "size": 12
+    },
+    "PropertyWindow.DiffersFromDefault": {
+      "path": "Content/Editor/Slate/Starship/Common/ResetToDefault.svg",
+      "size": 16
+    },
+    "GenericCurveEditor.ToggleInputSnapping": {
+      "path": "Content/Editor/Slate/Starship/GenericCurveEditor/AdjustKeySnapFrameHorizontal.svg",
+      "size": 20
+    },
+    "GenericCurveEditor.ToggleOutputSnapping": {
+      "path": "Content/Editor/Slate/Starship/GenericCurveEditor/AdjustKeySnapFrameVertical.svg",
+      "size": 20
+    },
+    "GenericCurveEditor.FlipCurveHorizontal": {
+      "path": "Content/Editor/Slate/Starship/GenericCurveEditor/FlipHorizontal.svg",
+      "size": 20
+    },
+    "GenericCurveEditor.FlipCurveVertical": {
+      "path": "Content/Editor/Slate/Starship/GenericCurveEditor/FlipVertical.svg",
+      "size": 20
+    },
+    "Icons.PlusCircle": {
+      "path": "Content/Slate/Starship/Common/plus-circle.svg",
+      "size": 16
+    },
+    "Icons.Delete": {
+      "path": "Content/Slate/Starship/Common/delete-outline.svg",
+      "size": 16
+    },
+    "Icons.ArrowLeft": {
+      "path": "Content/Slate/Starship/Common/arrow-left.svg",
+      "size": 16
+    },
+    "Icons.ArrowRight": {
+      "path": "Content/Slate/Starship/Common/arrow-right.svg",
+      "size": 16
+    },
+    "Icons.ArrowUp": {
+      "path": "Content/Slate/Starship/Common/arrow-up.svg",
+      "size": 16
+    },
+    "Icons.ArrowDown": {
+      "path": "Content/Slate/Starship/Common/arrow-down.svg",
+      "size": 16
+    }
+  },
+  "glyphs": {
+    "Database": "f1c0",
+    "Expand": "f065"
+  },
+  "graphZoom": {
+    "padding": 25,
+    "levels": [
+      {
+        "amount": 0.1,
+        "label": "-12",
+        "lod": "LowestDetail"
+      },
+      {
+        "amount": 0.125,
+        "label": "-11",
+        "lod": "LowestDetail"
+      },
+      {
+        "amount": 0.15,
+        "label": "-10",
+        "lod": "LowestDetail"
+      },
+      {
+        "amount": 0.175,
+        "label": "-9",
+        "lod": "LowestDetail"
+      },
+      {
+        "amount": 0.2,
+        "label": "-8",
+        "lod": "LowestDetail"
+      },
+      {
+        "amount": 0.225,
+        "label": "-7",
+        "lod": "LowDetail"
+      },
+      {
+        "amount": 0.25,
+        "label": "-6",
+        "lod": "LowDetail"
+      },
+      {
+        "amount": 0.375,
+        "label": "-5",
+        "lod": "MediumDetail"
+      },
+      {
+        "amount": 0.5,
+        "label": "-4",
+        "lod": "MediumDetail"
+      },
+      {
+        "amount": 0.675,
+        "label": "-3",
+        "lod": "MediumDetail"
+      },
+      {
+        "amount": 0.75,
+        "label": "-2",
+        "lod": "DefaultDetail"
+      },
+      {
+        "amount": 0.875,
+        "label": "-1",
+        "lod": "DefaultDetail"
+      },
+      {
+        "amount": 1,
+        "label": "1:1",
+        "lod": "DefaultDetail"
+      },
+      {
+        "amount": 1.25,
+        "label": "+1",
+        "lod": "DefaultDetail"
+      },
+      {
+        "amount": 1.375,
+        "label": "+2",
+        "lod": "DefaultDetail"
+      },
+      {
+        "amount": 1.5,
+        "label": "+3",
+        "lod": "FullyZoomedIn"
+      },
+      {
+        "amount": 1.675,
+        "label": "+4",
+        "lod": "FullyZoomedIn"
+      },
+      {
+        "amount": 1.75,
+        "label": "+5",
+        "lod": "FullyZoomedIn"
+      },
+      {
+        "amount": 1.875,
+        "label": "+6",
+        "lod": "FullyZoomedIn"
+      },
+      {
+        "amount": 2,
+        "label": "+7",
+        "lod": "FullyZoomedIn"
+      }
+    ]
+  },
+  "curveInterfaces": {
+    "Curve": {
+      "title": "Curve for Floats",
+      "fields": [
+        "Curve"
+      ],
+      "sample": "SampleCurve",
+      "exposed": "Float Curve",
+      "channelColors": [
+        [
+          1,
+          0.05,
+          0.05
+        ]
+      ]
+    },
+    "Vector2DCurve": {
+      "title": "Curve for Vector2D's",
+      "fields": [
+        "XCurve",
+        "YCurve"
+      ],
+      "sample": "SampleVector2DCurve",
+      "exposed": "Vector2 Curve",
+      "channelColors": [
+        [
+          1,
+          0.05,
+          0.05
+        ],
+        [
+          0.05,
+          1,
+          0.05
+        ]
+      ]
+    },
+    "VectorCurve": {
+      "title": "Curve for Vector3's",
+      "fields": [
+        "XCurve",
+        "YCurve",
+        "ZCurve"
+      ],
+      "sample": "SampleVectorCurve",
+      "exposed": "Vector3 Curve",
+      "channelColors": [
+        [
+          1,
+          0.05,
+          0.05
+        ],
+        [
+          0.05,
+          1,
+          0.05
+        ],
+        [
+          0.1,
+          0.2,
+          1
+        ]
+      ]
+    },
+    "Vector4Curve": {
+      "title": "Curve for Vector4's",
+      "fields": [
+        "XCurve",
+        "YCurve",
+        "ZCurve",
+        "WCurve"
+      ],
+      "sample": "SampleColorCurve",
+      "exposed": "Vector4 Curve",
+      "channelColors": [
+        [
+          1,
+          0.05,
+          0.05
+        ],
+        [
+          0.05,
+          1,
+          0.05
+        ],
+        [
+          0.1,
+          0.2,
+          1
+        ],
+        [
+          0.2,
+          0.2,
+          0.2
+        ]
+      ]
+    },
+    "ColorCurve": {
+      "title": "Curve for Colors",
+      "fields": [
+        "RedCurve",
+        "GreenCurve",
+        "BlueCurve",
+        "AlphaCurve"
+      ],
+      "sample": "SampleColorCurve",
+      "exposed": "Color Curve",
+      "channelColors": [
+        [
+          1,
+          0.05,
+          0.05
+        ],
+        [
+          0.05,
+          1,
+          0.05
+        ],
+        [
+          0.1,
+          0.2,
+          1
+        ],
+        [
+          0.2,
+          0.2,
+          0.2
+        ]
+      ]
+    }
+  },
+  "shortcuts": {
+    "e": "OpenAddEmitterMenu",
+    " ": "ResetSimulation",
+    "ctrl+o": "CollapseStackToHeaders",
+    "s": "IsolateSelectedEmitters",
+    "shift+d": "EnableSelectedEmitters",
+    "d": "DisableSelectedEmitters",
+    "ctrl+m": "HideDisabledModules",
+    "ctrl+f": "FindInCurrentView",
+    "f": "ZoomToFit",
+    "a": "ZoomToFitAll"
+  },
+  "curveSettings": {
+    "inputRate": 10,
+    "snapTime": false,
+    "snapValue": false,
+    "gridDivisions": 4,
+    "minTick": 30,
+    "desiredTick": 120,
+    "heights": [
+      150,
+      130
+    ],
+    "padding": 0.05,
+    "minView": 50,
+    "templates": [
+      "LinearRampUp",
+      "LinearRampDown",
+      "DropOff",
+      "EaseIn",
+      "PulseOut",
+      "SmoothRampUp",
+      "SmoothRampDown",
+      "RampUpDown"
+    ],
+    "modes": {
+      "0": "smart",
+      "1": "auto",
+      "2": "user",
+      "3": "break",
+      "4": "linear",
+      "5": "step",
+      "6": "flatten"
+    },
+    "toolbar": [
+      "ToggleInputSnapping",
+      "ToggleOutputSnapping",
+      "FlipCurveHorizontal",
+      "FlipCurveVertical"
+    ],
+    "lutWidth": 128,
+    "colors": [
+      "#ff3f3f",
+      "#3fff3f",
+      "#597cff",
+      "#7c7c7c"
+    ]
+  },
+  "userEnums": {
+    "ECollisionChannel": {
+      "0": "WorldStatic",
+      "1": "WorldDynamic",
+      "2": "Pawn",
+      "3": "Visibility",
+      "4": "Camera",
+      "5": "PhysicsBody",
+      "6": "Vehicle",
+      "7": "Destructible"
+    },
+    "EFieldIntegerType": {
+      "0": "Dynamic State",
+      "1": "Activate Disabled",
+      "2": "Collision Group"
+    },
+    "EFieldScalarType": {
+      "0": "External Strain",
+      "1": "Kill Particle",
+      "2": "Disabled Threshold",
+      "3": "Sleeping Threshold",
+      "4": "Internal Strain"
+    },
+    "EFieldVectorType": {
+      "0": "Linear Force",
+      "1": "Linear Velocity",
+      "2": "Angular Velocity",
+      "3": "Angular Torque"
+    },
+    "ENiagaraCoordinateSpace": {
+      "0": "Simulation",
+      "1": "World",
+      "2": "Local"
+    },
+    "ENiagaraExecutionState": {
+      "0": "Active",
+      "1": "Inactive",
+      "2": "Inactive Clear",
+      "3": "Complete"
+    },
+    "ENiagaraExecutionStateSource": {
+      "0": "Scalability",
+      "1": "Internal",
+      "2": "Owner",
+      "3": "Internal Completion"
+    },
+    "ENiagaraLegacyTrailWidthMode": {
+      "0": "From Centre",
+      "1": "From First",
+      "2": "From Second"
+    },
+    "ENiagaraOrientationAxis": {
+      "0": "X Axis",
+      "1": "Y Axis",
+      "2": "Z Axis"
+    },
+    "ENiagaraRandomnessMode": {
+      "0": "Simulation Defaults",
+      "1": "Determinisitic",
+      "2": "Non-Deterministic"
+    },
+    "EPhysicalSurface": {
+      "0": "Default"
+    }
+  },
+  "structFields": {
+    "id": [
+      [
+        "Index",
+        1,
+        true,
+        -1
+      ],
+      [
+        "AcquireTag",
+        1,
+        true,
+        -1
+      ]
+    ],
+    "randInfo": [
+      [
+        "Seed1",
+        1,
+        true,
+        0
+      ],
+      [
+        "Seed2",
+        1,
+        true,
+        0
+      ],
+      [
+        "Seed3",
+        1,
+        true,
+        0
+      ]
+    ],
+    "spawnInfo": [
+      [
+        "Count",
+        1,
+        true,
+        0
+      ],
+      [
+        "InterpStartDt",
+        1,
+        false,
+        0
+      ],
+      [
+        "IntervalDt",
+        1,
+        false,
+        1
+      ],
+      [
+        "SpawnGroup",
+        1,
+        true,
+        0
+      ]
+    ],
+    "collision": [
+      [
+        "CollisionPos",
+        3,
+        false,
+        0
+      ],
+      [
+        "CollisionNormal",
+        3,
+        false,
+        0
+      ],
+      [
+        "CollisionVelocity",
+        3,
+        false,
+        0
+      ],
+      [
+        "ParticleIndex",
+        1,
+        true,
+        0
+      ],
+      [
+        "PhysicalMaterialIndex",
+        1,
+        true,
+        0
+      ]
+    ],
+    "triCoord": [
+      [
+        "Tri",
+        1,
+        true,
+        -1
+      ],
+      [
+        "BaryCoord",
+        3,
+        false,
+        0
+      ]
+    ],
+    "chaos": [
+      [
+        "Position",
+        3,
+        false,
+        0
+      ],
+      [
+        "Normal",
+        3,
+        false,
+        0
+      ],
+      [
+        "Velocity",
+        3,
+        false,
+        0
+      ],
+      [
+        "AngularVelocity",
+        3,
+        false,
+        0
+      ],
+      [
+        "ExtentMin",
+        1,
+        false,
+        0
+      ],
+      [
+        "ExtentMax",
+        1,
+        false,
+        0
+      ],
+      [
+        "ParticleID",
+        1,
+        true,
+        0
+      ],
+      [
+        "Time",
+        1,
+        false,
+        0
+      ],
+      [
+        "Type",
+        1,
+        true,
+        -1
+      ]
+    ],
+    "meshID": [
+      [
+        "Index",
+        1,
+        true,
+        -1
+      ],
+      [
+        "AcquireTag",
+        1,
+        true,
+        -1
+      ]
+    ]
+  },
+  "arrays": {
+    "ArrayFloat": "Float Array",
+    "ArrayFloat2": "Vector 2D Array",
+    "ArrayFloat3": "Vector Array",
+    "ArrayPosition": "Position Array",
+    "ArrayFloat4": "Vector 4 Array",
+    "ArrayColor": "Color Array",
+    "ArrayQuat": "Quaternion Array",
+    "ArrayMatrix": "Matrix Array",
+    "ArrayInt32": "Int32 Array",
+    "ArrayUInt8": "UInt8 Array",
+    "ArrayBool": "Bool Array",
+    "ArrayNiagaraID": "NiagaraID Array"
+  },
+  "nativeTemplate": "/Niagara/DefaultAssets/Templates/CascadeConversion/CompletelyEmpty",
+  "weights": {
+    "KeywordWeight": 3,
+    "DisplayNameWeight": 30,
+    "CategoryWeight": 40,
+    "ConsecutiveMatchExponent": 3,
+    "WholeMatchExponent": 4,
+    "WordContainsTermBonusWeightMultiplier": 0.5,
+    "StartsWithBonusWeightMultiplier": 10,
+    "EqualsBonusWeightMultiplier": 50,
+    "ShorterWeight": 3,
+    "DisplayNameArrayFirst": 10,
+    "AlternameNameArrayFirst": 10,
+    "CategoryDisplayNameArrayFirst": 20
+  },
+  "layout": "Standalone_Niagara_System_Layout_v32"
+}

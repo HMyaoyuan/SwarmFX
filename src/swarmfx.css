@@ -1,0 +1,30 @@
+#app #niShelf{position:absolute;inset:auto 0 27px;z-index:18;display:flex;flex-direction:column;min-height:195px;height:32%;background:var(--ue-Panel);border-top:1px solid var(--ue-WindowBorder);box-shadow:0 -8px 20px #0009}
+#app #niShelf[hidden],.wdAssets .wdTile[hidden],.miParam[hidden],body.inWorld #niShelf{display:none!important}
+:is(#wdLower,#niShelf) .wdAssets{display:flex;align-items:flex-start;flex:1;min-height:0;gap:7px;padding:8px;background:var(--ue-Recessed)}
+:is(#wdLower,#niShelf) .wdTile{width:110px;height:146px;min-width:110px;align-items:stretch;gap:2px;padding:3px 4px;border-radius:3px;border:1px solid var(--ue-WindowBorder);background:var(--ue-Panel);text-align:left}
+:is(#wdLower,#niShelf) .wdTile:hover{background:var(--ue-Primary);color:white}
+:is(#wdLower,#niShelf) .wdTile>span{height:102px;width:100%;overflow:hidden;border-bottom:3px solid var(--tint)}
+.wdTile canvas{width:100px;height:100px;display:block;pointer-events:none}
+.wdTile b,.wdTile small{padding-left:3px;font-size:11px;line-height:15px}
+.wdTile small{color:var(--ue-Foreground)}
+.wdBar .searchline{width:min(30%,240px)}
+#desk .miPanel{padding:5px;flex:1;overflow:auto;background:var(--ue-Panel)}
+.miTree{padding:7px;overflow:auto}
+#desk .miTree button{height:24px;justify-content:start}
+#desk .miTree .sel{background:var(--ue-SelectInactive)}
+#desk .miPanel .miParam{display:grid;grid-template-columns:minmax(105px,42%) minmax(60px,1fr) 23px;gap:6px;padding:2px 9px;align-items:center;min-height:28px}
+.miParam label,.miInfo label,.miProp{display:flex;align-items:center;gap:8px}
+.miProp,.miInfo label{justify-content:space-between;min-height:27px;padding:1px 7px}
+.miInfo input,.miInfo select,.miProp input,.miProp select{width:56%;min-width:0}
+.miParam input:not([type=checkbox]),.miParam select{width:100%;height:21px}
+.miParam input:disabled,.miParam select:disabled{opacity:.53}
+#desk .miPanel .searchline{margin:0 0 6px}
+#desk .miInfo button{margin:5px}
+#app #niShelf .wdBar{display:flex;align-items:center;height:32px;gap:6px;padding:0 6px}
+#desk #wdFileState,body #saved{display:inline-flex;align-items:center;gap:5px;min-width:68px;width:auto;padding:0 7px;flex-shrink:0}
+#desk #wdCmd{min-width:44px;flex-shrink:1}
+#saved,#wdFileState{max-width:min(26vw,320px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;cursor:pointer;color:var(--ue-Foreground);font-size:11px}
+:is(#saved,#wdFileState)[data-state=conflict],:is(#saved,#wdFileState)[data-state=error]{color:#f7af55!important}
+:is(#saved,#wdFileState)[data-state=dirty]{color:#f3d694!important}
+#dialog .agentDoc code{user-select:text;display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ue-Recessed);padding:8px;margin:8px 0}
+#dialog .agentDoc a{color:#71baff;text-decoration:underline}

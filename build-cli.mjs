@@ -1,0 +1,43 @@
+import fs from 'node:fs'
+import {build} from 'esbuild'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {dirname,join} from 'node:path'
+import {gunzipSync} from 'node:zlib'
+import assert from 'node:assert/strict'
+
+const dir='cli-dist',web='web-dist'
+fs.mkdirSync(dir,{recursive:true})
+await build({entryPoints:['cli.mjs'],bundle:true,minify:true,platform:'node',target:'node22',format:'esm',outfile:dir+'/swarmfx.mjs',banner:{js:'#!/usr/bin/env node'}})
+const pkg={name:'swarmfx-cli',version:'1.0.0',description:'SwarmFX local project CLI and stdio MCP',bin:{swarmfx:'swarmfx.mjs'},engines:{node:'>=22'},type:'module',files:['swarmfx.mjs','README.md'],license:'UNLICENSED',private:true}
+fs.writeFileSync(dir+'/package.json',JSON.stringify(pkg,null,2))
+fs.copyFileSync('public/cli-readme.md',dir+'/README.md')
+fs.chmodSync(dir+'/swarmfx.mjs',0o755)
+const npm=process.env.npm_execpath||join(dirname(process.execPath),'node_modules/npm/bin/npm-cli.js')
+execFileSync(process.execPath,[npm,'pack','--ignore-scripts','--offline','--silent'],{cwd:dir,windowsHide:true})
+const tar=fs.readFileSync(dir+'/swarmfx-cli-'+pkg.version+'.tgz')
+assert.ok(gunzipSync(tar).includes(Buffer.from('package/swarmfx.mjs')))
+const hdri='assets/quadrangle_sunny_1k.hdr'
+fs.mkdirSync('dist/assets',{recursive:true})
+fs.copyFileSync('public/'+hdri,'dist/'+hdri)
+assert.equal(createHash('sha256').update(fs.readFileSync('dist/'+hdri)).digest('hex'),'10c5b61a6bb21fe32bb99f9623d79e2c129e113a25d76f20420a3ed73dbd17a2')
+fs.mkdirSync('dist/guide',{recursive:true})
+fs.writeFileSync('dist/swarmfx-cli.tgz',tar)
+fs.copyFileSync(dir+'/swarmfx.mjs','dist/swarmfx.mjs')
+fs.copyFileSync('public/guide.html','dist/guide/index.html')
+fs.copyFileSync('public/_headers','dist/_headers')
+const digest=n=>createHash('sha256').update(fs.readFileSync('dist/'+n)).digest('hex')+'  '+n+'\n'
+fs.writeFileSync('dist/checksums.txt',digest('swarmfx.mjs')+digest('swarmfx-cli.tgz')+digest('index.html')+digest(hdri))
+const html=fs.readFileSync('dist/index.html','utf8')
+if(!html.slice(0,html.indexOf('</style>')).includes('/*LOCAL_SLATE_BEGIN*/')){
+ const allowed=[hdri,'index.html','_headers','swarmfx.mjs','swarmfx-cli.tgz','guide/index.html','LICENSES.txt','checksums.txt']
+ assert.ok(!/--sl-Body:url|--sl-Check:url|chat\/completions|[A-Z]:[\\/]+Users[\\/]+[^\\/"'\s]{2,}|AI 助手/.test(html))
+ fs.mkdirSync(web+'/assets',{recursive:true})
+ fs.mkdirSync(web+'/guide',{recursive:true})
+ for(const f of allowed)fs.copyFileSync('dist/'+f,web+'/'+f)
+ for(const f of fs.readdirSync(web,{recursive:true,withFileTypes:true})){
+  const name=join(f.parentPath,f.name).slice(web.length+1).replaceAll('\\','/')
+  assert.ok(f.isDirectory()?['guide','assets'].includes(name):f.isFile()&&allowed.includes(name),'Unexpected public file: '+name)
+ }
+ console.log('SwarmFX: verified static release, '+allowed.length+' allowlisted files')
+}

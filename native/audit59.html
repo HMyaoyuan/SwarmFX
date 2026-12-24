@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN" id="ue59-audit"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UE 5.9 · 特效工具验证清单</title><style>
+*{box-sizing:border-box}body{margin:0;background:#18191b;color:#e2e5ea;font:13px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}header{background:#222429;border-bottom:1px solid #35383d;padding:19px 3vw 13px}small{color:#9da6b3}h1{font-size:21px;font-weight:500;margin:4px 0 8px}p{margin:5px 0;color:#bcc5d1}button,input,select{background:#2a2d32;color:#e6ecf4;outline:0;border:1px solid #444950;padding:6px 10px;border-radius:4px;font:inherit}button,summary,select{cursor:pointer}button:hover,input:focus,select:focus{border-color:#579bdf}nav{display:flex;gap:5px;flex-wrap:wrap}button.active{background:#1368a9;border-color:#327fc1;color:white}#tools{position:sticky;top:0;padding:12px 3vw 9px;background:#18191bf9;border-bottom:1px solid #43484f;z-index:1}#filter,.row,#pager,.head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#filter{margin-top:11px}input{min-width:130px;flex:1;background:#101114}select{max-width:32vw}main{margin:0 3vw}article,.titles{display:grid;grid-template-columns:minmax(135px,18%) minmax(0,1fr) minmax(110px,13%);gap:12px;padding:9px 13px;border-bottom:1px solid #303339}article:nth-child(odd){background:#202226}article:hover{background:#252d36}article span{color:#a8b1bf;overflow-wrap:anywhere}strong{font-weight:500}details{min-width:0;overflow-wrap:anywhere}summary{font-weight:500;color:#e5ecf5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 Consolas,monospace;color:#bbcbe0}em{font-style:normal;text-align:right;color:#9fa8b4}.amber{color:#edbe7a}.blue{color:#7fbcff}.green{color:#80d7b3}#pager{justify-content:center;padding:20px}a{color:#90c6ff}b{font-weight:600;color:#e2ebf5}#meta{font-size:12px}#legacy{margin-left:auto}.head{justify-content:space-between}.titles{color:#9eaabc;font-size:12px}#summary{margin:9px 0}.evidence{color:#b6bfc9;font-size:12px;margin:3px 0 0 16px}#scope{padding:4px 0}#scope summary{color:#adb9c9;font-size:12px}@media(max-width:670px){article,.titles{grid-template-columns:1fr auto}article details,.titles span:nth-child(2){grid-column:1/-1;grid-row:2}nav{overflow:auto;flex-wrap:nowrap}button{white-space:nowrap}}
+</style><body>
+<header><div class="head"><small>FLUX STUDIO　/　本机验证记录</small><button hidden id="legacy">查看 UE 5.8 原生索引 ↗</button></div>
+<h1>UE 5.9.0　特效工具验证清单</h1><div id="summary"></div>
+<p class="amber">完整 1:1 验收通过 0 项。目录条目、通过的 Web 测试和 UE 等价验证分别统计。</p>
+<details id="scope"><summary>查看版本、扫描范围与限制</summary><p>名称按源码或资源路径列出。一个类、资产或面板记录不一定对应一个可用功能。相同文件仅代表内容相同。5.8 的脚本参数与参考采样不能验证 5.9 运行时。扫描不展开宏，条件编译、插件注册、继承和私有内容可能导致缺漏或重复。</p><pre id="meta"></pre></details></header>
+<div id="tools"><nav id="nav"></nav><div id="filter"><input type="search" id="q" placeholder="搜索名称、属性、路径、参数、快捷键或测试依据" aria-label="搜索清单"><select id="group" aria-label="分类"></select><select id="status" aria-label="验证层级"></select><button id="export">导出筛选结果</button><small id="total"></small></div></div>
+<main><div class="titles"><span>分类</span><span>名称与证据　·　展开查看来源</span><em>验证层级</em></div><div id="records"></div></main><div id="pager"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<script>
+const data=/*REPORT*/null,legacy=/*LEGACY*/null
+const $=id=>document.getElementById(id),{meta,rows}=data,s=meta.stats
+const subset=rows.filter(r=>r.lane==='Web 运行用例'),gpu=subset.filter(r=>r.status==='GPU 回读')
+$('summary').textContent='Niagara 清单校验 '+s.manifest.toLocaleString()+' 个文件，其中 '+s.assets.toLocaleString()+' 个资产。与 5.8 相同 '+s.same+' 个，差异 '+s.changed+' 个。5.8 直接载入 '+s.direct+' 个，另有 '+s.redirected+' 个按重定向目标载入。Slate 图标及字体校验 '+(s.slateVerified||0)+' / '+s.slateFiles+'。默认曲线数值对照 '+(s.numeric||0)+' / '+meta.configured.length+'。Web 程序用例 '+subset.length+' 项，其中 '+gpu.length+' 项包含 GPU 回读。'
+$('meta').textContent=JSON.stringify(meta,null,2)
+if(legacy){$('legacy').hidden=false;$('legacy').onclick=()=>{const link=URL.createObjectURL(new Blob([legacy],{type:'text/html;charset=utf-8'}));window.open(link,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(link),30000)}}
+let lane='',page=0,filtered=[],per=65
+const fields=rows.map(r=>JSON.stringify(r).toLowerCase())
+const choose=(el,list,name)=>el.replaceChildren(...['',...list].map(s=>new Option(s||name,s)))
+const option=(id,name)=>choose($(id),[...new Set(rows.filter(r=>!lane||r.lane===lane).map(r=>r[id]))].sort((a,b)=>a.localeCompare(b,'zh')),name)
+function select(k){
+ lane=k
+ for(const item of $('nav').children)item.className=item.dataset.k===k?'active':''
+ option('group','全部分类');option('status','全部层级')
+ apply()
+}
+for(const [k,n] of Object.entries({'':rows.length,...meta.counts})){
+ const b=document.createElement('button');b.dataset.k=k;b.textContent=(k||'全部')+'  '+n.toLocaleString();b.onclick=()=>select(k);$('nav').append(b)
+}
+function apply(){
+ const words=$('q').value.trim().toLowerCase().split(/\s+/),group=$('group').value,state=$('status').value
+ filtered=rows.filter((r,i)=>(!lane||r.lane===lane)&&(!group||group===r.group)&&(!state||state===r.status)&&words.every(w=>fields[i].includes(w)))
+ page=0;render()
+}
+function render(){
+ $('total').textContent=filtered.length.toLocaleString()+' 条'
+ $('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(filtered.length/per));$('prev').disabled=!page;$('next').disabled=(page+1)*per>=filtered.length
+ const body=$('records');body.replaceChildren()
+ for(const r of filtered.slice(page*per,(page+1)*per)){
+  const el=document.createElement('article');el.innerHTML='<span></span><div><details><summary></summary><pre></pre></details><div class="evidence"></div></div><em></em>'
+  el.querySelector('span').textContent=r.group
+  el.querySelector('summary').textContent=r.key
+  el.querySelector('.evidence').textContent=r.evidence||r.source
+  el.querySelector('pre').textContent=JSON.stringify(r,null,2)
+  const badge=el.querySelector('em');badge.textContent=r.status;badge.className=['版本差异','待验证'].includes(r.status)?'amber':['GPU 回读','程序测试','数值对照'].includes(r.status)?'green':r.status==='仅目录'?'':'blue'
+  body.append(el)
+ }
+ if(!filtered.length)body.textContent='没有匹配条目。可以切换到「全部」或清除搜索条件。'
+}
+$('prev').onclick=()=>{page--;render();scrollTo(0,0)};$('next').onclick=()=>{page++;render();scrollTo(0,0)}
+$('q').oninput=$('group').onchange=$('status').onchange=apply
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({meta,rows:filtered},null,2)],{type:'application/json'}));a.download='UE59-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+select('Web 运行用例')
+</script></body></html>

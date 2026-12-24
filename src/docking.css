@@ -1,0 +1,93 @@
+/* The application view and child browsing contexts share one splitter tree. */
+body.dkSplit :is(#app,#desk){position:fixed;inset:auto;top:var(--dky);left:var(--dkx);width:var(--dkw);height:var(--dkh);min-width:0;min-height:0}
+body.dkSplit #app{position:absolute;z-index:auto}
+body.dkSplit #desk{--levelRight:calc(var(--dkw) * .28)}
+body.dkHideHome :is(#app,#desk){visibility:hidden!important;pointer-events:none}
+body.dkHideHome #app>*{visibility:hidden!important}
+body .wdMenus,body .topRow>div:nth-child(2){min-width:0}
+body :is(.wdTop,#wdDocTabs) .wdTabs{max-width:100%;min-width:0}
+body .wdTabs .dockEntry{min-width:24px!important;height:24px;padding:2px 4px!important;position:sticky;right:0;background:var(--ue-Title);color:var(--ue-Foreground)}
+.wdTab,.dkTab,.dkBar,#wdDetails>.dockTitle>b,#wdOut>.dockTitle>b{touch-action:none}
+body.dkNarrow .wdTop small,body.dkNarrow #wdHud,body.dkNarrow #wdStatus{display:none}
+body.dkNarrow #desk{--wdRight:clamp(204px,calc(var(--dkw,100vw) * .39),330px)}
+body.dkNarrow :is(.toolRow,#wdTools),body.embedded :is(.toolRow,#wdTools){overflow:auto;scrollbar-width:none;min-width:0;flex-wrap:nowrap;max-width:100%}
+body.dkNarrow :is(.wdTop,.topRow){padding-inline:4px;gap:6px}
+body.dkNarrow #desk:is([data-mode=animation],[data-mode=mesh]) #wdBody{grid-template-columns:minmax(95px,22%) minmax(0,1fr) minmax(150px,33%)}
+body.dkNarrow #desk[data-mode=material] #wdBody{grid-template-columns:clamp(157px,32%,252px) minmax(0,1fr)}
+body.dkNarrow #desk .wdTabs button.wdTab,body.dkNarrow #wdDocTabs .wdTabs button.wdTab{min-width:66px;padding:0 4px;gap:3px;width:auto}
+body.dkNarrow #app>main{--left:18%;--params:18%;--right:30%}
+body.dkNarrow .windowTools{display:none}
+body.embedded :is(.wdTop,.topRow){display:none!important}
+body.embedded #app>header{height:auto;min-height:0;flex:0 0 auto}
+body.embedded #wdFooter{height:25px}
+.dkLayer{position:fixed;inset:0;pointer-events:none;z-index:24;color:var(--ue-Foreground);font:12px EditorRoboto,"Microsoft YaHei UI",sans-serif}
+.dkArea,.dkSplitLine{position:absolute;pointer-events:auto;box-sizing:border-box;overflow:hidden}
+.dkLayer .dkArea{display:flex;flex-direction:column;background:var(--ue-Panel);min-width:0;min-height:0}
+.dkLayer [hidden],.dkMenu[hidden]{display:none!important}
+.dkArea.floating{border:1px solid var(--ue-WindowBorder);border-radius:5px;box-shadow:0 8px 22px #000a,0 0 0 1px #505050}
+.dkArea.floating:focus-within{border-color:var(--ue-Hover2)}
+.dkBar,.dkBar button,.dkMenu button,.dkBack button{display:flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+.dkBar{height:28px;flex:none;background:var(--ue-Title);gap:1px;padding:2px 4px 0;overflow:auto;scrollbar-width:none}
+.dkArea.floating .dkBar{cursor:move}
+.dkGrip{flex:1;min-width:15px;align-self:stretch}
+.dkLayer .dkBar button,.dkBack button{background:none;border:none;color:var(--ue-Foreground);font:inherit;height:23px;padding:0 5px;border-radius:3px;flex:none}
+.dkLayer .dkBar .dkTab{padding:0 9px;gap:6px;height:26px;border-radius:4px 4px 0 0;max-width:185px;min-width:40px;flex-shrink:1;cursor:default}
+.dkTab span{overflow:hidden;text-overflow:ellipsis}
+.dkTab svg,.dkBar button svg{flex:none}
+.dkBar .dkTab.sel{background:var(--ue-Panel);color:var(--ue-ForegroundHeader);box-shadow:inset 0 2px var(--ue-Primary)}
+.dkLayer .dkBar button:hover,.dkBack button:hover{color:white;background:var(--ue-Hover)}
+.dkLayer .dkBar button[data-dk=close]:hover{background:var(--ue-Error)}
+.dkBack{position:fixed;right:5px;top:1px;z-index:38;background:var(--ue-Title);font-size:12px}
+body.detached .wdTop small{visibility:hidden}
+body.detached .windowTools{padding-right:112px}
+.dkArea iframe{flex:1;min-height:0;min-width:0;display:block;border:0;width:100%;height:100%;background:var(--ue-Panel)}
+.dkArea.floating .dkCorner{position:absolute;right:0;bottom:0;width:13px;height:13px;cursor:nwse-resize;background:repeating-linear-gradient(135deg,transparent 0 2px,var(--ue-Hover2) 3px 4px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.dkSplitLine{background:var(--ue-WindowBorder);cursor:col-resize}
+.dkSplitLine[data-axis=y]{cursor:row-resize}
+.dkSplitLine:is(:hover,:focus-visible){background:var(--ue-Primary)}
+body.dkDragging iframe{pointer-events:none}
+body.dkDragging{user-select:none}
+.dkHint{position:absolute;display:flex;align-items:center;justify-content:center;font-size:12px;color:white;text-shadow:0 1px 3px #000;background:color-mix(in srgb,var(--ue-Primary) 30%,transparent);outline:2px solid var(--ue-PrimaryHover);outline-offset:-3px;z-index:50;pointer-events:none}
+.dkMenu{position:fixed;z-index:301;min-width:208px;max-height:calc(100dvh - 8px);overflow:auto;background:var(--ue-Panel);padding:4px;box-shadow:0 6px 20px #000b;outline:1px solid var(--ue-WindowBorder);border-radius:4px;font:12px EditorRoboto,"Microsoft YaHei UI",sans-serif;color:var(--ue-Foreground)}
+.dkMenu b{display:block;font-size:11px;color:var(--ue-Hover2);padding:4px 8px}
+.dkMenu button{border:0;border-radius:3px;height:24px;gap:10px;background:none;padding:0 10px;font:inherit;color:inherit;width:100%;justify-content:flex-start}
+.dkMenu button:hover,.dkMenu button:focus-visible{background:var(--ue-Primary);color:white}
+.dkMenu hr{border:0;border-top:1px solid var(--ue-Dropdown);margin:3px}
+body.singleTool #desk #wdBody{display:block;position:relative;flex:1}
+body.singleTool #desk #wdBody>:is(#wdView,#wdInspector,#wdGraph,#wdLower,#wdVSplit,#wdHSplit,#wdPersona,#wdMotion),body.singleTool #wdFooter,body.singleTool #desk #wdChrome .toolRow,body.singleTool #app>footer,body.singleTool #app #mobile,body.singleTool #app main>*{display:none!important}
+body.singleTool.embedded #wdChrome,body.singleTool.embedded header{display:none!important}
+body.singleTool[data-pane=viewport] #desk #wdBody>#wdView,body.singleTool[data-pane=graph] #desk #wdBody>#wdGraph,body.singleTool[data-pane=sequencer] #desk #wdBody>#wdLower,body.singleTool:is([data-pane=details],[data-pane=outliner]) #desk #wdBody>#wdInspector{display:flex!important;position:absolute;inset:0;width:100%;height:100%;border:0}
+body.singleTool #desk #wdInspector #wdOutSizer,body[data-pane=details] #desk #wdOut,body[data-pane=outliner] #desk #wdDetails{display:none!important}
+body[data-pane=outliner] #desk #wdOut{height:100%;border:none}
+body.singleTool #app>main{display:block!important;position:relative;height:100%;min-height:0;flex:1}
+body.singleTool[data-pane=curves] #app main>#bottom,body.singleTool[data-pane=stack] #app main>#right{display:flex!important;position:absolute;inset:0;visibility:visible;width:100%;height:100%;min-height:0;min-width:0}
+
+body.dkMoved-details #desk[data-mode=level] #wdDetails,body.dkMoved-outliner #desk[data-mode=level] #wdOut,body:is(.dkMoved-details,.dkMoved-outliner) #desk[data-mode=level] #wdOutSizer{display:none!important}
+body.dkMoved-details #desk[data-mode=level] #wdOut{height:100%;min-height:0}
+body.dkMoved-details.dkMoved-outliner #desk[data-mode=level]{--wdRight:0px!important}
+body.dkMoved-details.dkMoved-outliner #desk[data-mode=level] #wdVSplit{display:none}
+body.dkNarrow #desk #wdTools .seg{flex-wrap:nowrap;flex-shrink:0}
+body.dkNarrow #desk #wdTools button{font-size:11px;padding-inline:4px}
+body.dkNarrow #desk #wdTools .seg button{height:22px;gap:3px}
+body.dkNarrow #desk[data-mode=material] #wdTools .seg button{font-size:10px;padding-inline:3px}
+body.dkNarrow .wdTabs button.wdTab.sel:after{display:none}
+body.dkNarrow #desk .wdTabs button.wdTab,body.dkNarrow #wdDocTabs .wdTabs button.wdTab{font-size:11px}
+body.dkNarrow #desk .wdTabs button.wdTab svg,body.dkNarrow #wdDocTabs .wdTabs button.wdTab svg{width:13px}
+body.dkNarrow .wdMenus{flex:1;min-width:0}
+body.dkNarrow .wdTop>.grow{flex:none}
+body.dkNarrow :is(#desk,#wdDocTabs) .wdTabs button.wdTab{flex:1 1 119px;max-width:156px;min-width:79px;gap:5px;padding-inline:6px}
+body.dkNarrow #wdChrome .toolRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.dkNarrow #wdChrome .toolRow>button{flex:none;font-size:11px;padding-inline:6px;gap:4px}
+body.dkNarrow #wdChrome .toolRow>button.ib{width:32px}
+.wdTab>span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.wdTab>svg{flex:none}
+/* An embedded tool already owns a tab. Retain its commands beside the object
+   or search field without repeating a second tab strip inside the tool. */
+body.embedded[data-pane=details] #wdDetails,body.embedded[data-pane=outliner] #wdOut{position:relative}
+body.embedded[data-pane=details] #desk #wdDetails>.dockTitle,body.embedded[data-pane=outliner] #desk #wdOut>.dockTitle{position:absolute;right:4px;top:0;z-index:2;background:transparent;padding:0}
+body.embedded[data-pane=details] #wdDetails:not(:has(#ddObjects))>.dockTitle,
+body.embedded[data-pane=details] #wdDetails>.dockTitle>:is(b,.grow),
+body.embedded[data-pane=outliner] #wdOut>.dockTitle>:is(b,.grow),
+body.embedded[data-pane=sequencer] .sqBar>:is(svg:first-child,strong,[data-act="wdDrawer:none"]){display:none!important}
+body.embedded[data-pane=details] #ddObjects .wdSelected{padding-right:53px}
+body.embedded[data-pane=outliner] #wdOut>.searchline{margin-right:32px}

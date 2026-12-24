@@ -1,0 +1,4896 @@
+{
+  "eventHandler": {
+    "op": "eventHandler",
+    "create": true,
+    "id": "sparks",
+    "source": "SOURCE_ID",
+    "event": "death",
+    "minimum": 2,
+    "values": {
+      "eventCount": 5,
+      "eventLife": 0.7,
+      "eventSpeed": 2,
+      "eventColor": "#ffee88"
+    }
+  },
+  "production": {
+    "coordinates": "厘米，Z 向上，旋转单位为度。动画轨道时间单位为秒。",
+    "actors": {
+      "fx": "Niagara 系统",
+      "cube": "立方体",
+      "sphere": "球体",
+      "cylinder": "圆柱体",
+      "cone": "圆锥体",
+      "plane": "平面",
+      "ring": "圆环",
+      "floor": "地面",
+      "rect": "矩形光源",
+      "point": "点光源",
+      "spot": "聚光灯",
+      "sun": "定向光源",
+      "sky": "天空光照",
+      "camera": "电影摄像机",
+      "post": "后期处理体积",
+      "fog": "指数高度雾",
+      "rig": "骨骼网格体 · 翼",
+      "model": "导入网格体",
+      "cache": "Houdini 点缓存"
+    },
+    "operations": {
+      "Output": [
+        "base",
+        "metal",
+        "specular",
+        "rough",
+        "anisotropy",
+        "emission",
+        "opacity",
+        "mask",
+        "normal",
+        "tangent",
+        "offset",
+        "subsurface",
+        "custom0",
+        "custom1",
+        "ao",
+        "refraction",
+        "uv0",
+        "uv1",
+        "uv2",
+        "uv3",
+        "uv4",
+        "uv5",
+        "uv6",
+        "uv7",
+        "depth",
+        "shading",
+        "thickness",
+        "displacement",
+        "attributes",
+        "front"
+      ],
+      "Color": [],
+      "Scalar": [],
+      "Parameter": [],
+      "VectorParameter": [],
+      "TextureSample": [
+        "UV"
+      ],
+      "TextureCoordinate": [],
+      "ParticleColor": [],
+      "ParticleAlpha": [],
+      "VertexColor": [],
+      "Time": [],
+      "Fresnel": [
+        "Exponent",
+        "BaseReflectFraction",
+        "Normal"
+      ],
+      "Panner": [
+        "UV",
+        "Time",
+        "Speed"
+      ],
+      "Noise": [
+        "Position"
+      ],
+      "RadialGradient": [
+        "UV"
+      ],
+      "WorldPosition": [],
+      "NormalWS": [],
+      "CameraVector": [],
+      "Constant2Vector": [],
+      "Constant4Vector": [],
+      "Reroute": [
+        "Input"
+      ],
+      "If": [
+        "A",
+        "B",
+        "AGreaterThanB",
+        "AEqualsB",
+        "ALessThanB"
+      ],
+      "BumpOffset": [
+        "Coordinate",
+        "Height",
+        "HeightRatioInput"
+      ],
+      "ReflectionVectorWS": [
+        "CustomWorldNormal"
+      ],
+      "MaterialFunctionCall": [
+        "X",
+        "Y",
+        "Z",
+        "Input",
+        "Min",
+        "Max",
+        "Value"
+      ],
+      "Add": [
+        "A",
+        "B"
+      ],
+      "Subtract": [
+        "A",
+        "B"
+      ],
+      "Multiply": [
+        "A",
+        "B"
+      ],
+      "Divide": [
+        "A",
+        "B"
+      ],
+      "Power": [
+        "Base",
+        "Exp"
+      ],
+      "Lerp": [
+        "A",
+        "B",
+        "Alpha"
+      ],
+      "DotProduct": [
+        "A",
+        "B"
+      ],
+      "CrossProduct": [
+        "A",
+        "B"
+      ],
+      "Distance": [
+        "A",
+        "B"
+      ],
+      "Min": [
+        "A",
+        "B"
+      ],
+      "Max": [
+        "A",
+        "B"
+      ],
+      "Clamp": [
+        "Input",
+        "Min",
+        "Max"
+      ],
+      "Saturate": [
+        "Input"
+      ],
+      "OneMinus": [
+        "Input"
+      ],
+      "Sine": [
+        "Input"
+      ],
+      "Cosine": [
+        "Input"
+      ],
+      "Frac": [
+        "Input"
+      ],
+      "Floor": [
+        "Input"
+      ],
+      "Abs": [
+        "Input"
+      ],
+      "Normalize": [
+        "Input"
+      ],
+      "Length": [
+        "Input"
+      ],
+      "ComponentMask": [
+        "Input"
+      ],
+      "AppendVector": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "SmoothStep": [
+        "Min",
+        "Max",
+        "Value"
+      ]
+    },
+    "ports": {
+      "base": "基础颜色",
+      "metal": "金属度",
+      "specular": "高光度",
+      "rough": "粗糙度",
+      "anisotropy": "各向异性",
+      "emission": "自发光颜色",
+      "opacity": "不透明度",
+      "mask": "不透明度蒙版",
+      "normal": "法线",
+      "tangent": "切线",
+      "offset": "世界位置偏移",
+      "subsurface": "次表面颜色",
+      "custom0": "自定义数据 0",
+      "custom1": "自定义数据 1",
+      "ao": "环境光遮蔽",
+      "refraction": "折射",
+      "uv0": "自定义 UV 0",
+      "uv1": "自定义 UV 1",
+      "uv2": "自定义 UV 2",
+      "uv3": "自定义 UV 3",
+      "uv4": "自定义 UV 4",
+      "uv5": "自定义 UV 5",
+      "uv6": "自定义 UV 6",
+      "uv7": "自定义 UV 7",
+      "depth": "像素深度偏移",
+      "shading": "着色模型",
+      "thickness": "表面厚度",
+      "displacement": "位移",
+      "attributes": "材质属性",
+      "front": "正面材质"
+    },
+    "animatable": {
+      "x": "位置 X",
+      "y": "位置 Y",
+      "z": "位置 Z",
+      "rx": "旋转 X",
+      "ry": "旋转 Y",
+      "rz": "旋转 Z",
+      "sx": "缩放 X",
+      "sy": "缩放 Y",
+      "sz": "缩放 Z",
+      "intensity": "光照强度",
+      "fov": "视场角",
+      "exposure": "曝光补偿",
+      "bloom": "泛光强度",
+      "focus": "对焦距离",
+      "density": "雾密度",
+      "opacity": "不透明度",
+      "temperature": "温度",
+      "sourceRadius": "源半径",
+      "softSourceRadius": "软源半径",
+      "sourceLength": "源长度",
+      "innerCone": "椎体内部角度",
+      "indirect": "间接光照强度",
+      "volumetric": "体积散射强度",
+      "sourceWidth": "源宽度",
+      "sourceHeight": "源高度",
+      "sunAngle": "源角度",
+      "focalLength": "当前焦距",
+      "startDistance": "起始距离",
+      "heightFalloff": "雾高度衰减",
+      "blendWeight": "混合权重"
+    },
+    "materialFunctions": {
+      "MakeFloat2": [
+        "X",
+        "Y"
+      ],
+      "MakeFloat3": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "VectorLength": [
+        "Input"
+      ],
+      "SmoothStep": [
+        "Min",
+        "Max",
+        "Value"
+      ]
+    },
+    "materialShortcuts": {
+      "1": "Scalar",
+      "2": "Constant2Vector",
+      "3": "Color",
+      "4": "Constant4Vector",
+      "A": "Add",
+      "B": "BumpOffset",
+      "D": "Divide",
+      "E": "Power",
+      "F": "MaterialFunctionCall",
+      "I": "If",
+      "L": "Lerp",
+      "M": "Multiply",
+      "N": "Normalize",
+      "O": "OneMinus",
+      "P": "Panner",
+      "R": "ReflectionVectorWS",
+      "S": "Parameter",
+      "T": "TextureSample",
+      "U": "TextureCoordinate",
+      "V": "VectorParameter",
+      "Shift+R": "Reroute"
+    },
+    "detailProperties": {
+      "PointLightComponent": [
+        "Intensity",
+        "IntensityUnits",
+        "LightColor",
+        "AttenuationRadius",
+        "SourceRadius",
+        "SoftSourceRadius",
+        "SourceLength",
+        "bUseTemperature",
+        "Temperature",
+        "bAffectsWorld",
+        "CastShadows",
+        "IndirectLightingIntensity",
+        "VolumetricScatteringIntensity",
+        "CastStaticShadows",
+        "CastDynamicShadows",
+        "bAffectTranslucentLighting",
+        "bTransmission",
+        "bCastVolumetricShadow",
+        "bCastDeepShadow",
+        "CastRaytracedShadow",
+        "bAffectReflection",
+        "bAffectGlobalIllumination",
+        "DeepShadowLayerDistribution",
+        "SpecularScale",
+        "DiffuseScale",
+        "ShadowResolutionScale",
+        "ShadowBias",
+        "ShadowSlopeBias",
+        "ShadowSharpen",
+        "ContactShadowLength",
+        "ContactShadowLengthInWS",
+        "ContactShadowCastingIntensity",
+        "ContactShadowNonCastingIntensity",
+        "CastTranslucentShadows",
+        "bCastShadowsFromCinematicObjectsOnly",
+        "bForceCachedShadowsForMovablePrimitives",
+        "bAllowMegaLights",
+        "MegaLightsShadowMethod",
+        "bOverrideRayEndBias",
+        "RayEndBias",
+        "InverseExposureBlend",
+        "bUseInverseSquaredFalloff",
+        "LightFalloffExponent",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "Mobility",
+        "DetailMode",
+        "SamplesPerPixel",
+        "MaxDrawDistance",
+        "MaxDistanceFadeRange",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "LightFunctionMaterial",
+        "LightFunctionScale",
+        "LightFunctionFadeDistance",
+        "DisabledBrightness",
+        "IESTexture",
+        "bUseIESBrightness",
+        "IESBrightnessScale",
+        "bUseRayTracedDistanceFieldShadows",
+        "RayStartOffsetDepthScale",
+        "LightmassSettings.IndirectLightingSaturation",
+        "LightmassSettings.ShadowExponent",
+        "LightmassSettings.bUseAreaShadowsForStationaryLight"
+      ],
+      "SpotLightComponent": [
+        "Intensity",
+        "IntensityUnits",
+        "LightColor",
+        "AttenuationRadius",
+        "SourceRadius",
+        "SoftSourceRadius",
+        "SourceLength",
+        "InnerConeAngle",
+        "OuterConeAngle",
+        "bUseTemperature",
+        "Temperature",
+        "bAffectsWorld",
+        "CastShadows",
+        "IndirectLightingIntensity",
+        "VolumetricScatteringIntensity",
+        "CastStaticShadows",
+        "CastDynamicShadows",
+        "bAffectTranslucentLighting",
+        "bTransmission",
+        "bCastVolumetricShadow",
+        "bCastDeepShadow",
+        "CastRaytracedShadow",
+        "bAffectReflection",
+        "bAffectGlobalIllumination",
+        "DeepShadowLayerDistribution",
+        "SpecularScale",
+        "DiffuseScale",
+        "ShadowResolutionScale",
+        "ShadowBias",
+        "ShadowSlopeBias",
+        "ShadowSharpen",
+        "ContactShadowLength",
+        "ContactShadowLengthInWS",
+        "ContactShadowCastingIntensity",
+        "ContactShadowNonCastingIntensity",
+        "CastTranslucentShadows",
+        "bCastShadowsFromCinematicObjectsOnly",
+        "bForceCachedShadowsForMovablePrimitives",
+        "bAllowMegaLights",
+        "MegaLightsShadowMethod",
+        "bOverrideRayEndBias",
+        "RayEndBias",
+        "InverseExposureBlend",
+        "bUseInverseSquaredFalloff",
+        "LightFalloffExponent",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "Mobility",
+        "DetailMode",
+        "SamplesPerPixel",
+        "MaxDrawDistance",
+        "MaxDistanceFadeRange",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "LightFunctionMaterial",
+        "LightFunctionScale",
+        "LightFunctionFadeDistance",
+        "DisabledBrightness",
+        "IESTexture",
+        "bUseIESBrightness",
+        "IESBrightnessScale",
+        "bUseRayTracedDistanceFieldShadows",
+        "RayStartOffsetDepthScale",
+        "LightmassSettings.IndirectLightingSaturation",
+        "LightmassSettings.ShadowExponent",
+        "LightmassSettings.bUseAreaShadowsForStationaryLight"
+      ],
+      "DirectionalLightComponent": [
+        "Intensity",
+        "LightColor",
+        "bUseTemperature",
+        "Temperature",
+        "bAffectsWorld",
+        "CastShadows",
+        "IndirectLightingIntensity",
+        "VolumetricScatteringIntensity",
+        "CastStaticShadows",
+        "CastDynamicShadows",
+        "bAffectTranslucentLighting",
+        "bTransmission",
+        "bCastVolumetricShadow",
+        "bCastDeepShadow",
+        "CastRaytracedShadow",
+        "bAffectReflection",
+        "bAffectGlobalIllumination",
+        "DeepShadowLayerDistribution",
+        "SpecularScale",
+        "DiffuseScale",
+        "ShadowResolutionScale",
+        "ShadowBias",
+        "ShadowSlopeBias",
+        "ShadowSharpen",
+        "ContactShadowLength",
+        "ContactShadowLengthInWS",
+        "ContactShadowCastingIntensity",
+        "ContactShadowNonCastingIntensity",
+        "CastTranslucentShadows",
+        "bCastShadowsFromCinematicObjectsOnly",
+        "bForceCachedShadowsForMovablePrimitives",
+        "bAllowMegaLights",
+        "MegaLightsShadowMethod",
+        "bOverrideRayEndBias",
+        "RayEndBias",
+        "ShadowCascadeBiasDistribution",
+        "ForwardShadingPriority",
+        "LightSourceAngle",
+        "LightSourceSoftAngle",
+        "bCastModulatedShadows",
+        "ModulatedShadowColor",
+        "ShadowAmount",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "Mobility",
+        "DetailMode",
+        "SamplesPerPixel",
+        "ShadowSourceAngleFactor",
+        "MaxDrawDistance",
+        "MaxDistanceFadeRange",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "LightFunctionMaterial",
+        "LightFunctionScale",
+        "LightFunctionFadeDistance",
+        "DisabledBrightness",
+        "bEnableLightShaftBloom",
+        "BloomScale",
+        "BloomThreshold",
+        "BloomMaxBrightness",
+        "BloomTint",
+        "bEnableLightShaftOcclusion",
+        "OcclusionMaskDarkness",
+        "OcclusionDepthRange",
+        "LightShaftOverrideDirection",
+        "bUseRayTracedDistanceFieldShadows",
+        "RayStartOffsetDepthScale",
+        "DistanceFieldShadowDistance",
+        "TraceDistance",
+        "DynamicShadowDistanceMovableLight",
+        "DynamicShadowDistanceStationaryLight",
+        "DynamicShadowCascades",
+        "CascadeDistributionExponent",
+        "CascadeTransitionFraction",
+        "ShadowDistanceFadeoutFraction",
+        "bUseInsetShadowsForMovableObjects",
+        "FarShadowCascadeCount",
+        "FarShadowDistance",
+        "bAtmosphereSunLight",
+        "AtmosphereSunLightIndex",
+        "AtmosphereSunDiskColorScale",
+        "bPerPixelAtmosphereTransmittance",
+        "bCastShadowsOnClouds",
+        "bCastShadowsOnAtmosphere",
+        "bCastCloudShadows",
+        "CloudShadowStrength",
+        "CloudShadowOnAtmosphereStrength",
+        "CloudShadowOnSurfaceStrength",
+        "CloudShadowDepthBias",
+        "CloudShadowExtent",
+        "CloudShadowMapResolutionScale",
+        "CloudShadowRaySampleCountScale",
+        "CloudScatteredLuminanceScale",
+        "LightmassSettings.IndirectLightingSaturation",
+        "LightmassSettings.ShadowExponent",
+        "LightmassSettings.bUseAreaShadowsForStationaryLight",
+        "LightmassSettings.LightSourceAngle"
+      ],
+      "SkyLightComponent": [
+        "Intensity",
+        "LightColor",
+        "bAffectsWorld",
+        "CastShadows",
+        "IndirectLightingIntensity",
+        "VolumetricScatteringIntensity",
+        "CastStaticShadows",
+        "CastDynamicShadows",
+        "bAffectTranslucentLighting",
+        "bTransmission",
+        "bCastVolumetricShadow",
+        "bCastDeepShadow",
+        "CastRaytracedShadow",
+        "bAffectReflection",
+        "bAffectGlobalIllumination",
+        "DeepShadowLayerDistribution",
+        "bRealTimeCapture",
+        "SourceType",
+        "Cubemap",
+        "SourceCubemapAngle",
+        "CubemapResolution",
+        "SkyDistanceThreshold",
+        "bCaptureEmissiveOnly",
+        "bLowerHemisphereIsBlack",
+        "LowerHemisphereColor",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "Mobility",
+        "DetailMode",
+        "SamplesPerPixel",
+        "OcclusionMaxDistance",
+        "Contrast",
+        "OcclusionExponent",
+        "MinOcclusion",
+        "OcclusionTint",
+        "OcclusionCombineMode",
+        "bCloudAmbientOcclusion",
+        "CloudAmbientOcclusionStrength",
+        "CloudAmbientOcclusionExtent",
+        "CloudAmbientOcclusionMapResolutionScale",
+        "CloudAmbientOcclusionApertureScale"
+      ],
+      "RectLightComponent": [
+        "Intensity",
+        "IntensityUnits",
+        "LightColor",
+        "AttenuationRadius",
+        "bUseTemperature",
+        "Temperature",
+        "bAffectsWorld",
+        "CastShadows",
+        "IndirectLightingIntensity",
+        "VolumetricScatteringIntensity",
+        "CastStaticShadows",
+        "CastDynamicShadows",
+        "bAffectTranslucentLighting",
+        "bTransmission",
+        "bCastVolumetricShadow",
+        "bCastDeepShadow",
+        "CastRaytracedShadow",
+        "bAffectReflection",
+        "bAffectGlobalIllumination",
+        "DeepShadowLayerDistribution",
+        "SpecularScale",
+        "DiffuseScale",
+        "ShadowResolutionScale",
+        "ShadowBias",
+        "ShadowSlopeBias",
+        "ShadowSharpen",
+        "ContactShadowLength",
+        "ContactShadowLengthInWS",
+        "ContactShadowCastingIntensity",
+        "ContactShadowNonCastingIntensity",
+        "CastTranslucentShadows",
+        "bCastShadowsFromCinematicObjectsOnly",
+        "bForceCachedShadowsForMovablePrimitives",
+        "bAllowMegaLights",
+        "MegaLightsShadowMethod",
+        "bOverrideRayEndBias",
+        "RayEndBias",
+        "InverseExposureBlend",
+        "SourceWidth",
+        "SourceHeight",
+        "BarnDoorAngle",
+        "BarnDoorLength",
+        "SourceTexture",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "Mobility",
+        "DetailMode",
+        "SamplesPerPixel",
+        "MaxDrawDistance",
+        "MaxDistanceFadeRange",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "LightFunctionMaterial",
+        "LightFunctionScale",
+        "LightFunctionFadeDistance",
+        "DisabledBrightness",
+        "LightFunctionConeAngle",
+        "IESTexture",
+        "bUseIESBrightness",
+        "IESBrightnessScale",
+        "bUseRayTracedDistanceFieldShadows",
+        "RayStartOffsetDepthScale",
+        "LightmassSettings.IndirectLightingSaturation",
+        "LightmassSettings.ShadowExponent",
+        "LightmassSettings.bUseAreaShadowsForStationaryLight"
+      ],
+      "ExponentialHeightFogComponent": [
+        "FogDensity",
+        "FogHeightFalloff",
+        "FogInscatteringLuminance",
+        "SkyAtmosphereAmbientContributionColorScale",
+        "FogMaxOpacity",
+        "StartDistance",
+        "EndDistance",
+        "FogCutoffDistance",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bHoldout",
+        "bRenderInMainPass",
+        "bVisibleInReflectionCaptures",
+        "bVisibleInRealTimeSkyCaptures",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bAutoActivate",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "bShouldUpdatePhysicsVolume",
+        "DetailMode",
+        "SecondFogData.FogDensity",
+        "SecondFogData.FogHeightFalloff",
+        "SecondFogData.FogHeightOffset",
+        "InscatteringColorCubemap",
+        "SkyLightCaptureAffectsHeightFogStrength",
+        "SkyLightCaptureAffectsHeightFogRoughness",
+        "InscatteringColorCubemapAngle",
+        "InscatteringTextureTint",
+        "FullyDirectionalInscatteringColorDistance",
+        "NonDirectionalInscatteringColorDistance",
+        "DirectionalInscatteringExponent",
+        "DirectionalInscatteringStartDistance",
+        "DirectionalInscatteringLuminance",
+        "bEnableVolumetricFog",
+        "VolumetricFogScatteringDistribution",
+        "VolumetricFogAlbedo",
+        "VolumetricFogEmissive",
+        "VolumetricFogExtinctionScale",
+        "VolumetricFogDistance",
+        "VolumetricFogStartDistance",
+        "VolumetricFogNearFadeInDistance",
+        "VolumetricFogStaticLightingScatteringIntensity",
+        "bOverrideLightColorsWithFogInscatteringColors",
+        "bEnableFSSS",
+        "FSSSSceneColorScatteringAmountScale",
+        "FSSSSceneColorScatteringAmountPower",
+        "FSSSSpreadScale",
+        "FSSSBlurControl"
+      ],
+      "CineCameraComponent": [
+        "CurrentFocalLength",
+        "CurrentAperture",
+        "ExposureMethod",
+        "bOverride_CustomNearClippingPlane",
+        "CustomNearClippingPlane",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bAutoActivate",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "bShouldUpdatePhysicsVolume",
+        "AspectRatioAxisConstraint",
+        "bConstrainAspectRatio",
+        "bOverrideAspectRatioAxisConstraint",
+        "bUseFieldOfViewForLOD",
+        "Overscan",
+        "bScaleResolutionWithOverscan",
+        "bCropOverscan",
+        "bLockToHmd",
+        "bUsePawnControlRotation",
+        "bEnableFirstPersonFieldOfView",
+        "bEnableFirstPersonScale",
+        "bDrawFrustumAllowed",
+        "bCameraMeshHiddenInGame",
+        "CameraMesh",
+        "PostProcessBlendWeight",
+        "Filmback.SensorWidth",
+        "Filmback.SensorHeight",
+        "Filmback.SensorHorizontalOffset",
+        "Filmback.SensorVerticalOffset",
+        "LensSettings.MinFocalLength",
+        "LensSettings.MaxFocalLength",
+        "LensSettings.MinFStop",
+        "LensSettings.MaxFStop",
+        "LensSettings.MinimumFocusDistance",
+        "LensSettings.SqueezeFactor",
+        "LensSettings.DiaphragmBladeCount",
+        "FocusSettings.ManualFocusDistance",
+        "FocusSettings.bSmoothFocusChanges",
+        "FocusSettings.FocusSmoothingInterpSpeed",
+        "FocusSettings.FocusOffset"
+      ],
+      "PostProcessVolume": [
+        "Priority",
+        "BlendRadius",
+        "BlendWeight",
+        "bEnabled",
+        "bUnbound",
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded",
+        "bDisplayShadedVolume",
+        "ShadedVolumeOpacityValue"
+      ],
+      "NiagaraComponent": [
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bVisibleInReflectionCaptures",
+        "bVisibleInRealTimeSkyCaptures",
+        "bVisibleInRayTracing",
+        "bVisibleInReflections",
+        "bRenderInMainPass",
+        "bRenderInDepthPass",
+        "bReceivesDecals",
+        "bHoldout",
+        "bOwnerNoSee",
+        "bOnlyOwnerSee",
+        "bTreatAsBackgroundForOcclusion",
+        "bUseAsOccluder",
+        "bHasPerInstanceHitProxies",
+        "bRenderCustomDepth",
+        "bVisibleInSceneCaptureOnly",
+        "bHiddenInSceneCapture",
+        "FirstPersonPrimitiveType",
+        "CustomDepthStencilWriteMask",
+        "CustomDepthStencilValue",
+        "TranslucencySortPriority",
+        "TranslucencySortDistanceOffset",
+        "BoundsScale",
+        "OcclusionQueryMode",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bAutoActivate",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bFillCollisionUnderneathForNavmesh",
+        "bRasterizeAsFilledConvexVolume",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "bShouldUpdatePhysicsVolume",
+        "bIgnoreRadialImpulse",
+        "bIgnoreRadialForce",
+        "bApplyImpulseOnDamage",
+        "bReplicatePhysicsToAutonomousProxy",
+        "DetailMode",
+        "MinDrawDistance",
+        "LDMaxDrawDistance",
+        "bNeverDistanceCull",
+        "bAllowCullDistanceVolume",
+        "IndirectLightingCacheQuality",
+        "LightmapType",
+        "ShadowCacheInvalidationBehavior",
+        "CastShadow",
+        "bEmissiveLightSource",
+        "bAffectDynamicIndirectLighting",
+        "bAffectIndirectLightingWhileHidden",
+        "bAffectDistanceFieldLighting",
+        "bCastDynamicShadow",
+        "bCastStaticShadow",
+        "bCastVolumetricTranslucentShadow",
+        "bCastContactShadow",
+        "bSelfShadowOnly",
+        "bCastFarShadow",
+        "bCastInsetShadow",
+        "bCastCinematicShadow",
+        "bCastHiddenShadow",
+        "bCastShadowAsTwoSided",
+        "bLightAttachmentsAsGroup",
+        "bExcludeFromLightAttachmentGroup",
+        "bSingleSampleShadowFromStationaryLights",
+        "bStaticWhenNotMoveable",
+        "HLODBatchingPolicy",
+        "bEnableAutoLODGeneration",
+        "ExcludeFromHLODLevels",
+        "bAlwaysCreatePhysicsState",
+        "bGenerateOverlapEvents",
+        "bMultiBodyOverlap",
+        "bTraceComplexOnMove",
+        "bReturnMaterialOnMove",
+        "bConsiderForActorPlacementWhenHidden",
+        "CanCharacterStepUpOn",
+        "bForceMipStreaming",
+        "bReceiveMobileCSMShadows",
+        "bRayTracingFarField",
+        "RayTracingGroupCullingPriority",
+        "RayTracingGroupId",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "Asset",
+        "TickBehavior",
+        "bAllowScalability",
+        "RandomSeedOffset",
+        "bEnableGpuComputeDebug",
+        "bOverrideWarmupSettings",
+        "WarmupTickCount",
+        "WarmupTickDelta",
+        "bAutoManageAttachment",
+        "bAutoAttachWeldSimulatedBodies",
+        "AutoAttachSocketName",
+        "AutoAttachLocationRule",
+        "AutoAttachRotationRule",
+        "AutoAttachScaleRule",
+        "bWaitForCompilationOnActivate",
+        "SimCacheDebugNumFramesToCapture"
+      ],
+      "SkeletalMeshComponent": [
+        "AnimClass",
+        "GlobalAnimRateScale",
+        "AnimationMode",
+        "bDisablePostProcessBlueprint",
+        "bPauseAnims",
+        "bEnableAnimation",
+        "bUseRefPoseOnInitAnim",
+        "PostProcessAnimBPLODThreshold",
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bVisibleInReflectionCaptures",
+        "bVisibleInRealTimeSkyCaptures",
+        "bVisibleInRayTracing",
+        "bVisibleInReflections",
+        "bRenderInMainPass",
+        "bRenderInDepthPass",
+        "bReceivesDecals",
+        "bHoldout",
+        "bOwnerNoSee",
+        "bOnlyOwnerSee",
+        "bTreatAsBackgroundForOcclusion",
+        "bUseAsOccluder",
+        "bHasPerInstanceHitProxies",
+        "bRenderCustomDepth",
+        "bVisibleInSceneCaptureOnly",
+        "bHiddenInSceneCapture",
+        "FirstPersonPrimitiveType",
+        "CustomDepthStencilWriteMask",
+        "CustomDepthStencilValue",
+        "TranslucencySortPriority",
+        "TranslucencySortDistanceOffset",
+        "BoundsScale",
+        "OverlayMaterial",
+        "OverlayMaterialMaxDrawDistance",
+        "NanitePixelProgrammableDistance",
+        "WorldPositionOffsetDisableDistance",
+        "bEvaluateWorldPositionOffset",
+        "bDisallowNanite",
+        "bDisplayBones",
+        "bSyncAttachParentLOD",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bAutoActivate",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bFillCollisionUnderneathForNavmesh",
+        "bRasterizeAsFilledConvexVolume",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "bShouldUpdatePhysicsVolume",
+        "bIgnoreRadialImpulse",
+        "bIgnoreRadialForce",
+        "bApplyImpulseOnDamage",
+        "bReplicatePhysicsToAutonomousProxy",
+        "PhysicsAssetOverride",
+        "PhysicsTransformUpdateMode",
+        "bUpdateOverlapsOnAnimationFinalize",
+        "bDisableRigidBodyAnimNode",
+        "bDisableAnimDynamicsAnimNode",
+        "DetailMode",
+        "MinDrawDistance",
+        "LDMaxDrawDistance",
+        "bNeverDistanceCull",
+        "bAllowCullDistanceVolume",
+        "ForcedLodModel",
+        "MinLodModel",
+        "bOverrideMinLod",
+        "bIgnoreLeaderPoseComponentLOD",
+        "IndirectLightingCacheQuality",
+        "LightmapType",
+        "ShadowCacheInvalidationBehavior",
+        "CastShadow",
+        "bEmissiveLightSource",
+        "bAffectDynamicIndirectLighting",
+        "bAffectIndirectLightingWhileHidden",
+        "bAffectDistanceFieldLighting",
+        "bCastDynamicShadow",
+        "bCastStaticShadow",
+        "bCastVolumetricTranslucentShadow",
+        "bCastContactShadow",
+        "bSelfShadowOnly",
+        "bCastFarShadow",
+        "bCastInsetShadow",
+        "bCastCinematicShadow",
+        "bCastHiddenShadow",
+        "bCastShadowAsTwoSided",
+        "bLightAttachmentsAsGroup",
+        "bExcludeFromLightAttachmentGroup",
+        "bSingleSampleShadowFromStationaryLights",
+        "bStaticWhenNotMoveable",
+        "bCastCapsuleDirectShadow",
+        "bCastCapsuleIndirectShadow",
+        "bSortTriangles",
+        "CapsuleIndirectShadowMinVisibility",
+        "HLODBatchingPolicy",
+        "bEnableAutoLODGeneration",
+        "ExcludeFromHLODLevels",
+        "bAlwaysCreatePhysicsState",
+        "bGenerateOverlapEvents",
+        "bMultiBodyOverlap",
+        "bTraceComplexOnMove",
+        "bReturnMaterialOnMove",
+        "bConsiderForActorPlacementWhenHidden",
+        "CanCharacterStepUpOn",
+        "bForceMipStreaming",
+        "bReceiveMobileCSMShadows",
+        "bRayTracingFarField",
+        "RayTracingGroupCullingPriority",
+        "RayTracingGroupId",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "bEnableMaterialParameterCaching",
+        "bSetMeshDeformer",
+        "MeshDeformer",
+        "bAlwaysUseMeshDeformer",
+        "StreamingDistanceMultiplier",
+        "bSkinWeightProfileOnRenderThread",
+        "bUseBoundsFromLeaderPoseComponent",
+        "bIncludeComponentLocationIntoBounds",
+        "bDisableMorphTarget",
+        "bPerBoneMotionBlur",
+        "KinematicBonesUpdateType",
+        "bEnablePhysicsOnDedicatedServer",
+        "bUpdateMeshWhenKinematic",
+        "bUpdateJointsFromAnimation",
+        "bAllowAnimCurveEvaluation",
+        "bDeferKinematicBoneUpdate",
+        "bNoSkeletonUpdate",
+        "bEnablePerPolyCollision",
+        "bSuppressNotifyEventDispatch",
+        "bUpdateAnimationInEditor",
+        "bUpdateClothInEditor",
+        "bOverrideDefaultAnimatingRig",
+        "VisibilityBasedAnimTickOption",
+        "bComponentUseFixedSkelBounds",
+        "bConsiderAllBodiesForBounds",
+        "bUseScreenRenderStateForUpdate",
+        "bEnableUpdateRateOptimizations",
+        "bDisplayDebugUpdateRateOptimizations",
+        "bRenderStatic",
+        "bSkipKinematicUpdateWhenInterpolating",
+        "bSkipBoundsUpdateWhenInterpolating",
+        "SkeletalMeshAsset",
+        "ClothTeleportMode",
+        "bAllowClothActors",
+        "bDisableClothSimulation",
+        "bCollideWithEnvironment",
+        "bForceCollisionUpdate",
+        "ClothVelocityScale",
+        "bResetAfterTeleport",
+        "ClothBlendWeight",
+        "bWaitForParallelClothTask",
+        "ClothMaxDistanceScale",
+        "ClothGeometryScale",
+        "TeleportDistanceThreshold",
+        "TeleportRotationThreshold",
+        "bPropagateCurvesToFollowers",
+        "DefaultAnimatingRigOverride"
+      ],
+      "SceneComponent": [
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bAutoActivate",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "bShouldUpdatePhysicsVolume",
+        "Mobility",
+        "DetailMode"
+      ],
+      "PointLight": [
+        "bHidden",
+        "SpriteScale",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "SpotLight": [
+        "bHidden",
+        "SpriteScale",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "DirectionalLight": [
+        "bHidden",
+        "SpriteScale",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "RectLight": [
+        "bHidden",
+        "SpriteScale",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "SkyLight": [
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled"
+      ],
+      "CineCameraActor": [
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bRelevantForLevelBounds",
+        "bGenerateOverlapEventsDuringLevelStreaming",
+        "UpdateOverlapsMethodDuringLevelStreaming",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "ExponentialHeightFog": [
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled"
+      ],
+      "NiagaraActor": [
+        "bHidden",
+        "SpriteScale",
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "SkeletalMeshActor": [
+        "bShouldDoAnimNotifies",
+        "bHidden",
+        "SpriteScale",
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bRelevantForLevelBounds",
+        "bGenerateOverlapEventsDuringLevelStreaming",
+        "UpdateOverlapsMethodDuringLevelStreaming",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bBlockInput",
+        "AutoReceiveInput",
+        "InputPriority",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "Actor": [
+        "bHidden",
+        "SpriteScale",
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bRelevantForLevelBounds",
+        "bGenerateOverlapEventsDuringLevelStreaming",
+        "UpdateOverlapsMethodDuringLevelStreaming",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bBlockInput",
+        "AutoReceiveInput",
+        "InputPriority",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded"
+      ],
+      "StaticMeshActor": [
+        "bHidden",
+        "SpriteScale",
+        "bOnlyRelevantToOwner",
+        "bAlwaysRelevant",
+        "bReplicateMovement",
+        "bCallPreReplication",
+        "bCallPreReplicationForReplay",
+        "bNetLoadOnClient",
+        "bNetUseOwnerRelevancy",
+        "bReplayRewindable",
+        "bReplicates",
+        "bReplicateUsingRegisteredSubObjectList",
+        "NetDormancy",
+        "NetCullDistanceSquared",
+        "NetUpdateFrequency",
+        "MinNetUpdateFrequency",
+        "NetPriority",
+        "PhysicsReplicationMode",
+        "bIsMainWorldOnly",
+        "bRelevantForLevelBounds",
+        "bGenerateOverlapEventsDuringLevelStreaming",
+        "UpdateOverlapsMethodDuringLevelStreaming",
+        "bAllowTickBeforeBeginPlay",
+        "bCanBeDamaged",
+        "bFindCameraComponentWhenViewTarget",
+        "bIgnoresOriginShifting",
+        "bCanBeInCluster",
+        "bMigratingAsset",
+        "InitialLifeSpan",
+        "SpawnCollisionHandlingMethod",
+        "PivotOffset",
+        "bStaticMeshReplicateMovement",
+        "StaticMeshPhysicsReplicationMode",
+        "bEnableAutoLODGeneration",
+        "HLODLayer",
+        "bIsEditorOnlyActor",
+        "bOptimizeBPComponentData",
+        "bAsyncPhysicsTickEnabled",
+        "RuntimeGrid",
+        "bIsSpatiallyLoaded",
+        "NavigationGeometryGatheringMode"
+      ],
+      "MaterialExpression": [
+        "Desc"
+      ],
+      "MaterialExpressionConstant": [
+        "Desc",
+        "R"
+      ],
+      "MaterialExpressionConstant2Vector": [
+        "Desc",
+        "R",
+        "G"
+      ],
+      "MaterialExpressionConstant3Vector": [
+        "Desc",
+        "Constant"
+      ],
+      "MaterialExpressionConstant4Vector": [
+        "Desc",
+        "Constant"
+      ],
+      "MaterialExpressionAdd": [
+        "Desc",
+        "ConstA",
+        "ConstB"
+      ],
+      "MaterialExpressionBumpOffset": [
+        "Desc",
+        "HeightRatio",
+        "ReferencePlane",
+        "ConstCoordinate"
+      ],
+      "MaterialExpressionDivide": [
+        "Desc",
+        "ConstA",
+        "ConstB"
+      ],
+      "MaterialExpressionPower": [
+        "Desc",
+        "ConstExponent"
+      ],
+      "MaterialExpressionMaterialFunctionCall": [
+        "Desc",
+        "MaterialFunction"
+      ],
+      "MaterialExpressionIf": [
+        "Desc",
+        "EqualsThreshold",
+        "ConstB"
+      ],
+      "MaterialExpressionLinearInterpolate": [
+        "Desc",
+        "ConstA",
+        "ConstB",
+        "ConstAlpha"
+      ],
+      "MaterialExpressionMultiply": [
+        "Desc",
+        "ConstA",
+        "ConstB"
+      ],
+      "MaterialExpressionNormalize": [
+        "Desc"
+      ],
+      "MaterialExpressionOneMinus": [
+        "Desc"
+      ],
+      "MaterialExpressionPanner": [
+        "Desc",
+        "SpeedX",
+        "SpeedY",
+        "ConstCoordinate",
+        "bFractionalPart"
+      ],
+      "MaterialExpressionReflectionVectorWS": [
+        "Desc",
+        "bNormalizeCustomWorldNormal"
+      ],
+      "MaterialExpressionScalarParameter": [
+        "Desc",
+        "ParameterName",
+        "Group",
+        "SortPriority",
+        "DefaultValue",
+        "ControlType",
+        "SliderMin",
+        "SliderMax",
+        "Enumeration",
+        "EnumerationIndex",
+        "bUseCustomPrimitiveData",
+        "PrimitiveDataIndex"
+      ],
+      "MaterialExpressionTextureSample": [
+        "Desc",
+        "Texture",
+        "SamplerType",
+        "IsDefaultMeshpaintTexture",
+        "MipValueMode",
+        "SamplerSource",
+        "GatherMode",
+        "AutomaticViewMipBias",
+        "ConstCoordinate",
+        "ConstMipValue"
+      ],
+      "MaterialExpressionTextureCoordinate": [
+        "Desc",
+        "CoordinateIndex",
+        "UTiling",
+        "VTiling",
+        "UnMirrorU",
+        "UnMirrorV"
+      ],
+      "MaterialExpressionVectorParameter": [
+        "Desc",
+        "ParameterName",
+        "Group",
+        "SortPriority",
+        "DefaultValue",
+        "bUseCustomPrimitiveData",
+        "PrimitiveDataIndex"
+      ],
+      "MaterialExpressionReroute": [
+        "Desc"
+      ],
+      "MaterialExpressionFresnel": [
+        "Desc",
+        "Exponent",
+        "BaseReflectFraction"
+      ],
+      "MaterialExpressionSubtract": [
+        "Desc",
+        "ConstA",
+        "ConstB"
+      ],
+      "MaterialExpressionTextureSampleParameter": [
+        "Desc",
+        "Texture",
+        "SamplerType",
+        "IsDefaultMeshpaintTexture",
+        "MipValueMode",
+        "SamplerSource",
+        "GatherMode",
+        "AutomaticViewMipBias",
+        "ConstCoordinate",
+        "ConstMipValue",
+        "ParameterName",
+        "Group",
+        "SortPriority"
+      ],
+      "MaterialExpressionParameter": [
+        "Desc",
+        "ParameterName",
+        "Group",
+        "SortPriority"
+      ],
+      "MaterialExpressionTextureBase": [
+        "Desc",
+        "Texture",
+        "SamplerType",
+        "IsDefaultMeshpaintTexture"
+      ],
+      "MaterialExpressionComponentMask": [
+        "Desc",
+        "R",
+        "G",
+        "B",
+        "A"
+      ],
+      "MaterialExpressionNoise": [
+        "Desc",
+        "WorldPositionOriginType",
+        "Scale",
+        "Quality",
+        "NoiseFunction",
+        "bTurbulence",
+        "Levels",
+        "OutputMin",
+        "OutputMax",
+        "LevelScale",
+        "bTiling",
+        "RepeatSize"
+      ],
+      "MaterialExpressionSine": [
+        "Desc",
+        "Period"
+      ],
+      "MaterialExpressionCosine": [
+        "Desc",
+        "Period"
+      ],
+      "MaterialExpressionTime": [
+        "Desc",
+        "bIgnorePause",
+        "bOverride_Period",
+        "Period"
+      ],
+      "MaterialExpressionClamp": [
+        "Desc",
+        "ClampMode",
+        "MinDefault",
+        "MaxDefault"
+      ],
+      "MaterialExpressionMin": [
+        "Desc",
+        "ConstA",
+        "ConstB"
+      ],
+      "MaterialExpressionMax": [
+        "Desc",
+        "ConstA",
+        "ConstB"
+      ],
+      "MaterialExpressionSmoothStep": [
+        "Desc",
+        "ConstMin",
+        "ConstMax",
+        "ConstValue"
+      ],
+      "MaterialExpressionWorldPosition": [
+        "Desc",
+        "WorldPositionShaderOffset"
+      ],
+      "MaterialExpressionVertexNormalWS": [
+        "Desc"
+      ],
+      "MaterialExpressionRerouteBase": [
+        "Desc"
+      ],
+      "MaterialExpressionExternalCodeBase": [
+        "Desc"
+      ],
+      "MaterialExpressionParticleColor": [
+        "Desc"
+      ],
+      "MaterialExpressionDotProduct": [
+        "Desc"
+      ],
+      "MaterialExpressionCrossProduct": [
+        "Desc"
+      ],
+      "MaterialExpressionLength": [
+        "Desc"
+      ],
+      "MaterialExpressionDistance": [
+        "Desc"
+      ],
+      "MaterialExpressionAppendVector": [
+        "Desc"
+      ],
+      "MaterialExpressionFrac": [
+        "Desc"
+      ],
+      "MaterialExpressionFloor": [
+        "Desc"
+      ],
+      "MaterialExpressionAbs": [
+        "Desc"
+      ],
+      "MaterialExpressionSaturate": [
+        "Desc"
+      ],
+      "StaticMeshComponent": [
+        "bVisible",
+        "bHiddenInGame",
+        "bUseAttachParentBound",
+        "bVisibleInReflectionCaptures",
+        "bVisibleInRealTimeSkyCaptures",
+        "bVisibleInRayTracing",
+        "bVisibleInReflections",
+        "bRenderInMainPass",
+        "bRenderInDepthPass",
+        "bReceivesDecals",
+        "bHoldout",
+        "bOwnerNoSee",
+        "bOnlyOwnerSee",
+        "bTreatAsBackgroundForOcclusion",
+        "bUseAsOccluder",
+        "bHasPerInstanceHitProxies",
+        "bRenderCustomDepth",
+        "bVisibleInSceneCaptureOnly",
+        "bHiddenInSceneCapture",
+        "FirstPersonPrimitiveType",
+        "CustomDepthStencilWriteMask",
+        "CustomDepthStencilValue",
+        "TranslucencySortPriority",
+        "TranslucencySortDistanceOffset",
+        "BoundsScale",
+        "OverlayMaterial",
+        "OverlayMaterialMaxDrawDistance",
+        "WireframeColorOverride",
+        "WorldPositionOffsetDisableDistance",
+        "bForceNaniteForMasked",
+        "bDisallowNanite",
+        "bEvaluateWorldPositionOffset",
+        "bWorldPositionOffsetWritesVelocity",
+        "bOverrideWireframeColor",
+        "NanitePixelProgrammableDistance",
+        "bReplicateUsingRegisteredSubObjectList",
+        "bReplicates",
+        "bEditableWhenInherited",
+        "bCanEverAffectNavigation",
+        "bFillCollisionUnderneathForNavmesh",
+        "bRasterizeAsFilledConvexVolume",
+        "bIsEditorOnly",
+        "bAbsoluteLocation",
+        "bAbsoluteRotation",
+        "bAbsoluteScale",
+        "bShouldUpdatePhysicsVolume",
+        "bIgnoreRadialImpulse",
+        "bIgnoreRadialForce",
+        "bApplyImpulseOnDamage",
+        "bReplicatePhysicsToAutonomousProxy",
+        "DetailMode",
+        "MinDrawDistance",
+        "LDMaxDrawDistance",
+        "bNeverDistanceCull",
+        "bAllowCullDistanceVolume",
+        "ForcedLodModel",
+        "MinLOD",
+        "bOverrideMinLOD",
+        "IndirectLightingCacheQuality",
+        "LightmapType",
+        "ShadowCacheInvalidationBehavior",
+        "CastShadow",
+        "bEmissiveLightSource",
+        "bAffectDynamicIndirectLighting",
+        "bAffectIndirectLightingWhileHidden",
+        "bAffectDistanceFieldLighting",
+        "bCastDynamicShadow",
+        "bCastStaticShadow",
+        "bCastVolumetricTranslucentShadow",
+        "bCastContactShadow",
+        "bSelfShadowOnly",
+        "bCastFarShadow",
+        "bCastInsetShadow",
+        "bCastCinematicShadow",
+        "bCastHiddenShadow",
+        "bCastShadowAsTwoSided",
+        "bLightAttachmentsAsGroup",
+        "bExcludeFromLightAttachmentGroup",
+        "bSingleSampleShadowFromStationaryLights",
+        "bStaticWhenNotMoveable",
+        "bOverrideLightMapRes",
+        "bCastDistanceFieldIndirectShadow",
+        "bOverrideDistanceFieldSelfShadowBias",
+        "bSortTriangles",
+        "bReverseCulling",
+        "OverriddenLightMapRes",
+        "DistanceFieldIndirectShadowMinVisibility",
+        "DistanceFieldSelfShadowBias",
+        "HLODBatchingPolicy",
+        "bEnableAutoLODGeneration",
+        "ExcludeFromHLODLevels",
+        "bAlwaysCreatePhysicsState",
+        "bGenerateOverlapEvents",
+        "bMultiBodyOverlap",
+        "bTraceComplexOnMove",
+        "bReturnMaterialOnMove",
+        "bConsiderForActorPlacementWhenHidden",
+        "CanCharacterStepUpOn",
+        "bUseDefaultCollision",
+        "bForceMipStreaming",
+        "bIgnoreInstanceForTextureStreaming",
+        "StreamingDistanceMultiplier",
+        "bReceiveMobileCSMShadows",
+        "bRayTracingFarField",
+        "RayTracingGroupCullingPriority",
+        "RayTracingGroupId",
+        "bEvaluateWorldPositionOffsetInRayTracing",
+        "LightingChannels.bChannel0",
+        "LightingChannels.bChannel1",
+        "LightingChannels.bChannel2",
+        "bEnableMaterialParameterCaching",
+        "StaticMesh",
+        "bEnableVertexColorMeshPainting",
+        "bEnableTextureColorMeshPainting",
+        "bOverrideMeshPaintTextureCoordinateIndex",
+        "bOverrideMeshPaintTextureResolution",
+        "OverriddenMeshPaintTextureCoordinateIndex",
+        "OverriddenMeshPaintTextureResolution",
+        "bWritesToMaterialCache",
+        "MaterialCacheUVCoordinateIndex",
+        "LightmassSettings.bUseTwoSidedLighting",
+        "LightmassSettings.DiffuseBoost",
+        "LightmassSettings.EmissiveBoost"
+      ],
+      "Material": [
+        "MaterialDomain",
+        "BlendMode",
+        "ShadingModel",
+        "TwoSided",
+        "SubsurfaceProfile",
+        "MaterialDecalResponse",
+        "bCastDynamicShadowAsMasked",
+        "OpacityMaskClipValue",
+        "bIsThinSurface",
+        "DitheredLODTransition",
+        "DitherOpacityMask",
+        "bAllowNegativeEmissiveColor",
+        "bHasPixelAnimation",
+        "NumCustomizedUVs",
+        "bGenerateSphericalParticleNormals",
+        "bTangentSpaceNormal",
+        "bUseEmissiveForDynamicAreaLighting",
+        "bFullyRough",
+        "bNormalCurvatureToRoughness",
+        "bCompatibleWithLumenCardSharing",
+        "Wireframe",
+        "ShadingRate",
+        "bAllowVariableRateShading",
+        "bUseMaterialAttributes",
+        "bEnableNewHLSLGenerator",
+        "bCastRayTracedShadows",
+        "bIsSky",
+        "PreshaderGap",
+        "bEnableTessellation",
+        "bEnableDisplacementFade",
+        "bEnableResponsiveAA",
+        "bScreenSpaceReflections",
+        "bContactShadows",
+        "TranslucencyPass",
+        "TranslucencyLightingMode",
+        "bEnableMobileSeparateTranslucency",
+        "TranslucencyDirectionalLightingIntensity",
+        "bDisableDepthTest",
+        "bWriteOnlyAlpha",
+        "AllowTranslucentCustomDepthWrites",
+        "bAllowFrontLayerTranslucency",
+        "bAllowTranslucentLocalLightShadow",
+        "TranslucentLocalLightShadowQuality",
+        "TranslucentDirectionalLightShadowQuality",
+        "bUseTranslucencyVertexFog",
+        "bApplyCloudFogging",
+        "bComputeFogPerPixel",
+        "bOutputTranslucentVelocity",
+        "bIsTranslucencyVelocityFromDepth",
+        "TranslucentShadowDensityScale",
+        "TranslucentSelfShadowDensityScale",
+        "TranslucentSelfShadowSecondDensityScale",
+        "TranslucentSelfShadowSecondOpacity",
+        "TranslucentBackscatteringExponent",
+        "TranslucentMultipleScatteringExtinction",
+        "TranslucentShadowStartOffset",
+        "RefractionMethod",
+        "RefractionCoverageMode",
+        "RefractionDepthBias",
+        "MaxWorldPositionOffsetDisplacement",
+        "bAlwaysEvaluateWorldPositionOffset",
+        "NeuralProfile",
+        "BlendableLocation",
+        "BlendableOutputAlpha",
+        "UserSceneTexture",
+        "ResolutionRelativeToInput",
+        "bDisablePreExposureScale",
+        "bUsedWithNeuralNetworks",
+        "bEnableStencilTest",
+        "StencilCompare",
+        "StencilRefValue",
+        "NeuralProfileId",
+        "BlendablePriority",
+        "bIsBlendable",
+        "FloatPrecisionMode",
+        "bUseLightmapDirectionality",
+        "bUseAlphaToCoverage",
+        "bForwardRenderUsePreintegratedGFForSimpleIBL",
+        "bUseHQForwardReflections",
+        "bForwardBlendsSkyLightCubemaps",
+        "bUsePlanarForwardReflections",
+        "PhysMaterial",
+        "PhysMaterialMask",
+        "bUsedWithSkeletalMesh",
+        "bUsedWithMeshDeformer",
+        "bUsedWithEditorCompositing",
+        "bUsedWithParticleSprites",
+        "bUsedWithBeamTrails",
+        "bUsedWithMeshParticles",
+        "bUsedWithNiagaraSprites",
+        "bUsedWithNiagaraRibbons",
+        "bUsedWithNiagaraMeshParticles",
+        "bUsedWithGeometryCache",
+        "bUsedWithStaticLighting",
+        "bUsedWithMorphTargets",
+        "bUsedWithSplineMeshes",
+        "bUsedWithInstancedStaticMeshes",
+        "bUsedWithGeometryCollections",
+        "bUsedWithClothing",
+        "bUsedWithWater",
+        "bUsedWithHairStrands",
+        "bUsedWithLidarPointCloud",
+        "bUsedWithVirtualHeightfieldMesh",
+        "bUsedWithNanite",
+        "bUsedWithVoxels",
+        "bUsedWithCurves",
+        "bUsedWithVolumetricCloud",
+        "bUsedWithHeterogeneousVolumes",
+        "bUsedWithInstancedSkinnedMesh",
+        "bUsedWithStaticMesh",
+        "bAutomaticallySetUsageInEditor",
+        "AssetImportData",
+        "LightmassSettings.DiffuseBoost",
+        "LightmassSettings.EmissiveBoost",
+        "LightmassSettings.ExportResolutionScale",
+        "bSubstrateRoughnessTracking",
+        "bForceCompatibleWithLightFunctionAtlas",
+        "bRelaxRuntimeVirtualTextureRestrictions",
+        "PixelDepthOffsetMode"
+      ],
+      "AnimSequence": [
+        "RateScale",
+        "bLoop",
+        "Interpolation",
+        "PreviewPoseAsset",
+        "RetargetSource",
+        "RetargetSourceAsset",
+        "bEnableRootMotion",
+        "RootMotionRootLock",
+        "bForceRootLock",
+        "bUseNormalizedRootMotionScale",
+        "bAllowFrameStripping",
+        "CompressionErrorThresholdScale",
+        "BoneCompressionSettings",
+        "CurveCompressionSettings",
+        "VariableFrameStrippingSettings",
+        "bDoNotOverrideCompression",
+        "StripAnimDataOnDedicatedServer",
+        "AdditiveAnimType",
+        "RefPoseType",
+        "RefFrameIndex",
+        "RefPoseSeq"
+      ],
+      "SkeletalMesh": [
+        "PostProcessAnimBlueprint",
+        "PostProcessAnimBPLODThreshold",
+        "OverlayMaterial",
+        "OverlayMaterialMaxDrawDistance",
+        "NumCinematicMipLevels",
+        "NeverStream",
+        "bGlobalForceMipLevelsToBeResident",
+        "PositiveBoundsExtension",
+        "NegativeBoundsExtension",
+        "bOverrideLODStreamingSettings",
+        "LODSettings",
+        "DefaultAnimatingRig",
+        "SkelMirrorAxis",
+        "SkelMirrorFlipAxis",
+        "bEnablePerPolyCollision",
+        "PhysicsAsset",
+        "ShadowPhysicsAsset",
+        "AssetImportData",
+        "bSupportRayTracing",
+        "RayTracingMinLOD",
+        "ClothLODBiasMode",
+        "DefaultMeshDeformer",
+        "TargetMeshDeformers"
+      ],
+      "PostProcessSettings": [
+        "bOverride_TemperatureType",
+        "bOverride_WhiteTemp",
+        "bOverride_WhiteTint",
+        "bOverride_ColorSaturation",
+        "bOverride_ColorContrast",
+        "bOverride_ColorGamma",
+        "bOverride_ColorGain",
+        "bOverride_ColorOffset",
+        "bOverride_ColorSaturationShadows",
+        "bOverride_ColorContrastShadows",
+        "bOverride_ColorGammaShadows",
+        "bOverride_ColorGainShadows",
+        "bOverride_ColorOffsetShadows",
+        "bOverride_ColorSaturationMidtones",
+        "bOverride_ColorContrastMidtones",
+        "bOverride_ColorGammaMidtones",
+        "bOverride_ColorGainMidtones",
+        "bOverride_ColorOffsetMidtones",
+        "bOverride_ColorSaturationHighlights",
+        "bOverride_ColorContrastHighlights",
+        "bOverride_ColorGammaHighlights",
+        "bOverride_ColorGainHighlights",
+        "bOverride_ColorOffsetHighlights",
+        "bOverride_ColorCorrectionShadowsMax",
+        "bOverride_ColorCorrectionHighlightsMin",
+        "bOverride_ColorCorrectionHighlightsMax",
+        "bOverride_BlueCorrection",
+        "bOverride_ExpandGamut",
+        "bOverride_ToneCurveAmount",
+        "bOverride_TonemappingMethod",
+        "bOverride_FilmSlope",
+        "bOverride_FilmToe",
+        "bOverride_FilmShoulder",
+        "bOverride_FilmBlackClip",
+        "bOverride_FilmWhiteClip",
+        "bOverride_SceneColorTint",
+        "bOverride_SceneFringeIntensity",
+        "bOverride_ChromaticAberrationStartOffset",
+        "bOverride_bMegaLights",
+        "bOverride_MegaLightsFrontLayerTranslucency",
+        "bOverride_AmbientCubemapTint",
+        "bOverride_AmbientCubemapIntensity",
+        "bOverride_BloomMethod",
+        "bOverride_BloomIntensity",
+        "bOverride_BloomGaussianIntensity",
+        "bOverride_BloomThreshold",
+        "bOverride_Bloom1Tint",
+        "bOverride_Bloom1Size",
+        "bOverride_Bloom2Size",
+        "bOverride_Bloom2Tint",
+        "bOverride_Bloom3Tint",
+        "bOverride_Bloom3Size",
+        "bOverride_Bloom4Tint",
+        "bOverride_Bloom4Size",
+        "bOverride_Bloom5Tint",
+        "bOverride_Bloom5Size",
+        "bOverride_Bloom6Tint",
+        "bOverride_Bloom6Size",
+        "bOverride_BloomSizeScale",
+        "bOverride_BloomConvolutionIntensity",
+        "bOverride_BloomConvolutionTexture",
+        "bOverride_BloomConvolutionScatterDispersion",
+        "bOverride_BloomConvolutionSize",
+        "bOverride_BloomConvolutionCenterUV",
+        "bOverride_BloomConvolutionPreFilterMin",
+        "bOverride_BloomConvolutionPreFilterMax",
+        "bOverride_BloomConvolutionPreFilterMult",
+        "bOverride_BloomConvolutionBufferScale",
+        "bOverride_BloomDirtMaskIntensity",
+        "bOverride_BloomDirtMaskTint",
+        "bOverride_BloomDirtMask",
+        "bOverride_CameraShutterSpeed",
+        "bOverride_CameraISO",
+        "bOverride_AutoExposureMethod",
+        "bOverride_AutoExposureLowPercent",
+        "bOverride_AutoExposureHighPercent",
+        "bOverride_AutoExposureMinBrightness",
+        "bOverride_AutoExposureMaxBrightness",
+        "bOverride_AutoExposureSpeedUp",
+        "bOverride_AutoExposureSpeedDown",
+        "bOverride_AutoExposureBias",
+        "bOverride_AutoExposureBiasCurve",
+        "bOverride_AutoExposureMeterMask",
+        "bOverride_AutoExposureApplyPhysicalCameraExposure",
+        "bOverride_HistogramLogMin",
+        "bOverride_HistogramLogMax",
+        "bOverride_LocalExposureMethod",
+        "bOverride_LocalExposureHighlightContrastScale",
+        "bOverride_LocalExposureShadowContrastScale",
+        "bOverride_LocalExposureHighlightContrastCurve",
+        "bOverride_LocalExposureShadowContrastCurve",
+        "bOverride_LocalExposureHighlightThreshold",
+        "bOverride_LocalExposureShadowThreshold",
+        "bOverride_LocalExposureDetailStrength",
+        "bOverride_LocalExposureBlurredLuminanceBlend",
+        "bOverride_LocalExposureBlurredLuminanceKernelSizePercent",
+        "bOverride_LocalExposureHighlightThresholdStrength",
+        "bOverride_LocalExposureShadowThresholdStrength",
+        "bOverride_LocalExposureMiddleGreyBias",
+        "bOverride_LensFlareIntensity",
+        "bOverride_LensFlareTint",
+        "bOverride_LensFlareTints",
+        "bOverride_LensFlareBokehSize",
+        "bOverride_LensFlareBokehShape",
+        "bOverride_LensFlareThreshold",
+        "bOverride_VignetteIntensity",
+        "bOverride_VignetteType",
+        "bOverride_VignetteCenter",
+        "bOverride_VignetteColor",
+        "bOverride_VignetteSize",
+        "bOverride_VignetteSoftness",
+        "bOverride_VignetteTexture",
+        "bOverride_Sharpen",
+        "bOverride_FilmGrainIntensity",
+        "bOverride_FilmGrainIntensityShadows",
+        "bOverride_FilmGrainIntensityMidtones",
+        "bOverride_FilmGrainIntensityHighlights",
+        "bOverride_FilmGrainShadowsMax",
+        "bOverride_FilmGrainHighlightsMin",
+        "bOverride_FilmGrainHighlightsMax",
+        "bOverride_FilmGrainScale",
+        "bOverride_FilmGrainTexture",
+        "bOverride_AmbientOcclusionIntensity",
+        "bOverride_AmbientOcclusionStaticFraction",
+        "bOverride_AmbientOcclusionRadius",
+        "bOverride_AmbientOcclusionFadeDistance",
+        "bOverride_AmbientOcclusionFadeRadius",
+        "bOverride_AmbientOcclusionRadiusInWS",
+        "bOverride_AmbientOcclusionPower",
+        "bOverride_AmbientOcclusionBias",
+        "bOverride_AmbientOcclusionQuality",
+        "bOverride_AmbientOcclusionMipBlend",
+        "bOverride_AmbientOcclusionMipScale",
+        "bOverride_AmbientOcclusionMipThreshold",
+        "bOverride_AmbientOcclusionTemporalBlendWeight",
+        "bOverride_RayTracingAO",
+        "bOverride_RayTracingAOSamplesPerPixel",
+        "bOverride_RayTracingAOIntensity",
+        "bOverride_RayTracingAORadius",
+        "bOverride_IndirectLightingColor",
+        "bOverride_IndirectLightingIntensity",
+        "bOverride_ColorGradingIntensity",
+        "bOverride_ColorGradingLUT",
+        "bOverride_DepthOfFieldEnabled",
+        "bOverride_DepthOfFieldFocalDistance",
+        "bOverride_DepthOfFieldFstop",
+        "bOverride_DepthOfFieldMinFstop",
+        "bOverride_DepthOfFieldBladeCount",
+        "bOverride_DepthOfFieldSensorWidth",
+        "bOverride_DepthOfFieldSqueezeFactor",
+        "bOverride_DepthOfFieldDepthBlurRadius",
+        "bOverride_DepthOfFieldUseHairDepth",
+        "bOverride_DepthOfFieldPetzvalBokeh",
+        "bOverride_DepthOfFieldPetzvalBokehFalloff",
+        "bOverride_DepthOfFieldPetzvalExclusionBoxExtents",
+        "bOverride_DepthOfFieldPetzvalExclusionBoxRadius",
+        "bOverride_DepthOfFieldAspectRatioScalar",
+        "bOverride_DepthOfFieldMatteBoxFlags",
+        "bOverride_DepthOfFieldBarrelRadius",
+        "bOverride_DepthOfFieldBarrelLength",
+        "bOverride_DepthOfFieldDepthBlurAmount",
+        "bOverride_DepthOfFieldFocalRegion",
+        "bOverride_DepthOfFieldNearTransitionRegion",
+        "bOverride_DepthOfFieldFarTransitionRegion",
+        "bOverride_DepthOfFieldScale",
+        "bOverride_DepthOfFieldNearBlurSize",
+        "bOverride_DepthOfFieldFarBlurSize",
+        "bOverride_MobileHQGaussian",
+        "bOverride_DepthOfFieldOcclusion",
+        "bOverride_DepthOfFieldSkyFocusDistance",
+        "bOverride_DepthOfFieldVignetteSize",
+        "bOverride_MotionBlurAmount",
+        "bOverride_MotionBlurMax",
+        "bOverride_MotionBlurTargetFPS",
+        "bOverride_MotionBlurPerObjectSize",
+        "bOverride_ReflectionMethod",
+        "bOverride_LumenReflectionQuality",
+        "bOverride_ScreenSpaceReflectionIntensity",
+        "bOverride_ScreenSpaceReflectionQuality",
+        "bOverride_ScreenSpaceReflectionMaxRoughness",
+        "bOverride_UserFlags",
+        "bOverride_TranslucencyType",
+        "bOverride_RayTracingTranslucencyMaxRoughness",
+        "bOverride_RayTracingTranslucencyRefractionRays",
+        "bOverride_RayTracingTranslucencySamplesPerPixel",
+        "bOverride_RayTracingTranslucencyShadows",
+        "bOverride_RayTracingTranslucencyRefraction",
+        "bOverride_RayTracingTranslucencyMaxPrimaryHitEvents",
+        "bOverride_RayTracingTranslucencyMaxSecondaryHitEvents",
+        "bOverride_RayTracingTranslucencyUseRayTracedRefraction",
+        "bOverride_DynamicGlobalIlluminationMethod",
+        "bOverride_LumenSceneLightingQuality",
+        "bOverride_LumenSceneDetail",
+        "bOverride_LumenSceneViewDistance",
+        "bOverride_LumenSceneLightingUpdateSpeed",
+        "bOverride_LumenFinalGatherQuality",
+        "bOverride_LumenFinalGatherLightingUpdateSpeed",
+        "bOverride_LumenFinalGatherScreenTraces",
+        "bOverride_LumenMaxTraceDistance",
+        "bOverride_LumenDiffuseColorBoost",
+        "bOverride_LumenAmbientOcclusionIntensity",
+        "bOverride_LumenSkylightLeaking",
+        "bOverride_LumenSkylightLeakingTint",
+        "bOverride_LumenFullSkylightLeakingDistance",
+        "bOverride_LumenRayLightingMode",
+        "bOverride_LumenReflectionsScreenTraces",
+        "bOverride_LumenFrontLayerTranslucencyReflections",
+        "bOverride_LumenMaxRoughnessToTraceReflections",
+        "bOverride_LumenMaxReflectionBounces",
+        "bOverride_LumenMaxRefractionBounces",
+        "bOverride_LumenSurfaceCacheResolution",
+        "bOverride_PathTracingMaxBounces",
+        "bOverride_PathTracingSamplesPerPixel",
+        "bOverride_PathTracingMaxPathIntensity",
+        "bOverride_PathTracingEnableEmissiveMaterials",
+        "bOverride_PathTracingEnableReferenceDOF",
+        "bOverride_PathTracingEnableReferenceAtmosphere",
+        "bOverride_PathTracingEnableDenoiser",
+        "bOverride_PathTracingIncludeEmissive",
+        "bOverride_PathTracingIncludeDiffuse",
+        "bOverride_PathTracingIncludeIndirectDiffuse",
+        "bOverride_PathTracingIncludeSpecular",
+        "bOverride_PathTracingIncludeIndirectSpecular",
+        "bOverride_PathTracingIncludeVolume",
+        "bOverride_PathTracingIncludeIndirectVolume",
+        "bMobileHQGaussian",
+        "DepthOfFieldFocalRegion",
+        "DepthOfFieldNearTransitionRegion",
+        "DepthOfFieldFarTransitionRegion",
+        "DepthOfFieldScale",
+        "DepthOfFieldNearBlurSize",
+        "DepthOfFieldFarBlurSize",
+        "DepthOfFieldOcclusion",
+        "DepthOfFieldSkyFocusDistance",
+        "DepthOfFieldVignetteSize",
+        "BloomMethod",
+        "BloomIntensity",
+        "AutoExposureMethod",
+        "AutoExposureBias",
+        "AutoExposureApplyPhysicalCameraExposure",
+        "AutoExposureBiasCurve",
+        "AutoExposureMeterMask",
+        "AutoExposureLowPercent",
+        "AutoExposureHighPercent",
+        "AutoExposureMinBrightness",
+        "AutoExposureMaxBrightness",
+        "AutoExposureSpeedUp",
+        "AutoExposureSpeedDown",
+        "HistogramLogMin",
+        "HistogramLogMax",
+        "TemperatureType",
+        "WhiteTemp",
+        "WhiteTint",
+        "ColorSaturation",
+        "ColorContrast",
+        "ColorGamma",
+        "ColorGain",
+        "ColorOffset",
+        "ColorSaturationShadows",
+        "ColorContrastShadows",
+        "ColorGammaShadows",
+        "ColorGainShadows",
+        "ColorOffsetShadows",
+        "ColorCorrectionShadowsMax",
+        "ColorSaturationMidtones",
+        "ColorContrastMidtones",
+        "ColorGammaMidtones",
+        "ColorGainMidtones",
+        "ColorOffsetMidtones",
+        "ColorSaturationHighlights",
+        "ColorContrastHighlights",
+        "ColorGammaHighlights",
+        "ColorGainHighlights",
+        "ColorOffsetHighlights",
+        "ColorCorrectionHighlightsMin",
+        "ColorCorrectionHighlightsMax",
+        "BlueCorrection",
+        "ExpandGamut",
+        "ToneCurveAmount",
+        "SceneColorTint",
+        "ColorGradingIntensity",
+        "ColorGradingLUT",
+        "TonemappingMethod",
+        "FilmSlope",
+        "FilmToe",
+        "FilmShoulder",
+        "FilmBlackClip",
+        "FilmWhiteClip",
+        "SceneFringeIntensity",
+        "ChromaticAberrationStartOffset",
+        "BloomGaussianIntensity",
+        "BloomThreshold",
+        "BloomSizeScale",
+        "Bloom1Size",
+        "Bloom2Size",
+        "Bloom3Size",
+        "Bloom4Size",
+        "Bloom5Size",
+        "Bloom6Size",
+        "Bloom1Tint",
+        "Bloom2Tint",
+        "Bloom3Tint",
+        "Bloom4Tint",
+        "Bloom5Tint",
+        "Bloom6Tint",
+        "BloomConvolutionIntensity",
+        "BloomConvolutionScatterDispersion",
+        "BloomConvolutionSize",
+        "BloomConvolutionTexture",
+        "BloomConvolutionCenterUV",
+        "BloomConvolutionPreFilterMin",
+        "BloomConvolutionPreFilterMax",
+        "BloomConvolutionPreFilterMult",
+        "BloomConvolutionBufferScale",
+        "BloomDirtMask",
+        "BloomDirtMaskIntensity",
+        "BloomDirtMaskTint",
+        "DynamicGlobalIlluminationMethod",
+        "IndirectLightingColor",
+        "IndirectLightingIntensity",
+        "LumenRayLightingMode",
+        "LumenSceneLightingQuality",
+        "LumenSceneDetail",
+        "LumenSceneViewDistance",
+        "LumenSceneLightingUpdateSpeed",
+        "LumenFinalGatherQuality",
+        "LumenFinalGatherLightingUpdateSpeed",
+        "LumenFinalGatherScreenTraces",
+        "LumenMaxTraceDistance",
+        "LumenDiffuseColorBoost",
+        "LumenAmbientOcclusionIntensity",
+        "LumenSkylightLeaking",
+        "LumenSkylightLeakingTint",
+        "LumenFullSkylightLeakingDistance",
+        "LumenSurfaceCacheResolution",
+        "ReflectionMethod",
+        "LumenReflectionQuality",
+        "LumenReflectionsScreenTraces",
+        "LumenFrontLayerTranslucencyReflections",
+        "LumenMaxRoughnessToTraceReflections",
+        "LumenMaxReflectionBounces",
+        "LumenMaxRefractionBounces",
+        "ScreenSpaceReflectionIntensity",
+        "ScreenSpaceReflectionQuality",
+        "ScreenSpaceReflectionMaxRoughness",
+        "bMegaLights",
+        "MegaLightsFrontLayerTranslucency",
+        "UserFlags",
+        "AmbientCubemapTint",
+        "AmbientCubemapIntensity",
+        "AmbientCubemap",
+        "CameraShutterSpeed",
+        "CameraISO",
+        "DepthOfFieldFstop",
+        "DepthOfFieldMinFstop",
+        "DepthOfFieldBladeCount",
+        "LocalExposureMethod",
+        "LocalExposureHighlightContrastScale",
+        "LocalExposureShadowContrastScale",
+        "LocalExposureHighlightContrastCurve",
+        "LocalExposureShadowContrastCurve",
+        "LocalExposureHighlightThreshold",
+        "LocalExposureShadowThreshold",
+        "LocalExposureDetailStrength",
+        "LocalExposureBlurredLuminanceBlend",
+        "LocalExposureBlurredLuminanceKernelSizePercent",
+        "LocalExposureHighlightThresholdStrength",
+        "LocalExposureShadowThresholdStrength",
+        "LocalExposureMiddleGreyBias",
+        "LensFlareIntensity",
+        "LensFlareTint",
+        "LensFlareBokehSize",
+        "LensFlareThreshold",
+        "LensFlareBokehShape",
+        "VignetteIntensity",
+        "VignetteType",
+        "VignetteColor",
+        "VignetteSoftness",
+        "VignetteTexture",
+        "Sharpen",
+        "FilmGrainIntensity",
+        "FilmGrainIntensityShadows",
+        "FilmGrainIntensityMidtones",
+        "FilmGrainIntensityHighlights",
+        "FilmGrainShadowsMax",
+        "FilmGrainHighlightsMin",
+        "FilmGrainHighlightsMax",
+        "FilmGrainTexture",
+        "AmbientOcclusionIntensity",
+        "AmbientOcclusionStaticFraction",
+        "AmbientOcclusionRadius",
+        "AmbientOcclusionRadiusInWS",
+        "AmbientOcclusionFadeDistance",
+        "AmbientOcclusionFadeRadius",
+        "AmbientOcclusionPower",
+        "AmbientOcclusionBias",
+        "AmbientOcclusionQuality",
+        "AmbientOcclusionMipBlend",
+        "AmbientOcclusionMipScale",
+        "AmbientOcclusionMipThreshold",
+        "AmbientOcclusionTemporalBlendWeight",
+        "RayTracingAO",
+        "RayTracingAOSamplesPerPixel",
+        "RayTracingAOIntensity",
+        "RayTracingAORadius",
+        "DepthOfFieldEnabled",
+        "DepthOfFieldSensorWidth",
+        "DepthOfFieldSqueezeFactor",
+        "DepthOfFieldFocalDistance",
+        "DepthOfFieldDepthBlurAmount",
+        "DepthOfFieldDepthBlurRadius",
+        "DepthOfFieldUseHairDepth",
+        "DepthOfFieldPetzvalBokeh",
+        "DepthOfFieldPetzvalBokehFalloff",
+        "DepthOfFieldPetzvalExclusionBoxRadius",
+        "DepthOfFieldAspectRatioScalar",
+        "DepthOfFieldBarrelRadius",
+        "DepthOfFieldBarrelLength",
+        "MotionBlurAmount",
+        "MotionBlurMax",
+        "MotionBlurTargetFPS",
+        "MotionBlurPerObjectSize",
+        "TranslucencyType",
+        "RayTracingTranslucencyMaxRoughness",
+        "RayTracingTranslucencyRefractionRays",
+        "RayTracingTranslucencySamplesPerPixel",
+        "RayTracingTranslucencyMaxPrimaryHitEvents",
+        "RayTracingTranslucencyMaxSecondaryHitEvents",
+        "RayTracingTranslucencyShadows",
+        "RayTracingTranslucencyRefraction",
+        "RayTracingTranslucencyUseRayTracedRefraction",
+        "PathTracingMaxBounces",
+        "PathTracingSamplesPerPixel",
+        "PathTracingMaxPathIntensity",
+        "PathTracingEnableEmissiveMaterials",
+        "PathTracingEnableReferenceDOF",
+        "PathTracingEnableReferenceAtmosphere",
+        "PathTracingEnableDenoiser",
+        "PathTracingIncludeEmissive",
+        "PathTracingIncludeDiffuse",
+        "PathTracingIncludeIndirectDiffuse",
+        "PathTracingIncludeSpecular",
+        "PathTracingIncludeIndirectSpecular",
+        "PathTracingIncludeVolume",
+        "PathTracingIncludeIndirectVolume"
+      ]
+    },
+    "actions": [
+      {
+        "op": "level",
+        "id": "studio2",
+        "create": true,
+        "name": "预览关卡",
+        "template": "studio"
+      },
+      {
+        "op": "actor",
+        "kind": "point",
+        "id": "lamp",
+        "values": {
+          "x": 0,
+          "y": 200,
+          "z": 250,
+          "color": "#ff8044",
+          "intensity": 25
+        }
+      },
+      {
+        "op": "setDetails",
+        "id": "lamp",
+        "scope": "PointLightComponent",
+        "values": {
+          "bUseTemperature": true,
+          "Temperature": 4200,
+          "IntensityUnits": "CANDELAS"
+        }
+      },
+      {
+        "op": "setDetails",
+        "material": "rim",
+        "scope": "Material",
+        "values": {
+          "TwoSided": true,
+          "bFullyRough": false
+        }
+      },
+      {
+        "op": "levelTrack",
+        "id": "lamp",
+        "prop": "intensity",
+        "mode": "smooth",
+        "keys": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            60
+          ]
+        ]
+      },
+      {
+        "op": "cameraCut",
+        "id": "cine",
+        "time": 0
+      },
+      {
+        "op": "markFrame",
+        "time": 2
+      },
+      {
+        "op": "playbackRange",
+        "start": 0,
+        "end": 6
+      },
+      {
+        "op": "actor",
+        "kind": "rig",
+        "id": "wing",
+        "values": {
+          "z": 300
+        }
+      },
+      {
+        "op": "animationSection",
+        "id": "wing",
+        "clip": 0,
+        "start": 0,
+        "end": 6,
+        "rate": 1,
+        "reverse": false,
+        "offset": 0
+      },
+      {
+        "op": "boneKey",
+        "id": "wing",
+        "clip": 0,
+        "bone": "Body",
+        "time": 0.5,
+        "transform": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "op": "materialValue",
+        "id": "rim",
+        "node": "gain",
+        "value": 5
+      },
+      {
+        "op": "actor",
+        "id": "fx",
+        "values": {
+          "material": "rim"
+        }
+      },
+      {
+        "op": "materialInstance",
+        "id": "miBlue",
+        "parent": "rim",
+        "name": "MI_Blue",
+        "overrides": {
+          "tint": "#30adff"
+        }
+      },
+      {
+        "op": "materialOverride",
+        "id": "miBlue",
+        "node": "gain",
+        "value": 2
+      },
+      {
+        "op": "materialGraph",
+        "material": {
+          "id": "example",
+          "name": "示例",
+          "shading": "lit",
+          "blend": "opaque",
+          "doubleSided": true,
+          "nodes": [
+            {
+              "id": "base",
+              "type": "Color",
+              "x": -368,
+              "y": -354,
+              "inputs": {},
+              "value": "#122c4b",
+              "name": "底色"
+            },
+            {
+              "id": "rough",
+              "type": "Parameter",
+              "x": -368,
+              "y": -48,
+              "inputs": {},
+              "value": 0.28,
+              "name": "表面粗糙度"
+            },
+            {
+              "id": "metal",
+              "type": "Scalar",
+              "x": -368,
+              "y": -165,
+              "inputs": {},
+              "value": 0.65,
+              "name": "金属度"
+            },
+            {
+              "id": "tint",
+              "type": "VectorParameter",
+              "x": -970,
+              "y": 32,
+              "inputs": {},
+              "value": "#26cdff",
+              "name": "辉光颜色"
+            },
+            {
+              "id": "rim",
+              "type": "Fresnel",
+              "x": -970,
+              "y": 258,
+              "inputs": {},
+              "value": 2.5,
+              "name": "Fresnel"
+            },
+            {
+              "id": "mix",
+              "type": "Multiply",
+              "x": -660,
+              "y": 104,
+              "inputs": {
+                "A": "tint",
+                "B": "rim"
+              },
+              "value": 1,
+              "name": "Multiply"
+            },
+            {
+              "id": "gain",
+              "type": "Parameter",
+              "x": -656,
+              "y": 288,
+              "inputs": {},
+              "value": 4,
+              "name": "自发光强度"
+            },
+            {
+              "id": "emit",
+              "type": "Multiply",
+              "x": -360,
+              "y": 124,
+              "inputs": {
+                "A": "mix",
+                "B": "gain"
+              },
+              "value": 1,
+              "name": "Multiply"
+            },
+            {
+              "id": "out",
+              "type": "Output",
+              "x": 0,
+              "y": -120,
+              "inputs": {
+                "base": "base",
+                "rough": "rough",
+                "metal": "metal",
+                "emission": "emit"
+              },
+              "value": 1,
+              "name": "Output"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "parameterInputs": {
+    "attributes": "attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。",
+    "userKinds": {
+      "float": [
+        "浮点",
+        1
+      ],
+      "int": [
+        "int32",
+        1
+      ],
+      "bool": [
+        "布尔",
+        1
+      ],
+      "vec2": [
+        "Vector 2D",
+        2
+      ],
+      "vec3": [
+        "Vector",
+        3
+      ],
+      "vec4": [
+        "Vector 4",
+        4
+      ],
+      "position": [
+        "位置",
+        3
+      ],
+      "color": [
+        "线性颜色",
+        4
+      ],
+      "quat": [
+        "Quat",
+        4
+      ],
+      "Curve": [
+        "Curve for Floats",
+        0
+      ],
+      "Vector2DCurve": [
+        "Curve for Vector2D's",
+        0
+      ],
+      "VectorCurve": [
+        "Curve for Vector3's",
+        0
+      ],
+      "Vector4Curve": [
+        "Curve for Vector4's",
+        0
+      ],
+      "ColorCurve": [
+        "Curve for Colors",
+        0
+      ],
+      "ArrayFloat": [
+        "Float Array",
+        0
+      ],
+      "ArrayFloat2": [
+        "Vector 2D Array",
+        0
+      ],
+      "ArrayFloat3": [
+        "Vector Array",
+        0
+      ],
+      "ArrayPosition": [
+        "Position Array",
+        0
+      ],
+      "ArrayFloat4": [
+        "Vector 4 Array",
+        0
+      ],
+      "ArrayColor": [
+        "Color Array",
+        0
+      ],
+      "ArrayQuat": [
+        "Quaternion Array",
+        0
+      ],
+      "ArrayMatrix": [
+        "Matrix Array",
+        0
+      ],
+      "ArrayInt32": [
+        "Int32 Array",
+        0
+      ],
+      "ArrayUInt8": [
+        "UInt8 Array",
+        0
+      ],
+      "ArrayBool": [
+        "Bool Array",
+        0
+      ],
+      "ArrayNiagaraID": [
+        "NiagaraID Array",
+        0
+      ],
+      "Object": [
+        "Object",
+        0
+      ],
+      "MaterialInterface": [
+        "材质接口",
+        0
+      ],
+      "Texture": [
+        "纹理",
+        0
+      ],
+      "StaticMesh": [
+        "静态网格体",
+        0
+      ],
+      "id": [
+        "Niagara ID",
+        2
+      ],
+      "randInfo": [
+        "Niagara随机信息",
+        3
+      ],
+      "spawnInfo": [
+        "生成信息",
+        4
+      ],
+      "collision": [
+        "Niagara碰撞事件有效载荷",
+        11
+      ],
+      "triCoord": [
+        "网格体三角坐标",
+        4
+      ],
+      "chaos": [
+        "Chaos销毁事件",
+        17
+      ],
+      "meshID": [
+        "Niagara Shared Data ID Static Mesh",
+        2
+      ],
+      "matrix": [
+        "矩阵",
+        16
+      ],
+      "ECollisionChannel": [
+        "ECollisionChannel",
+        1
+      ],
+      "EFieldIntegerType": [
+        "EFieldIntegerType",
+        1
+      ],
+      "EFieldScalarType": [
+        "EFieldScalarType",
+        1
+      ],
+      "EFieldVectorType": [
+        "EFieldVectorType",
+        1
+      ],
+      "ENiagaraCoordinateSpace": [
+        "ENiagaraCoordinateSpace",
+        1
+      ],
+      "ENiagaraExecutionState": [
+        "ENiagaraExecutionState",
+        1
+      ],
+      "ENiagaraExecutionStateSource": [
+        "ENiagaraExecutionStateSource",
+        1
+      ],
+      "ENiagaraLegacyTrailWidthMode": [
+        "ENiagaraLegacyTrailWidthMode",
+        1
+      ],
+      "ENiagaraOrientationAxis": [
+        "ENiagaraOrientationAxis",
+        1
+      ],
+      "ENiagaraRandomnessMode": [
+        "ENiagaraRandomnessMode",
+        1
+      ],
+      "EPhysicalSurface": [
+        "EPhysicalSurface",
+        1
+      ]
+    },
+    "enumTypes": {
+      "ECollisionChannel": {
+        "0": "WorldStatic",
+        "1": "WorldDynamic",
+        "2": "Pawn",
+        "3": "Visibility",
+        "4": "Camera",
+        "5": "PhysicsBody",
+        "6": "Vehicle",
+        "7": "Destructible"
+      },
+      "EFieldIntegerType": {
+        "0": "Dynamic State",
+        "1": "Activate Disabled",
+        "2": "Collision Group"
+      },
+      "EFieldScalarType": {
+        "0": "External Strain",
+        "1": "Kill Particle",
+        "2": "Disabled Threshold",
+        "3": "Sleeping Threshold",
+        "4": "Internal Strain"
+      },
+      "EFieldVectorType": {
+        "0": "Linear Force",
+        "1": "Linear Velocity",
+        "2": "Angular Velocity",
+        "3": "Angular Torque"
+      },
+      "ENiagaraCoordinateSpace": {
+        "0": "Simulation",
+        "1": "World",
+        "2": "Local"
+      },
+      "ENiagaraExecutionState": {
+        "0": "Active",
+        "1": "Inactive",
+        "2": "Inactive Clear",
+        "3": "Complete"
+      },
+      "ENiagaraExecutionStateSource": {
+        "0": "Scalability",
+        "1": "Internal",
+        "2": "Owner",
+        "3": "Internal Completion"
+      },
+      "ENiagaraLegacyTrailWidthMode": {
+        "0": "From Centre",
+        "1": "From First",
+        "2": "From Second"
+      },
+      "ENiagaraOrientationAxis": {
+        "0": "X Axis",
+        "1": "Y Axis",
+        "2": "Z Axis"
+      },
+      "ENiagaraRandomnessMode": {
+        "0": "Simulation Defaults",
+        "1": "Determinisitic",
+        "2": "Non-Deterministic"
+      },
+      "EPhysicalSurface": {
+        "0": "Default"
+      }
+    },
+    "records": {
+      "id": [
+        [
+          "Index",
+          1,
+          true,
+          -1
+        ],
+        [
+          "AcquireTag",
+          1,
+          true,
+          -1
+        ]
+      ],
+      "randInfo": [
+        [
+          "Seed1",
+          1,
+          true,
+          0
+        ],
+        [
+          "Seed2",
+          1,
+          true,
+          0
+        ],
+        [
+          "Seed3",
+          1,
+          true,
+          0
+        ]
+      ],
+      "spawnInfo": [
+        [
+          "Count",
+          1,
+          true,
+          0
+        ],
+        [
+          "InterpStartDt",
+          1,
+          false,
+          0
+        ],
+        [
+          "IntervalDt",
+          1,
+          false,
+          1
+        ],
+        [
+          "SpawnGroup",
+          1,
+          true,
+          0
+        ]
+      ],
+      "collision": [
+        [
+          "CollisionPos",
+          3,
+          false,
+          0
+        ],
+        [
+          "CollisionNormal",
+          3,
+          false,
+          0
+        ],
+        [
+          "CollisionVelocity",
+          3,
+          false,
+          0
+        ],
+        [
+          "ParticleIndex",
+          1,
+          true,
+          0
+        ],
+        [
+          "PhysicalMaterialIndex",
+          1,
+          true,
+          0
+        ]
+      ],
+      "triCoord": [
+        [
+          "Tri",
+          1,
+          true,
+          -1
+        ],
+        [
+          "BaryCoord",
+          3,
+          false,
+          0
+        ]
+      ],
+      "chaos": [
+        [
+          "Position",
+          3,
+          false,
+          0
+        ],
+        [
+          "Normal",
+          3,
+          false,
+          0
+        ],
+        [
+          "Velocity",
+          3,
+          false,
+          0
+        ],
+        [
+          "AngularVelocity",
+          3,
+          false,
+          0
+        ],
+        [
+          "ExtentMin",
+          1,
+          false,
+          0
+        ],
+        [
+          "ExtentMax",
+          1,
+          false,
+          0
+        ],
+        [
+          "ParticleID",
+          1,
+          true,
+          0
+        ],
+        [
+          "Time",
+          1,
+          false,
+          0
+        ],
+        [
+          "Type",
+          1,
+          true,
+          -1
+        ]
+      ],
+      "meshID": [
+        [
+          "Index",
+          1,
+          true,
+          -1
+        ],
+        [
+          "AcquireTag",
+          1,
+          true,
+          -1
+        ]
+      ],
+      "matrix": [
+        [
+          "Row0",
+          4,
+          false,
+          0
+        ],
+        [
+          "Row1",
+          4,
+          false,
+          0
+        ],
+        [
+          "Row2",
+          4,
+          false,
+          0
+        ],
+        [
+          "Row3",
+          4,
+          false,
+          0
+        ]
+      ]
+    },
+    "arrayTypes": {
+      "ArrayFloat": "Float Array",
+      "ArrayFloat2": "Vector 2D Array",
+      "ArrayFloat3": "Vector Array",
+      "ArrayPosition": "Position Array",
+      "ArrayFloat4": "Vector 4 Array",
+      "ArrayColor": "Color Array",
+      "ArrayQuat": "Quaternion Array",
+      "ArrayMatrix": "Matrix Array",
+      "ArrayInt32": "Int32 Array",
+      "ArrayUInt8": "UInt8 Array",
+      "ArrayBool": "Bool Array",
+      "ArrayNiagaraID": "NiagaraID Array"
+    },
+    "curveTypes": {
+      "Curve": {
+        "title": "Curve for Floats",
+        "fields": [
+          "Curve"
+        ],
+        "sample": "SampleCurve",
+        "exposed": "Float Curve",
+        "channelColors": [
+          [
+            1,
+            0.05,
+            0.05
+          ]
+        ]
+      },
+      "Vector2DCurve": {
+        "title": "Curve for Vector2D's",
+        "fields": [
+          "XCurve",
+          "YCurve"
+        ],
+        "sample": "SampleVector2DCurve",
+        "exposed": "Vector2 Curve",
+        "channelColors": [
+          [
+            1,
+            0.05,
+            0.05
+          ],
+          [
+            0.05,
+            1,
+            0.05
+          ]
+        ]
+      },
+      "VectorCurve": {
+        "title": "Curve for Vector3's",
+        "fields": [
+          "XCurve",
+          "YCurve",
+          "ZCurve"
+        ],
+        "sample": "SampleVectorCurve",
+        "exposed": "Vector3 Curve",
+        "channelColors": [
+          [
+            1,
+            0.05,
+            0.05
+          ],
+          [
+            0.05,
+            1,
+            0.05
+          ],
+          [
+            0.1,
+            0.2,
+            1
+          ]
+        ]
+      },
+      "Vector4Curve": {
+        "title": "Curve for Vector4's",
+        "fields": [
+          "XCurve",
+          "YCurve",
+          "ZCurve",
+          "WCurve"
+        ],
+        "sample": "SampleColorCurve",
+        "exposed": "Vector4 Curve",
+        "channelColors": [
+          [
+            1,
+            0.05,
+            0.05
+          ],
+          [
+            0.05,
+            1,
+            0.05
+          ],
+          [
+            0.1,
+            0.2,
+            1
+          ],
+          [
+            0.2,
+            0.2,
+            0.2
+          ]
+        ]
+      },
+      "ColorCurve": {
+        "title": "Curve for Colors",
+        "fields": [
+          "RedCurve",
+          "GreenCurve",
+          "BlueCurve",
+          "AlphaCurve"
+        ],
+        "sample": "SampleColorCurve",
+        "exposed": "Color Curve",
+        "channelColors": [
+          [
+            1,
+            0.05,
+            0.05
+          ],
+          [
+            0.05,
+            1,
+            0.05
+          ],
+          [
+            0.1,
+            0.2,
+            1
+          ],
+          [
+            0.2,
+            0.2,
+            0.2
+          ]
+        ]
+      }
+    },
+    "objectTypes": {
+      "Object": [
+        "Object",
+        "*"
+      ],
+      "MaterialInterface": [
+        "材质接口",
+        "material"
+      ],
+      "Texture": [
+        "纹理",
+        "texture"
+      ],
+      "StaticMesh": [
+        "静态网格体",
+        "model"
+      ]
+    },
+    "functions": {
+      "Distance Between Positions": {
+        "A": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0,
+          0
+        ]
+      },
+      "Float from Curve": null,
+      "Lerp Float": {
+        "A": 0,
+        "B": 1,
+        "Alpha": 0.5
+      },
+      "Mask Float": {
+        "Mask": 1,
+        "Mask Parameter": 1,
+        "Masked Float": 1,
+        "Passthrough Float": 0
+      },
+      "Multiply Float": {
+        "A": 1,
+        "B": 1
+      },
+      "Multiply Float by Int": {
+        "A": 1,
+        "B": 1
+      },
+      "Random Range Float": null,
+      "Return Normalized Exec Index": {},
+      "Select Float from Array": {
+        "Direct Array Index": 0,
+        "Float Selection Array": [
+          0,
+          1
+        ]
+      },
+      "Waveform": {
+        "Frequency": 1,
+        "Amplitude": 1,
+        "Offset": 0,
+        "Phase": 0
+      },
+      "Add Float": {
+        "A": 0,
+        "B": 0
+      },
+      "Subtract Float": {
+        "A": 1,
+        "B": 0
+      },
+      "Divide Float": {
+        "A": 1,
+        "B": 1
+      },
+      "Clamp Float": {
+        "Value": 0,
+        "Min": 0,
+        "Max": 1
+      },
+      "Power Float": {
+        "Base": 1,
+        "Exponent": 2
+      },
+      "Sine": {
+        "Value": 0
+      },
+      "Absolute Float": {
+        "Value": 0
+      },
+      "One Minus Float": {
+        "Value": 0
+      }
+    },
+    "fieldLabels": {
+      "attraction": "Attraction Strength",
+      "attractRadius": "Attraction Radius",
+      "falloff": "Falloff Exponent",
+      "attractX": "Attractor Position X",
+      "attractY": "Attractor Position Y",
+      "attractZ": "Attractor Position Z",
+      "speedLimit": "Speed Limit",
+      "rate": "SpawnRate",
+      "burst": "Spawn Count",
+      "seed": "Random Seed",
+      "life": "Lifetime",
+      "radius": "Radius",
+      "width": "Thickness",
+      "arms": "Arms",
+      "twist": "Twist",
+      "x": "Position X",
+      "y": "Position Y",
+      "z": "Position Z",
+      "speed": "Velocity Speed",
+      "rise": "Velocity Z",
+      "spread": "Velocity Spread",
+      "spin": "Vortex Force Amount",
+      "pull": "Attraction Strength",
+      "gravity": "Gravity Z",
+      "drag": "Drag",
+      "noise": "Noise Strength",
+      "frequency": "Noise Frequency",
+      "fluid": "Fluid Strength",
+      "lift": "Buoyancy",
+      "turbulence": "Turbulence",
+      "viscosity": "Dissipation",
+      "floor": "Plane Height",
+      "bounce": "Restitution",
+      "eventCount": "Spawn Number",
+      "eventLife": "Lifetime",
+      "eventSpeed": "Velocity Speed",
+      "eventSize": "Sprite Size",
+      "size": "Sprite Size",
+      "variance": "Size Randomness",
+      "alpha": "Alpha",
+      "glow": "Glow",
+      "sharpness": "Softness",
+      "stretch": "Aspect Ratio",
+      "trail": "Ribbon Lifetime",
+      "uvSpin": "Rotation Rate",
+      "rotation": "Sprite Rotation",
+      "probability": "Spawn Probability",
+      "rateScale": "Spawn Rate Scale",
+      "burstTime": "Spawn Time",
+      "lifeRandom": "Lifetime Randomness",
+      "initialAge": "Initial Age",
+      "ageScale": "Age Rate",
+      "kill": "Kill Particles When Lifetime Has Elapsed",
+      "initialColor": "Color",
+      "initialSize": "Sprite Size",
+      "initialVelocity": "Velocity",
+      "initialPosition": "Position",
+      "initialMass": "Mass"
+    },
+    "initialValues": {
+      "initialColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "initialSize": [
+        1,
+        1
+      ],
+      "initialVelocity": [
+        0,
+        0,
+        0
+      ],
+      "initialPosition": [
+        0,
+        0,
+        0
+      ],
+      "initialMass": 1
+    },
+    "inputKeys": [
+      "size",
+      "alpha",
+      "speed",
+      "spin",
+      "noise",
+      "glow",
+      "rise",
+      "gravity",
+      "pull",
+      "stretch",
+      "drag",
+      "width",
+      "radius",
+      "frequency",
+      "variance",
+      "x",
+      "y",
+      "z",
+      "attraction",
+      "attractRadius",
+      "falloff",
+      "attractX",
+      "attractY",
+      "attractZ",
+      "speedLimit",
+      "rate",
+      "life",
+      "seed",
+      "burst",
+      "arms",
+      "twist",
+      "spread",
+      "fluid",
+      "lift",
+      "turbulence",
+      "viscosity",
+      "floor",
+      "bounce",
+      "eventCount",
+      "eventLife",
+      "eventSpeed",
+      "eventSize",
+      "rotation",
+      "uvSpin",
+      "sharpness",
+      "trail",
+      "probability",
+      "rateScale",
+      "burstTime",
+      "lifeRandom",
+      "initialAge",
+      "ageScale",
+      "kill",
+      "initialColor",
+      "initialSize",
+      "initialVelocity",
+      "initialPosition",
+      "initialMass"
+    ],
+    "examples": [
+      {
+        "op": "curve",
+        "key": "di_rate_lo",
+        "value": {
+          "type": "linear",
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "op": "bind",
+        "key": "rate",
+        "value": {
+          "mode": "random",
+          "lo": 0,
+          "hi": 4100,
+          "recalculate": true,
+          "loInput": {
+            "mode": "curve",
+            "channel": "di_rate_lo",
+            "index": {
+              "mode": "parameter",
+              "path": "Emitter.NormalizedLoopAge"
+            },
+            "scale": 1800
+          }
+        }
+      },
+      {
+        "op": "user",
+        "name": "强度包络",
+        "type": "Curve"
+      },
+      {
+        "op": "curvePreset",
+        "key": "User.强度包络.Curve",
+        "name": "PulseOut"
+      },
+      {
+        "op": "bind",
+        "key": "glow",
+        "value": {
+          "mode": "curve",
+          "channel": "User.强度包络.Curve",
+          "scale": 2,
+          "index": {
+            "mode": "parameter",
+            "path": "Particles.NormalizedAge"
+          }
+        }
+      },
+      {
+        "op": "attribute",
+        "path": "Particles.偏移",
+        "type": "vec3",
+        "value": [
+          0.1,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "user",
+        "name": "Rates",
+        "type": "ArrayFloat",
+        "value": [
+          80,
+          900,
+          2000
+        ]
+      },
+      {
+        "op": "bind",
+        "key": "rate",
+        "value": {
+          "mode": "array",
+          "fn": "Get",
+          "path": "User.Rates",
+          "index": 1
+        }
+      },
+      {
+        "op": "user",
+        "name": "Surface",
+        "type": "MaterialInterface",
+        "value": "rim"
+      },
+      {
+        "op": "actor",
+        "id": "fx",
+        "values": {
+          "materialParam": "Surface"
+        }
+      },
+      {
+        "op": "user",
+        "name": "Density",
+        "type": "float",
+        "value": 800
+      },
+      {
+        "op": "bind",
+        "key": "rate",
+        "value": {
+          "mode": "parameter",
+          "path": "User.Density"
+        }
+      },
+      {
+        "op": "user",
+        "name": "Density",
+        "rename": "SpawnRate"
+      },
+      {
+        "op": "bind",
+        "key": "life",
+        "value": {
+          "mode": "random",
+          "lo": 1,
+          "hi": 3
+        }
+      },
+      {
+        "op": "bind",
+        "key": "size",
+        "value": {
+          "mode": "function",
+          "fn": "Multiply Float",
+          "args": {
+            "A": {
+              "mode": "parameter",
+              "path": "User.Intensity"
+            },
+            "B": 4
+          }
+        }
+      }
+    ],
+    "moduleInputs": {
+      "usage": "在 flux_read 的目标阶段找到实例 id 和定义的输入名。以下两个操作任选其一，用 reset 清除覆盖。",
+      "examples": [
+        {
+          "op": "instance",
+          "id": "em1",
+          "instance": "brightness",
+          "bindings": {
+            "Gain": {
+              "mode": "random",
+              "lo": 0.6,
+              "hi": 1.4
+            }
+          }
+        },
+        {
+          "op": "instance",
+          "id": "em1",
+          "instance": "brightness",
+          "links": {
+            "Gain": "Particles.亮度"
+          }
+        }
+      ]
+    }
+  },
+  "curveTemplates": [
+    "LinearRampUp",
+    "LinearRampDown",
+    "DropOff",
+    "EaseIn",
+    "PulseOut",
+    "SmoothRampUp",
+    "SmoothRampDown",
+    "RampUpDown"
+  ],
+  "keyModes": {
+    "smart": "智能自动",
+    "auto": "自动",
+    "user": "用户",
+    "break": "断开",
+    "linear": "线性",
+    "step": "常量"
+  },
+  "semantic": "原子应用 actions 数组。id 为发射器 ID 或名称，省略时操作当前选择。内置归一化通道横坐标 0–1，独立曲线可使用任意有限时间（±1e7），动态绑定替换基础值。使用受限参数表达式写 Module，禁止 JS 或原始 WGSL。",
+  "examples": [
+    {
+      "op": "preset",
+      "key": "galaxy"
+    },
+    {
+      "op": "system",
+      "values": {
+        "duration": 8,
+        "quality": 1,
+        "loop": true,
+        "variable": 1,
+        "background": "#080910"
+      }
+    },
+    {
+      "op": "add",
+      "id": "dust",
+      "values": {
+        "name": "星尘",
+        "shape": "sphere",
+        "kind": "sprite",
+        "rate": 500
+      }
+    },
+    {
+      "op": "select",
+      "id": "dust"
+    },
+    {
+      "op": "set",
+      "values": {
+        "spin": 0.5
+      }
+    },
+    {
+      "op": "module",
+      "key": "gravity",
+      "enabled": true,
+      "index": 3
+    },
+    {
+      "op": "gradient",
+      "stops": [
+        [
+          0,
+          "#55ccff"
+        ],
+        [
+          1,
+          "#9966ff"
+        ]
+      ]
+    },
+    {
+      "op": "curve",
+      "key": "size",
+      "value": {
+        "type": "smooth",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "op": "curvePreset",
+      "key": "maxBound",
+      "name": "PulseOut"
+    },
+    {
+      "op": "curveKey",
+      "key": "maxBound",
+      "time": 0.5,
+      "value": 0.7,
+      "mode": "auto"
+    },
+    {
+      "op": "bind",
+      "key": "alpha",
+      "value": {
+        "mode": "random",
+        "lo": 0.1,
+        "hiCurve": "maxBound",
+        "sample": "particle"
+      }
+    },
+    {
+      "op": "bind",
+      "key": "size",
+      "value": {
+        "mode": "expression",
+        "expr": "input*(1+0.2*sin(time))"
+      }
+    },
+    {
+      "op": "install",
+      "target": "size",
+      "name": "呼吸",
+      "expr": "input*(1+0.2*sin(time))"
+    },
+    {
+      "op": "graph",
+      "graph": {
+        "nodes": [
+          {
+            "id": 1,
+            "op": "age",
+            "args": [],
+            "x": 10,
+            "y": 24
+          }
+        ],
+        "out": 1
+      }
+    },
+    {
+      "op": "bind",
+      "key": "alpha",
+      "value": {
+        "mode": "graph"
+      }
+    },
+    {
+      "op": "duplicate"
+    },
+    {
+      "op": "move",
+      "index": 0
+    },
+    {
+      "op": "remove"
+    }
+  ],
+  "formats": {
+    "bind": "value = null 清除，或 {mode:random,lo,hi,loCurve?,hiCurve?,sample:particle|age} / {mode:variable} / {mode:curve,channel} / {mode:graph} / {mode:parameter,path:Emitter.LoopedAge} / {mode:expression,expr}",
+    "graph": "args 由数字或 {link:节点id} 构成，op 取函数名、age、seed、life、input、variable、system、time、pi、dt、constant。constant 节点含 value",
+    "module": "remove:true 移除，enabled:false 禁用",
+    "curve": "type = smooth|linear|step. source = age|time|system|variable. wrap = clamp|repeat|mirror. points = [x,y,入切线,出切线,关键帧模式][]"
+  },
+  "pipeline": {
+    "syntax": "input float Gain = 1 或 input vec3 Axis = 1, 0, 0。用 Module.Gain 读取。let float Speed = length(Particles.Velocity) 后可读写 Local.Speed。支持分量 xyzw / rgba、算术、比较、select(condition,trueValue,falseValue)。Particles.Custom0..3 可在同粒子生成和更新间共享 vec4。",
+    "actions": {
+      "scalability": "{op:scalability,id,values:{enabled,minDistance,maxDistance,spawnScale,minQuality}}",
+      "defineModule": "module:{id,name,stage,source}",
+      "deleteModule": "script = 定义 ID，删除全部实例",
+      "instance": "id 为发射器或 system，instance 是实例 ID，script 是定义 ID，inputs 覆盖命名输入，links 把模块输入链接到参数路径或用 null 解除，reset 恢复单项，index 排序，enabled 启停，remove 删除",
+      "user": "name、type、value(标量或向量) 或 rename，remove。重命名同步更改所有引用",
+      "timing": "id 为 system 或发射器，values 为时序字段",
+      "track": "target 为 owner/camera/user/发射器ID/物体ID，key 为属性名，keys 为秒值对，type 为 smooth/step/linear，at + value 写入单键，deleteKey、remove 或 enabled 控制轨道",
+      "scene": "values 含 environment, brightness, bounds, ground, x,y,z 和 objects 数组。对象 kind 为 cube、platform 或 sphere",
+      "sequence": "values 含 start, end, mode, fps, speed, snap, tracks",
+      "layout": "position 为两个数字"
+    },
+    "stages": {
+      "systemSpawn": "系统生成",
+      "systemUpdate": "系统更新",
+      "emitterSpawn": "发射器生成",
+      "emitterUpdate": "发射器更新",
+      "particleSpawn": "粒子生成",
+      "particleUpdate": "粒子更新"
+    },
+    "attributes": {
+      "Engine": {
+        "WorldDeltaTime": 1,
+        "Owner.TimeSinceRendered": 1,
+        "Owner.LODDistanceFraction": 1,
+        "Owner.ExecutionState": 1,
+        "Emitter.NumParticles": 1,
+        "Emitter.SimulationPosition": 3,
+        "Emitter.SpawnCountScale": 1,
+        "Emitter.InstanceSeed": 1,
+        "Emitter.ID": 1,
+        "System.TickCount": 1,
+        "System.NumEmittersAlive": 1,
+        "System.SignificanceIndex": 1,
+        "System.RandomSeed": 1,
+        "System.CurrentTimeStep": 1,
+        "System.NumTimeSteps": 1,
+        "System.TimeStepFraction": 1,
+        "System.NumParticles": 1,
+        "System.NumEmitters": 1,
+        "NumSystemInstances": 1,
+        "GlobalSpawnCountScale": 1,
+        "System.Age": 1,
+        "Time": 1,
+        "DeltaTime": 1,
+        "InverseDeltaTime": 1,
+        "RealTime": 1,
+        "TimeSinceRendered": 1,
+        "Owner.Position": 3,
+        "Owner.Scale": 3,
+        "Owner.Velocity": 3,
+        "Owner.SystemXAxis": 3,
+        "Owner.SystemYAxis": 3,
+        "Owner.SystemZAxis": 3,
+        "Owner.LODDistance": 1
+      },
+      "System": {
+        "CurrentLoopDelay": 1,
+        "Age": 1,
+        "LoopedAge": 1,
+        "NormalizedLoopAge": 1,
+        "CurrentLoopDuration": 1,
+        "LoopCount": 1,
+        "ExecutionState": 1,
+        "NumEmitters": 1,
+        "NumParticles": 1,
+        "SignificanceIndex": 1,
+        "TimeScale": 1,
+        "Scale": 1
+      },
+      "Emitter": {
+        "SpawnInterval": 1,
+        "Age": 1,
+        "LoopedAge": 1,
+        "NormalizedLoopAge": 1,
+        "CurrentLoopDuration": 1,
+        "CurrentLoopDelay": 1,
+        "LoopCount": 1,
+        "ExecutionState": 1,
+        "SimulationPosition": 3,
+        "SpawnRate": 1,
+        "SpawnCount": 1,
+        "NumParticles": 1,
+        "RandomSeed": 1,
+        "LifeTime": 1,
+        "Velocity": 3,
+        "Radius": 1,
+        "Gravity": 1,
+        "SpawnProbability": 1
+      },
+      "Particles": {
+        "MaterialRandom": 1,
+        "Custom0": 4,
+        "Custom1": 4,
+        "Custom2": 4,
+        "Custom3": 4,
+        "Age": 1,
+        "NormalizedAge": 1,
+        "Lifetime": 1,
+        "UniqueID": 1,
+        "ID": 1,
+        "ExecutionIndex": 1,
+        "Random": 1,
+        "Position": 3,
+        "Velocity": 3,
+        "Acceleration": 3,
+        "Color": 4,
+        "SpriteSize": 2,
+        "SpriteRotation": 1,
+        "Mass": 1,
+        "Alive": 1,
+        "Drag": 1,
+        "Scale": 3,
+        "DynamicMaterialParameter": 4,
+        "Glowing": 1
+      }
+    },
+    "examples": [
+      {
+        "op": "user",
+        "name": "Gain",
+        "value": 1.2
+      },
+      {
+        "op": "timing",
+        "values": {
+          "mode": "self",
+          "loop": "multiple",
+          "loops": 2,
+          "duration": 2,
+          "delay": 0.1,
+          "interval": 0.2,
+          "response": "complete",
+          "lifeRandom": 0.3
+        }
+      },
+      {
+        "op": "defineModule",
+        "module": {
+          "id": "lift",
+          "name": "波动",
+          "stage": "particleUpdate",
+          "source": "input float Amplitude = 0.35\ninput float Frequency = 4\nParticles.Position.y += sin(Particles.NormalizedAge * 6.283 + Engine.Time * Module.Frequency) * Module.Amplitude\nParticles.Color.b *= 1.4\nParticles.SpriteSize *= 1 + 0.3 * sin(Particles.Age * 5)"
+        }
+      },
+      {
+        "op": "instance",
+        "script": "lift",
+        "instance": "wave1",
+        "inputs": {
+          "Amplitude": [
+            0.35
+          ]
+        }
+      },
+      {
+        "op": "sequence",
+        "values": {
+          "start": 0,
+          "end": 6,
+          "mode": "desired",
+          "fps": 60
+        }
+      },
+      {
+        "op": "track",
+        "target": "camera",
+        "key": "yaw",
+        "type": "smooth",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      {
+        "op": "scene",
+        "values": {
+          "environment": "studio",
+          "ground": -1.3
+        }
+      }
+    ],
+    "availableWrites": {
+      "system": [
+        "System.Scale",
+        "System.TimeScale"
+      ],
+      "emitter": [
+        "Emitter.SpawnRate",
+        "Emitter.SpawnCount",
+        "Emitter.Radius",
+        "Emitter.LifeTime",
+        "Emitter.Velocity",
+        "Emitter.Gravity",
+        "Emitter.SpawnProbability",
+        "Emitter.SimulationPosition"
+      ],
+      "particle": [
+        "Particles.Custom0",
+        "Particles.Custom1",
+        "Particles.Custom2",
+        "Particles.Custom3",
+        "Particles.Position",
+        "Particles.Velocity",
+        "Particles.Acceleration",
+        "Particles.Color",
+        "Particles.SpriteSize",
+        "Particles.SpriteRotation",
+        "Particles.Mass",
+        "Particles.Alive",
+        "Particles.Drag",
+        "Particles.Scale",
+        "Particles.DynamicMaterialParameter",
+        "Particles.Glowing"
+      ]
+    },
+    "scriptOps": [
+      "sin",
+      "cos",
+      "tan",
+      "abs",
+      "floor",
+      "ceil",
+      "round",
+      "sqrt",
+      "exp",
+      "sign",
+      "fract",
+      "saturate",
+      "min",
+      "max",
+      "pow",
+      "mix",
+      "clamp",
+      "smoothstep",
+      "step",
+      "select",
+      "vec2",
+      "vec3",
+      "vec4",
+      "dot",
+      "length",
+      "normalize",
+      "cross",
+      "lerp"
+    ],
+    "defaults": {
+      "mode": "self",
+      "loop": "infinite",
+      "response": "complete",
+      "loops": 3,
+      "duration": 8,
+      "delay": 0,
+      "interval": 0,
+      "rateScale": 1,
+      "firstOnly": true,
+      "probability": 1,
+      "burstTime": 0,
+      "lifeRandom": 0,
+      "ageScale": 1,
+      "kill": true,
+      "initialAge": 0,
+      "warmup": 0
+    },
+    "timingNames": {
+      "mode": "生命周期模式",
+      "loop": "循环行为",
+      "response": "非活跃响应",
+      "loops": "循环次数",
+      "duration": "循环持续时间",
+      "delay": "启动延迟",
+      "interval": "循环延迟",
+      "firstOnly": "仅首次启动延迟",
+      "rateScale": "生成率倍率",
+      "probability": "生成概率",
+      "burstTime": "爆发时间",
+      "ageScale": "年龄更新速率",
+      "lifeRandom": "寿命随机比例",
+      "kill": "寿命到期销毁",
+      "initialAge": "初始归一化年龄",
+      "warmup": "预热时间"
+    },
+    "timingEnums": {
+      "mode": {
+        "system": "系统 · System",
+        "self": "自身 · Self"
+      },
+      "loop": {
+        "once": "单次 · Once",
+        "multiple": "多次 · Multiple",
+        "infinite": "无限 · Infinite"
+      },
+      "response": {
+        "complete": "停发并排空 · Complete",
+        "kill": "立即清除 · Kill",
+        "continue": "保留发射器 · Continue"
+      }
+    },
+    "ageModes": {
+      "desired": "指定年龄 · Desired Age",
+      "tick": "实时更新 · Tick Delta Time",
+      "noSeek": "指定年龄 · 不回溯"
+    },
+    "ownerKeys": {
+      "x": "系统位置 X",
+      "y": "系统位置 Y",
+      "z": "系统位置 Z"
+    },
+    "cameraKeys": {
+      "yaw": "偏航",
+      "pitch": "俯仰",
+      "roll": "翻滚",
+      "zoom": "焦距倍率",
+      "panX": "平移 X",
+      "panY": "平移 Y"
+    },
+    "actorKeys": {
+      "x": "场景位置 X",
+      "y": "场景位置 Y",
+      "z": "场景位置 Z",
+      "scale": "统一缩放",
+      "rotation": "旋转角"
+    },
+    "emitterKeys": {
+      "x": "位置 X",
+      "y": "位置 Y",
+      "z": "位置 Z",
+      "spin": "旋转速度",
+      "radius": "半径",
+      "rate": "生成速率",
+      "size": "粒子大小",
+      "glow": "辉光",
+      "alpha": "不透明度",
+      "speed": "初速度",
+      "gravity": "重力",
+      "noise": "噪声强度",
+      "life": "寿命"
+    }
+  },
+  "presets": [
+    "galaxy",
+    "orb",
+    "fire",
+    "smoke",
+    "shards",
+    "ribbons",
+    "basic"
+  ],
+  "fields": {
+    "attraction": [
+      "吸引强度",
+      -10000,
+      10000,
+      0.1
+    ],
+    "attractRadius": [
+      "吸引半径",
+      0.001,
+      10000,
+      0.1
+    ],
+    "falloff": [
+      "衰减指数",
+      0,
+      12,
+      0.1
+    ],
+    "attractX": [
+      "吸引点 X",
+      -1000,
+      1000,
+      0.1
+    ],
+    "attractY": [
+      "吸引点 Y",
+      -1000,
+      1000,
+      0.1
+    ],
+    "attractZ": [
+      "吸引点 Z",
+      -1000,
+      1000,
+      0.1
+    ],
+    "speedLimit": [
+      "速度限制",
+      0,
+      10000,
+      0.1
+    ],
+    "rotation": [
+      "贴图旋转",
+      -180,
+      180,
+      1
+    ],
+    "uvSpin": [
+      "自旋速度",
+      -8,
+      8,
+      0.05
+    ],
+    "rate": [
+      "生成速率",
+      0,
+      30000,
+      1,
+      "/s"
+    ],
+    "life": [
+      "生命周期",
+      0.1,
+      20,
+      0.1,
+      "s"
+    ],
+    "seed": [
+      "随机种子",
+      0,
+      65535,
+      1
+    ],
+    "burst": [
+      "瞬时爆发",
+      0,
+      80000,
+      1
+    ],
+    "radius": [
+      "半径",
+      0,
+      6,
+      0.01
+    ],
+    "width": [
+      "厚度",
+      0,
+      2,
+      0.01
+    ],
+    "arms": [
+      "旋臂数",
+      1,
+      12,
+      1
+    ],
+    "twist": [
+      "弯曲角",
+      -12,
+      12,
+      0.1
+    ],
+    "x": [
+      "位置 X",
+      -6,
+      6,
+      0.01
+    ],
+    "y": [
+      "位置 Y",
+      -6,
+      6,
+      0.01
+    ],
+    "z": [
+      "位置 Z",
+      -6,
+      6,
+      0.01
+    ],
+    "speed": [
+      "径向速度",
+      -5,
+      5,
+      0.01
+    ],
+    "rise": [
+      "垂直速度",
+      -6,
+      6,
+      0.01
+    ],
+    "spread": [
+      "速度离散",
+      0,
+      3,
+      0.01
+    ],
+    "spin": [
+      "旋转速度",
+      -4,
+      4,
+      0.01,
+      "rad/s"
+    ],
+    "pull": [
+      "向心力",
+      -1,
+      1,
+      0.01
+    ],
+    "gravity": [
+      "重力加速度",
+      -9.8,
+      9.8,
+      0.05
+    ],
+    "drag": [
+      "阻尼",
+      0,
+      4,
+      0.01
+    ],
+    "noise": [
+      "噪声强度",
+      0,
+      2,
+      0.01
+    ],
+    "frequency": [
+      "频率",
+      0,
+      8,
+      0.01
+    ],
+    "fluid": [
+      "流场影响",
+      0,
+      3,
+      0.01
+    ],
+    "lift": [
+      "浮力",
+      0,
+      4,
+      0.01
+    ],
+    "turbulence": [
+      "扰动",
+      0,
+      3,
+      0.01
+    ],
+    "viscosity": [
+      "耗散",
+      0,
+      1,
+      0.01
+    ],
+    "floor": [
+      "地面高度",
+      -4,
+      4,
+      0.01
+    ],
+    "bounce": [
+      "反弹系数",
+      0,
+      1,
+      0.01
+    ],
+    "eventCount": [
+      "子粒子数",
+      1,
+      8,
+      1
+    ],
+    "eventLife": [
+      "子粒子寿命",
+      0.05,
+      3,
+      0.01
+    ],
+    "eventSpeed": [
+      "扩散速度",
+      0,
+      8,
+      0.05
+    ],
+    "eventSize": [
+      "子粒子大小",
+      0.1,
+      24,
+      0.1
+    ],
+    "size": [
+      "粒子大小",
+      0.2,
+      48,
+      0.1,
+      "px"
+    ],
+    "variance": [
+      "尺寸随机",
+      0,
+      1,
+      0.01
+    ],
+    "alpha": [
+      "不透明度",
+      0,
+      1,
+      0.01
+    ],
+    "glow": [
+      "辉光强度",
+      0,
+      4,
+      0.01
+    ],
+    "sharpness": [
+      "柔和度",
+      0,
+      1,
+      0.01
+    ],
+    "stretch": [
+      "长宽比",
+      0.2,
+      8,
+      0.05
+    ],
+    "trail": [
+      "拖尾时长",
+      0.02,
+      1,
+      0.01,
+      "s"
+    ]
+  },
+  "enums": {
+    "material": [
+      "精灵材质",
+      {
+        "soft": "柔光",
+        "ring": "光环",
+        "spark": "十字星芒",
+        "diamond": "菱形",
+        "texture": "导入贴图"
+      }
+    ],
+    "kind": [
+      "渲染方式",
+      {
+        "sprite": "精灵 Sprite",
+        "mesh": "网格 Mesh",
+        "ribbon": "拖尾 Ribbon",
+        "smoke": "烟雾 Smoke"
+      }
+    ],
+    "shape": [
+      "发射形状",
+      {
+        "galaxy": "螺旋星系",
+        "sphere": "球体",
+        "ring": "圆环",
+        "cone": "锥体",
+        "box": "盒体",
+        "point": "点源",
+        "spline": "样条线",
+        "data": "点云数据"
+      }
+    ],
+    "colorBy": [
+      "渐变依据",
+      {
+        "age": "粒子年龄",
+        "radius": "径向距离",
+        "seed": "随机分布",
+        "time": "系统时间"
+      }
+    ],
+    "blend": [
+      "混合模式",
+      {
+        "add": "叠加",
+        "normal": "透明"
+      }
+    ],
+    "model": [
+      "模型",
+      {
+        "diamond": "八面体",
+        "cube": "立方体",
+        "custom": "导入 OBJ"
+      }
+    ],
+    "event": [
+      "触发事件",
+      {
+        "none": "关闭",
+        "hit": "碰撞生成火花",
+        "death": "消亡时分裂"
+      }
+    ]
+  },
+  "extra": [
+    "start",
+    "end",
+    "name",
+    "enabled",
+    "prewarm",
+    "eventColor"
+  ],
+  "modules": {
+    "spawn": [
+      "粒子生成",
+      "sparkles",
+      [
+        "rate",
+        "life",
+        "burst",
+        "seed"
+      ]
+    ],
+    "shape": [
+      "形状位置",
+      "orbit",
+      [
+        "shape",
+        "radius",
+        "width",
+        "arms",
+        "twist",
+        "x",
+        "y",
+        "z"
+      ]
+    ],
+    "motion": [
+      "初始速度",
+      "move-up-right",
+      [
+        "speed",
+        "rise",
+        "spread"
+      ]
+    ],
+    "gravity": [
+      "重力",
+      "arrow-down-to-line",
+      [
+        "gravity"
+      ]
+    ],
+    "vortex": [
+      "涡旋力场",
+      "tornado",
+      [
+        "spin",
+        "pull"
+      ]
+    ],
+    "point": [
+      "点吸引力",
+      "target",
+      [
+        "attraction",
+        "attractRadius",
+        "falloff",
+        "attractX",
+        "attractY",
+        "attractZ"
+      ]
+    ],
+    "drag": [
+      "空气阻力",
+      "wind",
+      [
+        "drag"
+      ]
+    ],
+    "noise": [
+      "旋度噪声",
+      "waves",
+      [
+        "noise",
+        "frequency"
+      ]
+    ],
+    "fluid": [
+      "三维流体",
+      "cloud",
+      [
+        "fluid",
+        "lift",
+        "turbulence",
+        "viscosity"
+      ]
+    ],
+    "collision": [
+      "碰撞与事件",
+      "box",
+      [
+        "floor",
+        "bounce",
+        "event",
+        "eventCount",
+        "eventLife",
+        "eventSpeed",
+        "eventSize",
+        "eventColor"
+      ]
+    ],
+    "size": [
+      "生命周期大小",
+      "scaling",
+      [
+        "size",
+        "variance",
+        "sizeCurve"
+      ]
+    ],
+    "color": [
+      "生命周期颜色",
+      "palette",
+      [
+        "palette",
+        "colorBy",
+        "alpha",
+        "alphaCurve"
+      ]
+    ],
+    "render": [
+      "渲染器",
+      "layers",
+      [
+        "kind",
+        "material",
+        "rotation",
+        "uvSpin",
+        "glow",
+        "sharpness",
+        "stretch",
+        "blend",
+        "model",
+        "trail"
+      ]
+    ]
+  },
+  "curves": {
+    "size": [
+      "大小",
+      "#a88bff"
+    ],
+    "alpha": [
+      "透明度",
+      "#42d9d0"
+    ],
+    "speed": [
+      "速度",
+      "#ffac62"
+    ],
+    "r": [
+      "红",
+      "#fa7587"
+    ],
+    "g": [
+      "绿",
+      "#72d88b"
+    ],
+    "b": [
+      "蓝",
+      "#66a5ff"
+    ],
+    "x": [
+      "位移 X",
+      "#fb828a"
+    ],
+    "y": [
+      "位移 Y",
+      "#9ce488"
+    ],
+    "z": [
+      "位移 Z",
+      "#609bff"
+    ],
+    "minBound": [
+      "范围下限",
+      "#5bc5e5"
+    ],
+    "maxBound": [
+      "范围上限",
+      "#fb9864"
+    ]
+  },
+  "dynamic": [
+    "size",
+    "alpha",
+    "speed",
+    "spin",
+    "noise",
+    "glow",
+    "rise",
+    "gravity",
+    "pull",
+    "stretch",
+    "drag",
+    "width",
+    "radius",
+    "frequency",
+    "variance",
+    "x",
+    "y",
+    "z"
+  ],
+  "functions": {
+    "add": 2,
+    "sub": 2,
+    "mul": 2,
+    "div": 2,
+    "mod": 2,
+    "min": 2,
+    "max": 2,
+    "pow": 2,
+    "sin": 1,
+    "cos": 1,
+    "tan": 1,
+    "abs": 1,
+    "exp": 1,
+    "log": 1,
+    "sqrt": 1,
+    "sign": 1,
+    "floor": 1,
+    "ceil": 1,
+    "round": 1,
+    "fract": 1,
+    "sat": 1,
+    "mix": 3,
+    "lerp": 3,
+    "clamp": 3,
+    "smoothstep": 3,
+    "remap": 5,
+    "step": 2,
+    "gt": 2,
+    "lt": 2,
+    "eq": 2,
+    "and": 2,
+    "or": 2,
+    "not": 1,
+    "select": 3,
+    "random": 1,
+    "range": 3,
+    "simplex": 3,
+    "noise": 3,
+    "perlin": 3,
+    "fbm": 3,
+    "vec2": 2,
+    "vec3": 3,
+    "vec4": 4,
+    "x": 1,
+    "y": 1,
+    "z": 1,
+    "w": 1,
+    "length": 1,
+    "normalize": 1,
+    "dot": 2,
+    "cross": 2,
+    "reflect": 2,
+    "hsv": 3,
+    "rgb": 3,
+    "curl": 3
+  }
+}

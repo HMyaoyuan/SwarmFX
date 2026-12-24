@@ -1,0 +1,10 @@
+{
+ "name": "flux-local-niagara",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@epicgames-ps/lib-pixelstreamingfrontend-ue5.8": "0.1.5",
+  "@epicgames-ps/lib-pixelstreamingsignalling-ue5.8": "0.2.1"
+ }
+}

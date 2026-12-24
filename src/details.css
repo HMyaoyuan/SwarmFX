@@ -1,0 +1,93 @@
+/* Property rows inherit the workstation's extracted Slate style colors. */
+#wdDocTabs .wdTabs,.wdTop .wdTabs{max-width:min(78vw,1160px);overflow-x:auto}
+#wdDocTabs .wdTabs button.wdTab,#desk .wdTabs button.wdTab{min-width:0;flex:1 1 180px;width:14vw;max-width:210px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#wdDocTabs .wdTab svg,.wdTabs button.wdTab svg{flex:none}
+#desk .ddWrap{color:var(--ue-Foreground);font-size:12px;min-width:0}
+#desk .ddBar{display:flex;gap:2px;align-items:center;flex-shrink:0;padding:3px 5px;background:var(--ue-Panel);border-bottom:1px solid var(--ue-WindowBorder)}
+#desk .ddBar label.searchline{flex:1;min-width:0;margin:0}
+#desk .ddBar input{width:100%;min-width:0}
+#desk .ddRow{min-height:25px;display:grid;align-items:center;grid-template-columns:var(--ddWidth) 4px minmax(0,1fr) 38px;padding:1px 3px 1px 0;background:var(--ue-Panel);border-bottom:1px solid var(--ue-Recessed);line-height:1.3}
+#desk .ddRow:hover{background:var(--ue-Header)}
+#desk .ddRow .ddName{display:flex;align-items:center;gap:4px;min-width:0;padding-left:18px}
+#desk .ddRow .ddName>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#desk .ddRow .ddName small{font-size:9px;color:var(--ue-Hover2);margin-left:auto;padding-right:3px}
+#desk .ddRow.ddOff .ddName span,#desk .ddRow.ddOff .ddValue{opacity:.48}
+#desk .ddDivider{cursor:col-resize;align-self:stretch;border-left:1px solid var(--ue-Recessed);margin-block:-1px}
+#desk .ddDivider:hover{border-color:var(--ue-Primary)}
+#desk .ddRow .ddValue{display:flex;min-width:0;position:relative;align-items:center;padding:0 2px}
+#desk .ddRow input:not([type=checkbox]),#desk .ddRow select{height:20px;min-width:0;width:100%;background:var(--ue-Input);color:var(--ue-Foreground);border:1px solid var(--ue-InputOutline);padding:0 5px;border-radius:3px;font:inherit}
+#desk .ddRow select{background:var(--ue-Dropdown);border-color:var(--ue-DropdownOutline)}
+#desk .ddRow input[type=color]{padding:1px;cursor:pointer}
+#desk .ddRow input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#desk .ddRow input[type=color]::-webkit-color-swatch{border-radius:2px;border:none}
+#desk .ddRow input[type=number]:not(:focus){cursor:ew-resize}
+#desk .ddRow input[type=number]::-webkit-inner-spin-button{appearance:none}
+#desk .ddRow input:focus,#desk .ddRow select:focus{outline:1px solid var(--ue-Primary)}
+#desk .ddValue small{background:var(--ue-Input);pointer-events:none;position:absolute;right:6px;font-size:10px;color:var(--ue-Hover2)}
+#desk .ddValue:focus-within small{display:none}
+#desk .ddRow input[type=checkbox]{accent-color:var(--ue-Primary);width:14px;height:14px;flex:none;margin:0}
+#desk .ddRow input:disabled,#desk .ddRow select:disabled{cursor:default}
+#desk .ddEnd{height:21px;display:flex;align-items:center;justify-content:flex-end}
+#desk button.ddBtn{min-width:0;width:19px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--ue-Hover2);background:none;border:0;margin:0}
+#desk button.ddBtn:hover{background:var(--ue-Hover);color:var(--ue-White)}
+#desk button.ddBtn.ddOn{color:var(--ue-AccentBlue)}
+#desk .ddEnd .ddReset{margin-right:auto;color:var(--ue-Foreground)}
+#desk .ddEnd svg{width:13px;height:13px}
+#desk .ddGroup button.ddMore{display:flex;height:14px;width:100%;border-bottom:1px solid var(--ue-WindowBorder);border-radius:0}
+#desk .ddWrap:not([data-searching=true]) .ddGroup[data-show=false] .ddRow[data-advanced=true],#desk .ddWrap[data-searching=true] .ddMore,#desk .ddWrap [hidden]{display:none!important}
+#desk .ddGroup[data-show=true] .ddMore svg{transform:rotate(180deg)}
+#desk .ddGroup>summary{height:25px;font-size:12px;letter-spacing:0;color:var(--ue-ForegroundHeader);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk .ddRow .ddVec,#desk .ddRow .ddSegments{display:flex;gap:1px;width:100%;min-width:0}
+#desk .ddRow .ddVec input{border-left:2px solid #d65555;padding:0 2px}
+#desk .ddRow .ddVec input:nth-child(2){border-left-color:#69ae53}
+#desk .ddRow .ddVec input:nth-child(3){border-left-color:#4782db}
+#desk .ddRow .ddVec input:nth-child(4){border-left-color:#aaa}
+#desk .ddSegments button{flex:1;min-width:0;font-size:11px;padding:0 1px;height:20px;background:var(--ue-Dropdown);border-radius:2px}
+#desk .ddSegments [aria-pressed=true]{background:var(--ue-Primary);color:var(--ue-White)}
+#desk .ddNone{padding:8px;color:var(--ue-Hover2)}
+#desk .ddSlider{width:90%;margin:4px 5%}
+#desk .mgDetails .ddBar,#desk .paFill .ddBar{position:sticky;top:0;z-index:2}
+#desk .ddGroup[data-dd-group$="|Mobility"] summary{display:none}
+#desk .ddGroup[data-dd-group$="|Mobility"]{display:block}
+#desk .mgNode .ddDesc{position:absolute;bottom:100%;left:0;color:var(--ue-Foreground);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
+@media(max-width:840px){#wdDocTabs .wdTabs button.wdTab,#desk .wdTabs button.wdTab{min-width:96px;padding:0 4px}#desk .ddRow{grid-template-columns:var(--ddWidth) 3px minmax(0,1fr) 26px}#desk .ddRow .ddName{padding-left:7px}#desk .ddEnd .ddBtn{width:13px}}
+/* SActorDetails uses a vertical subobject tree slot above its filter widget. */
+#ddObjects{height:var(--ddTreeHeight,20%);min-height:55px;max-height:55%;flex:none;background:var(--ue-Recessed)}
+#ddObjects .wdSelected{padding:2px 5px;height:25px;background:var(--ue-Panel)}
+#ddObjects .wdSelected input{min-width:0;height:21px;border:none;background:transparent;font-size:12px;font-weight:600}
+#ddObjects .wdSelected input:focus{background:var(--ue-Input)}
+#ddObjects .ddTreeLine{min-height:21px;display:flex;align-items:center;margin:0 3px;padding-left:4px;border-radius:2px}
+#ddObjects .ddTreeLine.ddSel{background:var(--ue-SelectInactive);color:var(--ue-White)}
+#ddObjects .ddTreeLine.ddChild{padding-left:31px}
+#ddObjects button{height:21px;padding:0 3px;font-size:12px;min-width:0}
+#ddObjects .ddTreeLine button.label{flex:1;justify-content:flex-start;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#ddObjects svg{flex:none;width:13px;height:13px}
+#ddTreeSplit{background:var(--ue-WindowBorder);cursor:row-resize;height:2px;flex:none}
+#ddTreeSplit:hover{background:var(--ue-Primary)}
+#desk .ddRow .ddValue select{appearance:auto;padding:0 1px 0 5px}
+#desk .ddRow .ddName>span{line-height:16px}
+#desk .ddGroup:has(>.ddRow:only-of-type) .ddEnd:empty{display:none}
+#desk .ddGroup[data-dd-group$="|Mobility"] .ddRow{grid-template-columns:var(--ddWidth) 4px minmax(0,1fr) 20px}
+#desk .ddGroup[data-dd-group$="|Mobility"] .ddName small{display:none}
+#desk .ddGroup[data-dd-group$="|Mobility"] .ddRow .ddSegments button{padding:0;white-space:nowrap}
+#desk #wdProps .ddWrap:has(+.ddWrap) .ddNone{display:none}
+#desk #wdProps:has(.ddGroup:not([hidden])) .ddNone{display:none}
+@media(min-width:1000px){
+ #desk{--wdRight:clamp(315px,var(--levelRight),620px)}
+ #desk[data-mode=material] #wdBody{grid-template-columns:max(302px,var(--matLeft)) minmax(0,1fr)}
+ #desk[data-mode=animation] #wdBody,#desk[data-mode=mesh] #wdBody{grid-template-columns:max(248px,var(--paLeft)) minmax(0,1fr) max(285px,var(--paRight))}
+}
+#desk .ddSample{display:flex;justify-content:flex-start;align-items:center;height:20px;width:100%;border:1px solid var(--ue-InputOutline);border-radius:3px;padding:0 4px}
+#desk .ddSample svg{filter:drop-shadow(0 0 1px #000);color:white}
+#desk .ddSample[aria-expanded=true] svg{transform:rotate(90deg)}
+#desk .ddGrade{grid-column:1/-1;display:grid;grid-template-columns:1fr;margin:3px 5px 4px 16px;gap:2px}
+#desk .ddColorModes{display:flex;justify-content:center;gap:1px}
+#desk .ddColorModes button{height:20px;flex:1;background:var(--ue-Dropdown);border-radius:2px}
+#desk .ddColorModes button[aria-pressed=true]{background:var(--ue-Primary);color:white}
+#desk .ddWheel{width:min(132px,70%);aspect-ratio:1;position:relative;justify-self:center;cursor:crosshair;margin:7px 0;border-radius:50%;background:radial-gradient(circle closest-side at center,#fff,transparent),conic-gradient(from 90deg,#f00,#f0f,#00f,#0ff,#0f0,#ff0,#f00);box-shadow:0 0 0 2px var(--ue-WindowBorder);touch-action:none}
+#desk .ddOff .ddWheel{opacity:.35;cursor:default}
+#desk .ddWheel i{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px black,inset 0 0 0 1px black;pointer-events:none}
+#desk .ddComponent{display:grid;grid-template-columns:18px minmax(50px,1fr) 32%;align-items:center;gap:5px}
+#desk .ddComponent b{font-weight:400;text-align:center;color:var(--ue-Foreground)}
+#desk .ddRow .ddComponent input[type=range]{height:15px;accent-color:var(--ue-Hover2);padding:0;cursor:ew-resize}
+#desk .ddRow .ddComponent input[type=number]{cursor:text}

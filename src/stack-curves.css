@@ -1,0 +1,99 @@
+.curveFlyout{width:210px;display:grid;gap:4px;padding:4px}
+.curveFlyout label{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.curveFlyout input:not([type=checkbox]),.curveFlyout select{width:115px;height:22px}
+#popup .curveFlyout button{justify-content:center;font-size:12px;height:24px}
+#popup .curveFlyout button[type=submit]{background:var(--ue-Primary);color:white}
+.niUserCurve{container-type:inline-size;background:var(--ue-Panel);min-width:0}
+.niUserCurve>.diStack{padding-left:4px;margin-left:4px}
+.niUserCurve[hidden]{display:none}
+.niUser.niEntry{height:auto;min-height:28px;padding:3px 4px 3px 14px;background:var(--ue-Recessed)}
+.niUser.niEntry .niValue{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:2px}
+.niUser.niEntry input{width:100%;height:19px}
+.niUser.niEntry span{width:28px;text-align:right}
+.diArrayName{margin:3px 0 3px 16px;height:22px;gap:5px}
+.niSubUser{background:var(--ue-Recessed);padding-left:13px!important}
+.niSubUser>span{font-size:11px;flex:0 0 40%;overflow:hidden;cursor:grab}
+.niUser .userRecord{min-width:0;display:flex;justify-content:flex-start;gap:4px;font-size:11px;white-space:nowrap;overflow:hidden;padding:0}
+.niUser .niRename{flex:0 0 34%;min-width:0;width:34%}
+#popup:has(.pinChooser:not(.wide)) .pinTree button{height:18px;font-size:12px;padding-left:8px}
+#popup:has(.pinChooser:not(.wide)) .pinCategory>summary{height:18px;font-size:12px;font-weight:400}
+#popup:has(.pinChooser:not(.wide)) .pinTree{max-height:min(435px,64dvh)}
+#popup:has(.pinChooser:not(.wide)) .pinChooser{width:min(300px,90vw)}
+/* Stack row geometry: share the column boundary while indenting children. */
+.properties .settings:has(.niParam){padding:0;gap:0;display:block;container-type:inline-size}
+.niParam{grid-template-columns:minmax(0,1fr) minmax(0,48cqw) 21px 21px;padding-right:11px;padding-left:22px}
+.niParam:hover{background:var(--ue-Header)}
+.niRowTitle{position:relative;overflow:visible}
+.niRowTitle>.pinArrow{position:absolute;right:100%;margin-right:1px}
+.niRowTitle>span{flex:1;text-overflow:clip}
+.niNested{margin:0 0 0 16px;border-left:1px solid var(--ue-Background);background:var(--ue-Panel)}
+.niNested .niParam{padding-left:22px;grid-template-columns:minmax(0,1fr) minmax(0,44cqw) 21px 21px}
+.niNested .niNested .niParam{grid-template-columns:minmax(0,1fr) minmax(0,39cqw) 21px 21px}
+.niNested .niNested .niNested .niParam{grid-template-columns:minmax(0,1fr) minmax(0,36cqw) 21px 21px}
+.niNested .niNested .niNested .niNested{margin-left:5px}
+.niValue>.niFunction,.niValue>.niLinked{background:none;overflow:hidden;white-space:nowrap;text-overflow:clip;border:0;padding:1px;font-size:11.5px;box-shadow:none}
+.niValue>.niFunction>span,.niValue>.niLinked>span{overflow:hidden;text-overflow:clip}
+.niValue>.niLinked:before,.niValue>.niFunction:before{content:"";display:block;height:15px;width:3px;background:#9cdb44;border-radius:1px;flex:none}
+.niValue>.niFunction .i{width:15px;height:15px;flex:none}
+.niValue>.niFunction .i-database{color:#70bce9}
+.diHead .niValue>.niFunction:before{background:#3f99d2}
+.niValue select{min-width:0;max-width:100%;flex:1;height:22px;padding:0 3px;font-size:11.5px;border:1px solid var(--ue-InputOutline);border-radius:3px}
+.niValue input[type=checkbox]{width:16px;height:16px;accent-color:var(--ue-Primary)}
+.niValue .spinBox:only-child{max-width:min(100%,125px)}
+.niParam>.pinMenu,.niParam>.pinReset{width:21px;height:23px;border-radius:2px}
+.niParam>.pinMenu:hover,.niParam>.pinReset:hover{background:var(--ue-Hover)}
+.diStack{margin-left:16px;padding-left:23px;container-type:inline-size;border-left:1px solid var(--ue-Background);background:var(--ue-Panel);min-width:0;overflow:hidden}
+.diTools,.diKeyRow,.diTemplates,.diCenter,.diAxes .label{display:flex;align-items:center;min-width:0}
+.diTools{height:42px;border-block:1px solid var(--ue-Recessed);gap:1px}
+.diStack .diTools button,.diStack .diKeyRow button{height:26px;width:28px;min-width:0;flex:0 1 28px;border-radius:2px;padding:2px;gap:2px}
+.diStack .diTools button{height:37px;flex-basis:34px}
+.diStack .diTools button.label{flex-basis:46px}
+.diStack .diTools .i:first-child{height:18px;width:18px}
+.diTools>i{height:24px;border-left:1px solid var(--ue-Background);margin:0 2px}
+.diStack .diTools .diMore{margin-left:auto}
+.diStack:has(.diGradient) :is(.diTemplates,.diMore){display:none}
+.diTools .diTemplates{display:none;font-size:11px;gap:2px}
+.diStack .diTools .diTemplate{flex-basis:22px;padding:0}
+.diEditor{display:flex;flex-direction:column;position:relative;min-width:0}
+.diCenter{flex:1;align-items:stretch;min-height:0}
+.diPlot{min-width:0;min-height:0;flex:1;background:#222;outline:none;overflow:hidden;touch-action:none;user-select:none}
+.diPlot:focus-visible{box-shadow:inset 0 0 0 1px #444}
+.diPlot svg{display:block;overflow:hidden}
+.diPlot text{font:11px EditorRoboto,sans-serif;fill:#bdbdbd;pointer-events:none}
+.diPlot [data-di-key]{cursor:move}
+.diPlot [data-side]{cursor:crosshair}
+.diPlot [data-di-key]:hover path{fill:white}
+.diAxes{display:flex;flex-direction:column;gap:1px;border-right:1px solid var(--ue-InputOutline);margin-right:4px;flex:none}
+.diAxes .label{height:22px;border-radius:0;width:35px;gap:4px;padding:3px 5px;font-size:11px}
+.diAxes .picked{background:var(--ue-SelectInactive)}
+.diAxes i{width:7px;height:7px;border-radius:50%}
+.diKeyRow{height:30px;padding-right:2px;gap:1px;white-space:nowrap}
+.diKeyRow span{font-size:11px;flex:none;margin:0 3px 0 8px}
+.diEditor:has(.diAxes) .diKeyRow{padding-left:7px}
+.diStack .diKeyRow button{flex-basis:24px}
+.diStack .diKeyRow button:has(.i-move-diagonal,.i-chevron-down,.i-arrow-right){margin-right:3px}
+@container(max-width:275px){.diEditor:has(.diAxes) .diKeyRow span{display:none}.diStack .diEditor:has(.diAxes) .diKeyRow button{flex-basis:19px}}
+.diKeyRow input{width:0;min-width:20px;flex:1;height:21px;padding:1px 2px;font:11px EditorRoboto,sans-serif;border:1px solid var(--ue-InputOutline);border-radius:3px}
+.diKeyRow input::-webkit-inner-spin-button{appearance:none}
+.diKeyRow input:focus{min-width:60px}
+.diResize{position:absolute;height:6px;bottom:-3px;left:0;right:0;cursor:ns-resize;z-index:3}
+.diResize:hover{background:var(--ue-Primary)}
+.diGradient{position:relative;margin:5px 12px 24px 6px;background:repeating-conic-gradient(#353535 0 25%,#555 0 50%) center/12px 12px}
+.diRamp{height:28px}
+.diGradient input{position:absolute;top:28px;width:16px;height:17px;padding:0;transform:translateX(-50%)}
+#popup:has(.diPopup){min-width:150px;width:176px;padding:4px;background:var(--ue-Dropdown);border-radius:1px}
+#popup .diPopup button{height:22px;padding:1px 5px;gap:8px;font-size:12px;justify-content:flex-start}
+#popup .diPopup button:hover{background:var(--ue-Primary)}
+.diPopup .searchline{width:100%;margin:4px 0}
+.diPopup .searchline input{min-width:0;width:100%}
+#popup .diPopup small{font-size:12px;padding:3px}
+#popup .pinChooser .libFilters button{padding:0 6px;flex:0 1 auto}
+#popup .pinChooser .libFilters{gap:5px}
+#popup .pinTree [hidden],#popup .diPopup [hidden],.niUser[hidden],.properties [hidden]{display:none!important}
+#popup .pinCategory[open]>summary .i{transform:rotate(90deg)}
+#popup .pinCategory:not([open])>summary .i{transform:none}
+@container(max-width:314px){.diTools .diFlip,.diTools:has(.blue.label) .diFlip{display:none}}
+@container(max-width:215px){.diKeyRow span,.diTools>i{display:none}.diStack .diTools button{padding:0}.diStack .diKeyRow button{padding:0;flex-basis:20px}.diStack .diKeyRow .i{width:13px;height:13px}}
+@container(min-width:530px){.diTools .diTemplates{display:flex}.diTools .diMore{display:none}}
+@container(max-width:290px){.niParam,.niNested .niParam{padding-right:3px;padding-left:18px}.niNested .niNested .niParam{padding-left:16px}.diStack{padding-left:6px;margin-left:7px}}
+@container(max-width:241px){.niNested{margin-left:5px}.niParam,.niNested .niParam{grid-template-columns:minmax(0,1fr) minmax(0,40cqw) 18px 17px}}

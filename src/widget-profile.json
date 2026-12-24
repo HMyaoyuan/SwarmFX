@@ -1,0 +1,398 @@
+{
+  "dock": {
+    "fraction": 0.3,
+    "min": 5,
+    "max": 150
+  },
+  "rows": {
+    "height": 26,
+    "offsets": [
+      0,
+      4,
+      6,
+      10,
+      16
+    ],
+    "checkboxRadius": 3,
+    "outline": 1,
+    "checkSize": 16,
+    "boxSize": 18,
+    "spinPadding": [
+      7,
+      2.5,
+      7,
+      2.5
+    ]
+  },
+  "graph": {
+    "colors": {
+      "DefaultPinTypeColor": {
+        "hex": "#e1cbaa",
+        "alpha": 1
+      },
+      "ExecutionPinTypeColor": {
+        "hex": "#ffffff",
+        "alpha": 1
+      },
+      "BooleanPinTypeColor": {
+        "hex": "#950000",
+        "alpha": 1
+      },
+      "BytePinTypeColor": {
+        "hex": "#006f65",
+        "alpha": 1
+      },
+      "ClassPinTypeColor": {
+        "hex": "#5900bc",
+        "alpha": 1
+      },
+      "IntPinTypeColor": {
+        "hex": "#1fe3af",
+        "alpha": 1
+      },
+      "Int64PinTypeColor": {
+        "hex": "#ace3af",
+        "alpha": 1
+      },
+      "FloatPinTypeColor": {
+        "hex": "#a1ff45",
+        "alpha": 1.75
+      },
+      "HalfFloatPinTypeColor": {
+        "hex": "#97cd97",
+        "alpha": 1
+      },
+      "DoublePinTypeColor": {
+        "hex": "#38d500",
+        "alpha": 1
+      },
+      "RealPinTypeColor": {
+        "hex": "#38d500",
+        "alpha": 1
+      },
+      "NamePinTypeColor": {
+        "hex": "#cd82ff",
+        "alpha": 1
+      },
+      "DelegatePinTypeColor": {
+        "hex": "#ff3838",
+        "alpha": 1
+      },
+      "ObjectPinTypeColor": {
+        "hex": "#00aaf5",
+        "alpha": 1
+      },
+      "SoftObjectPinTypeColor": {
+        "hex": "#95ffff",
+        "alpha": 1
+      },
+      "SoftClassPinTypeColor": {
+        "hex": "#ff95ff",
+        "alpha": 1
+      },
+      "InterfacePinTypeColor": {
+        "hex": "#f1ffaa",
+        "alpha": 1
+      },
+      "StringPinTypeColor": {
+        "hex": "#ff00d4",
+        "alpha": 1
+      },
+      "TextPinTypeColor": {
+        "hex": "#e77caa",
+        "alpha": 1
+      },
+      "StructPinTypeColor": {
+        "hex": "#0059cb",
+        "alpha": 1
+      },
+      "WildcardPinTypeColor": {
+        "hex": "#817a7a",
+        "alpha": 1
+      },
+      "VectorPinTypeColor": {
+        "hex": "#ffca23",
+        "alpha": 1.75
+      },
+      "HalfVectorPinTypeColor": {
+        "hex": "#e7c786",
+        "alpha": 1
+      },
+      "RotatorPinTypeColor": {
+        "hex": "#a0b4ff",
+        "alpha": 1
+      },
+      "TransformPinTypeColor": {
+        "hex": "#ff7300",
+        "alpha": 1
+      },
+      "IndexPinTypeColor": {
+        "hex": "#1fe3af",
+        "alpha": 1
+      },
+      "EventNodeTitleColor": {
+        "hex": "#ff0000",
+        "alpha": 1
+      },
+      "FunctionCallNodeTitleColor": {
+        "hex": "#79c9ff",
+        "alpha": 1
+      },
+      "PureFunctionCallNodeTitleColor": {
+        "hex": "#aaeda0",
+        "alpha": 1
+      },
+      "ParentFunctionCallNodeTitleColor": {
+        "hex": "#ff7300",
+        "alpha": 1
+      },
+      "FunctionTerminatorNodeTitleColor": {
+        "hex": "#cb00ff",
+        "alpha": 1
+      },
+      "ExecBranchNodeTitleColor": {
+        "hex": "#ffffff",
+        "alpha": 1
+      },
+      "ExecSequenceNodeTitleColor": {
+        "hex": "#e7aaaa",
+        "alpha": 1
+      },
+      "ResultNodeTitleColor": {
+        "hex": "#ffd3aa",
+        "alpha": 1
+      },
+      "DefaultCommentNodeTitleColor": {
+        "hex": "#6c6c6c",
+        "alpha": 0.5
+      },
+      "PreviewNodeTitleColor": {
+        "hex": "#0000ff",
+        "alpha": 1
+      },
+      "GridLineColor": {
+        "hex": "#2b2b2b",
+        "alpha": 1
+      },
+      "GridRuleColor": {
+        "hex": "#191919",
+        "alpha": 1
+      },
+      "GridCenterColor": {
+        "hex": "#101010",
+        "alpha": 1
+      },
+      "InactivePinColor": {
+        "hex": "#3f3f3f",
+        "alpha": 1
+      },
+      "AlphaPinColor": {
+        "hex": "#bcbcbc",
+        "alpha": 1
+      }
+    },
+    "brushes": {
+      "Body": {
+        "path": "RegularNode_body",
+        "margin": [
+          0.25,
+          0.390625,
+          0.25,
+          0.25
+        ]
+      },
+      "TitleGloss": {
+        "path": "RegularNode_title_gloss",
+        "margin": [
+          0.1875
+        ]
+      },
+      "ColorSpill": {
+        "path": "RegularNode_color_spill",
+        "margin": [
+          0.125,
+          0.09375,
+          0,
+          0
+        ]
+      },
+      "TitleHighlight": {
+        "path": "RegularNode_title_highlight",
+        "margin": [
+          0.25,
+          1,
+          0.25,
+          0
+        ]
+      },
+      "ShadowSelected": {
+        "path": "RegularNode_shadow_selected",
+        "margin": [
+          0.28125
+        ]
+      },
+      "Shadow": {
+        "path": "RegularNode_shadow",
+        "margin": [
+          0.28125
+        ]
+      },
+      "Connected": {
+        "path": "Pin_connected_VarA",
+        "size": [
+          15,
+          11
+        ]
+      },
+      "Disconnected": {
+        "path": "Pin_disconnected_VarA",
+        "size": [
+          15,
+          11
+        ]
+      },
+      "Grid": {
+        "path": "GraphPanel_SolidBackground"
+      }
+    },
+    "collapsed": {
+      "Default": true,
+      "TextureSample": false,
+      "TextureObject": false,
+      "GenericConstant": true,
+      "Constant": true,
+      "Constant2Vector": true,
+      "Constant3Vector": false,
+      "Constant4Vector": false,
+      "TextureCoordinate": true,
+      "Panner": true,
+      "Rotator": true,
+      "BumpOffset": false,
+      "LegacyBlendMaterialAttributes": true,
+      "Parameter": false,
+      "ScalarParameter": true,
+      "DataDrivenShaderPlatformInfoSwitch": false,
+      "FontSample": false,
+      "Custom": false,
+      "Switch": false,
+      "FunctionInput": false,
+      "FunctionOutput": false,
+      "CollectionParameter": false,
+      "CollectionTransform": false,
+      "DecalMipmapLevel": true,
+      "DepthFade": false,
+      "SphericalParticleOpacity": false,
+      "DepthOfFieldFunction": false,
+      "PostVolumeUserFlagTest": true,
+      "DDX": true,
+      "DDY": true,
+      "AtmosphericFogColor": false,
+      "ClearCoatNormalCustomOutput": true,
+      "BentNormalCustomOutput": true,
+      "CurveAtlasRowParameter": true,
+      "SparseVolumeTextureObject": true
+    },
+    "shaderInputs": [],
+    "outputs": {
+      "TextureSample": [
+        "RGB",
+        "R",
+        "G",
+        "B",
+        "A",
+        "RGBA"
+      ],
+      "Constant2Vector": [
+        "",
+        "",
+        ""
+      ],
+      "Constant3Vector": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Constant4Vector": [
+        "RGBA",
+        "R",
+        "G",
+        "B",
+        "A",
+        "RGB"
+      ],
+      "VectorParameter": [
+        "RGB",
+        "R",
+        "G",
+        "B",
+        "A",
+        "RGBA"
+      ],
+      "VertexColor": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "ParticleColor": [
+        "RGB",
+        "R",
+        "G",
+        "B",
+        "A",
+        "RGBA"
+      ]
+    },
+    "rawPorts": [
+      "BaseColor",
+      "Metallic",
+      "Specular",
+      "Roughness",
+      "Anisotropy",
+      "EmissiveColor",
+      "Opacity",
+      "OpacityMask",
+      "Normal",
+      "Tangent",
+      "WorldPositionOffset",
+      "SubsurfaceColor",
+      "CustomData0",
+      "CustomData1",
+      "AmbientOcclusion",
+      "Refraction",
+      "CustomizedUVs0",
+      "PixelDepthOffset",
+      "ShadingModel",
+      "SurfaceThickness",
+      "Displacement",
+      "MaterialAttributes",
+      "FrontMaterial"
+    ],
+    "titlePadding": [
+      10,
+      5,
+      30,
+      3
+    ],
+    "titleFont": 10,
+    "pinFont": 9,
+    "preview": 106,
+    "previewPadding": 5,
+    "PaddingAbovePin": 4,
+    "PaddingBelowPin": 4,
+    "PaddingLeftOfOutput": 10,
+    "PaddingRightOfInput": 10,
+    "PaddingTowardsNodeEdge": 10,
+    "DefaultDataWireThickness": 1.5,
+    "ForwardSplineHorizontalDeltaRange": 1000,
+    "ForwardSplineVerticalDeltaRange": 1000,
+    "ForwardSplineTangentFromHorizontalDelta": 1,
+    "ForwardSplineTangentFromVerticalDelta": 1,
+    "BackwardSplineHorizontalDeltaRange": 200,
+    "BackwardSplineVerticalDeltaRange": 200,
+    "BackwardSplineTangentFromHorizontalDelta": 2,
+    "BackwardSplineTangentFromVerticalDelta": 1.5
+  }
+}

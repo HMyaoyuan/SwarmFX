@@ -1,0 +1,17 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; frame-src 'self' about: blob:; base-uri 'none'; form-action 'none'
+  Cache-Control: no-cache, must-revalidate
+
+/swarmfx.mjs
+  Content-Disposition: attachment; filename="swarmfx.mjs"
+  Content-Type: application/javascript; charset=utf-8
+
+/swarmfx-cli.tgz
+  Content-Disposition: attachment; filename="swarmfx-cli.tgz"
+  Content-Type: application/gzip

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "呼吸脉冲",
+    "target": "size",
+    "expr": "input * (1 + 0.35 * sin(time * 3 + age * pi))"
+  },
+  {
+    "name": "涡旋闪烁",
+    "target": "glow",
+    "expr": "clamp(0.8 + fbm(age * 6, time, 2), 0, 2)"
+  },
+  {
+    "name": "周期性扩散",
+    "target": "radius",
+    "expr": "input * (1 + 0.14 * cos(time * pi))"
+  }
+]
