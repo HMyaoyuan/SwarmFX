@@ -9,7 +9,7 @@ export const primitives=['cube','sphere','cylinder','cone','plane','ring','floor
 export const lights=['sun','point','spot','rect','sky']
 const pinNames={BaseColor:['base','基础颜色'],Metallic:['metal','金属度'],Specular:['specular','高光度'],Roughness:['rough','粗糙度'],Anisotropy:['anisotropy','各向异性'],EmissiveColor:['emission','自发光颜色'],Opacity:['opacity','不透明度'],OpacityMask:['mask','不透明度蒙版'],Normal:['normal','法线'],Tangent:['tangent','切线'],WorldPositionOffset:['offset','世界位置偏移'],SubsurfaceColor:['subsurface','次表面颜色'],CustomData0:['custom0','自定义数据 0'],CustomData1:['custom1','自定义数据 1'],AmbientOcclusion:['ao','环境光遮蔽'],Refraction:['refraction','折射'],PixelDepthOffset:['depth','像素深度偏移'],ShadingModel:['shading','着色模型'],SurfaceThickness:['thickness','表面厚度'],Displacement:['displacement','位移'],MaterialAttributes:['attributes','材质属性'],FrontMaterial:['front','正面材质']}
 export const ports=Object.fromEntries(widgets.graph.rawPorts.flatMap(k=>k==='CustomizedUVs0'?Array.from({length:8},(_,i)=>['uv'+i,'自定义 UV '+i]):[pinNames[k]]))
-export const renderedPorts=['base','metal','specular','rough','anisotropy','emission','opacity','mask','normal','offset','subsurface','custom0','custom1','ao','displacement']
+export const renderedPorts=['base','metal','specular','rough','anisotropy','emission','opacity','mask','normal','offset','subsurface','custom0','custom1','ao','displacement','refraction']
 export function visiblePorts(m){
  const cfg=m.ue?.Material||{}
  return Object.keys(ports).filter(k=>{
@@ -21,6 +21,7 @@ export function visiblePorts(m){
 }
 export function portEnabled(m,k){
  if(!renderedPorts.includes(k))return false
+ if(k==='refraction')return ['translucent','additive','composite','colored'].includes(m.blend)&&['RM_2D_OFFSET','RM_PIXEL_NORMAL_OFFSET','RM_INDEX_OF_REFRACTION'].includes(m.ue?.Material?.RefractionMethod)
  if(k==='mask')return m.blend==='masked'
  if(k==='opacity')return !['opaque','masked'].includes(m.blend)||m.shading==='subsurface'
  if(['emission','offset','displacement'].includes(k))return true
@@ -215,10 +216,38 @@ export function frameLevel(level,time){
  }
  return {...level,actors,activeCamera:sampleMovie(level,m,time)}
 }
+// Expand to ordinary graph nodes, one sphere and three editable Sequencer tracks.
+// No special playback path. Saved projects can be edited without the template.
+function addShockwave(p,a){
+ const {id:key,time=1,duration=.75,radius=300,strength=.32,tint='#66dbff',gain=3,x=0,y=0,z=150}=a
+ const w=p.production,level=activeLevel(w),material='M_'+key
+ ensure(id(key)&&id(material)&&!w.materials.some(m=>m.id===material)&&!level.actors.some(o=>o.id===key),'Shockwave requires a new actor and material ID')
+ ensure([time,duration,radius,strength,gain].every(Number.isFinite)&&time>=0&&duration>=.01&&time+duration<=p.duration+1e-8,'Shockwave time and duration must fit inside the sequence')
+ ensure(radius>=1&&radius<=50000&&Math.abs(strength)<=2&&gain>=0&&gain<=1000&&color(tint),'Invalid shockwave radius, strength, gain or tint')
+ const n=materialNode,params={RefractionMethod:'RM_INDEX_OF_REFRACTION',RefractionCoverageMode:'RCM_COVERAGE_IGNORED',RefractionDepthBias:0}
+ const nodes=[
+  n('Time','clock',-2120,20),n('Parameter','start',-2120,180,{},time,'开始时间'),
+  n('Subtract','elapsed',-1850,45,{A:'clock',B:'start'}),n('Parameter','duration',-1850,215,{},duration,'持续时间'),
+  n('Divide','phase',-1600,60,{A:'elapsed',B:'duration'}),
+  n('Multiply','rise',-1360,-120,{A:'phase'},12),n('Saturate','attack',-1120,-120,{Input:'rise'}),
+  n('OneMinus','fall',-1360,100,{Input:'phase'}),n('Saturate','decay',-1120,100,{Input:'fall'}),
+  n('Multiply','envelope',-900,0,{A:'attack',B:'decay'}),
+  n('Fresnel','rim',-920,-340,{},3.6),n('Multiply','edge',-660,-230,{A:'rim',B:'envelope'}),
+  n('Parameter','strength',-915,250,{},strength,'折射强度'),n('Multiply','bend',-660,150,{A:'strength',B:'envelope'}),
+  n('Add','ior',-370,150,{A:'bend'},1),n('VectorParameter','tint',-920,-730,{},tint,'冲击波颜色'),
+  n('Parameter','gain',-900,-505,{},gain,'自发光强度'),n('Multiply','light',-595,-565,{A:'tint',B:'gain'}),
+  n('Output','out',0,-320,{refraction:'ior',emission:'light',opacity:'edge'})
+ ]
+ w.materials.push(checkMaterial({id:material,name:material,blend:'translucent',shading:'unlit',doubleSided:false,ue:{Material:params},nodes}))
+ level.actors.push(actor('sphere',key,{name:key,x,y,z,shadow:false,material}))
+ const size=radius/50
+ for(const prop of ['sx','sy','sz'])level.tracks.push({id:key,prop,mode:'linear',keys:[[time,.001],[time+.18*duration,size*.44],[time+.5*duration,size*.79],[Math.min(time+duration,p.duration),size]]})
+}
 export function authorAction(p,a){
  const w=p.production,l=activeLevel(w)
  if(instanceAction(w,a)||detailAction(l,w,a)||editMovie(l,a))return true
  switch(a.op){
+  case 'shockwave':addShockwave(p,a);break
   case 'level':{
    if(a.create){const entry=a.copy?{...clone(l),id:a.id,name:a.name}:newLevel(a.id,a.name,a.template||'studio');w.levels.push(entry)}
    if(a.id)w.level=a.id
@@ -254,6 +283,7 @@ export function authorAction(p,a){
  return true
 }
 export const productionCatalog={actorRanges:ranges,coordinates:'厘米，Z 向上，旋转单位为度。动画轨道时间单位为秒。',actors,operations,ports,animatable,materialFunctions,materialShortcuts,detailProperties:propertyCatalog(),actions:[
+ {op:'shockwave',id:'impact',time:1,duration:.8,radius:300,strength:.32,tint:'#66dbff',gain:4},
  {op:'level',id:'studio2',create:true,name:'预览关卡',template:'studio'},
  {op:'actor',kind:'point',id:'lamp',values:{x:0,y:200,z:250,color:'#ff8044',intensity:25}},
  {op:'setDetails',id:'lamp',scope:'PointLightComponent',values:{bUseTemperature:true,Temperature:4200,IntensityUnits:'CANDELAS'}},

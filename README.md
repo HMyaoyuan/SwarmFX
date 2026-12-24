@@ -18,7 +18,24 @@ swarmfx render shot.swarmfx.json --view particles --time 1 --out particles.png
 
 `check` 检查文件结构和资源引用。`render` 复用编辑器的 WebGPU 粒子、Level 和后处理管线。默认跟随当前关卡 Sequencer 的镜头切换，也可以指定摄影机 ID 或 `--camera editor`。粒子模式仅渲染粒子通道。传入 1–12 个采样点，多帧会被拼在一张 PNG 中。输出文件须使用新名称。可设置每帧的 `--width` 和 `--height`。JSON 报告包含镜头、粒子槽、0–1 屏幕坐标下的物体原点以及近白和近黑像素百分比。原点不代表整个物体的可见性，亮部占比也不能代替查看实际画面。
 
-本机渲染需要可用的 WebGPU 适配器。npm 安装包声明了可选原生依赖。单独下载脚本时，在同目录安装 `webgpu@0.6.2` 和 `@napi-rs/canvas@0.1.80` 可启用渲染。其他命令只需要 Node.js。单文件资源可使用 `swarmfx import shot.swarmfx.json --file model.glb --id model1 --revision HASH --dry-run`，正式导入后再用 actor 指令放入关卡。`import` 只在 CLI 中可用，MCP 的读写范围始终是绑定的工程。
+本机渲染需要可用的 WebGPU 适配器。npm 安装包声明了可选原生依赖。单独下载脚本时，在同目录安装 `webgpu@0.6.2` 和 `@napi-rs/canvas@0.1.80` 可启用渲染。新建、编辑和结构校验只需要 Node.js。单文件资源可使用 `swarmfx import shot.swarmfx.json --file model.glb --id model1 --revision HASH --dry-run`，正式导入后再用 actor 指令放入关卡。`import` 只在 CLI 中可用，MCP 的读写范围始终是绑定的工程。
+
+## 检查粒子和渲染 Sequencer 视频
+
+[脉冲核心示例](https://vfx.swarming.cn/?example=impact&workspace=sequencer)有两个镜头、六个发射器和两层可编辑的冲击波。CLI 1.2 可以创建同一工程。
+
+```sh
+swarmfx init scene.swarmfx.json --preset impact
+swarmfx render scene.swarmfx.json --time 2.6 --output impact.png
+swarmfx inspect scene.swarmfx.json --time 2.7 --particles --performance
+swarmfx render scene.swarmfx.json --range 0:6 --fps 60 --width 1280 --height 720 --output demo.mp4
+```
+
+时间区间左闭右开。上例导出 360 帧无声 H.264 视频，默认遵循关卡的镜头切换。可以用 `--camera ID` 锁定机位。宽高为 64–1920 的偶数，帧率为 1–240 的整数，省略时用工程帧率。MP4 通过管道交给本机 FFmpeg，需支持 libx264。可将其加入 PATH，或将 `SWARMFX_FFMPEG` 设置为文件绝对路径。已安装的本地 @ffmpeg-installer/ffmpeg 和 Windows 下 PATH 中 Python 的 imageio-ffmpeg 可作为后备。SwarmFX 不分发编码器，不会覆盖同名文件。
+
+`inspect` 从粒子状态缓冲区读出局部坐标、尺寸、颜色和归一化年龄。支持 `--frame`、`--emitter ID`、`--samples 0` 到 `--samples 8`。`drawable` 只筛选正尺寸和正透明度，是否入镜仍要看 PNG。`--performance` 单独测量完整粒子通道，含首次绘制开销，排除关卡与编码。支持 timestamp-query 的设备还会给出各发射器的 GPU 计算时间和粒子绘制时间。分辨率有限，极短的通道可以显示为零。单帧结果不能用来推算稳定帧率。`swarmfx_inspect` 通过 stdio MCP 提供同一检查。MP4 仅由 CLI 写入。
+
+通过 `catalog /workflow/shockwaveExample` 获取可直接试写的示例。`shockwave` 在活动关卡生成普通球体、材质图和三条可编辑轨道。`RefractionMethod` 可选择折射率、从 F0 推导折射率、像素法线偏移或二维偏移。关卡渲染按场景深度抑制前景采样，累加屏幕偏移后读取场景颜色，越界保留原像素。屏幕外和被遮挡的颜色无法恢复。独立粒子通道不包含场景折射。
 
 ## 特效师快速上手
 

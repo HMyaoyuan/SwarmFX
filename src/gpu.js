@@ -131,7 +131,7 @@ export async function createGPU(device,format='rgba8unorm'){
         return sampleResult(layer.e,index,new Float32Array(read.getMappedRange()))
       }finally{read.destroy()}
     },dispose(){for(const id of layers.keys())drop(id)},
-    draw(view,p,t,cam,w,h,dpr,dt,revision,solo){
+    draw(view,p,t,cam,w,h,dpr,dt,revision,solo,timer){
       ;({project:p,cam}=evaluateScene(p,t,dt,cam))
       const encoder=device.createCommandEncoder()
       const jobs=[],active=new Set()
@@ -150,14 +150,14 @@ export async function createGPU(device,format='rgba8unorm'){
         if(obj.flow){obj.flow.step(e,t);device.queue.writeBuffer(obj.grid,0,obj.flow.data)}
         device.queue.writeBuffer(obj.constants,0,uniform(e,t,w,h,dpr,cam,((obj.lastTime!=null&&Math.abs(t-obj.lastTime-dt)>.01)?-1:dt),n))
         obj.lastTime=t;obj.activeCount=n
-        const pass=encoder.beginComputePass()
+        const pass=encoder.beginComputePass(timer?{timestampWrites:timer.begin(e.id)}:undefined)
         pass.setPipeline(obj.pipeline);pass.setBindGroup(0,obj.compute);pass.dispatchWorkgroups(Math.ceil(n/128));pass.end()
         jobs.push([obj,n]);count+=n/mult
       }
       for(const id of layers.keys())if(!active.has(id))drop(id)
-      const pass=encoder.beginRenderPass({colorAttachments:[{view,loadOp:'clear',storeOp:'store',clearValue:[...hexRGB(p.background),1]}]})
+      const pass=encoder.beginRenderPass({timestampWrites:timer?.begin(null),colorAttachments:[{view,loadOp:'clear',storeOp:'store',clearValue:[...hexRGB(p.background),1]}]})
       for(const [obj,n] of jobs){pass.setPipeline(obj.pipe);pass.setBindGroup(0,obj.render);pass.draw(obj.verts,n)}
-      pass.end();device.queue.submit([encoder.finish()])
+      pass.end();timer?.resolve(encoder);device.queue.submit([encoder.finish()])
       return {count,capacity,clipped}
     }}
 }

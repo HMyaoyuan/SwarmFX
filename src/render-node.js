@@ -8,7 +8,8 @@ import {camera as defaultCamera,createGPU,retainSpriteMaps,setSpriteMap} from '.
 import {activeLevel} from './authoring.js'
 import {has} from './model.js'
 import {parseAsset} from './content.js'
-import {metrics,renderOptions} from './render-options.js'
+import {inspectOptions,metrics,renderOptions,videoOptions} from './render-options.js'
+import {particleTimer,readParticles} from './inspect-node.js'
 
 async function nativeRuntime(){
  try{
@@ -97,25 +98,32 @@ function installGlobals(runtime,dawn,width,height){
  put(console,'log',console.error)
  return ()=>{for(const fn of restore.reverse())fn()}
 }
-export async function renderProject({project,files,revision},args={}){
- const {view,camera,width,height,times,cols,rows,fps}=renderOptions(project,args)
+export async function renderProject({project,files,revision},args={},job={}){
+ const options=job.inspect?inspectOptions(project,args):job.frame?videoOptions(project,args):renderOptions(project,args)
+ const {view,camera,width,height,times,cols,rows,fps}=options
+ const still=!job.frame&&!job.inspect
  const rt=await nativeRuntime(),dawn=rt.create([]),restore=installGlobals(rt,dawn,width,height)
  const levelView=view==='level',level=activeLevel(project.production)
  const errors=[],ui={time:0},samples=[],caption=times.length>1?24:0
- let device,stage,target,screen,engine,assets
+ let device,stage,target,screen,engine,assets,timer
  try{
   const adapter=await dawn.requestAdapter()
   if(!adapter)throw Error('No native WebGPU adapter. Check the local GPU driver. No image was produced.')
-  device=await adapter.requestDevice()
+  const timestamps=job.inspect&&options.performance&&adapter.features.has('timestamp-query')
+  device=await adapter.requestDevice(timestamps?{requiredFeatures:['timestamp-query']}:undefined)
+  if(timestamps)timer=particleTimer(device,project.emitters.length)
   device.addEventListener('uncapturederror',e=>errors.push(e.error.message))
-  const sheet=rt.createCanvas(cols*width,rows*(height+caption)),ctx=sheet.getContext('2d')
-  ctx.fillStyle='#13161c';ctx.fillRect(0,0,sheet.width,sheet.height)
-  ctx.fillStyle='#e2e7ef';ctx.font='13px sans-serif'
+  const info={revision,backend:'WebGPU',device:adapter.info?.device||adapter.info?.description||'native'}
+  const sheet=still?rt.createCanvas(cols*width,rows*(height+caption)):null,ctx=sheet?.getContext('2d')
+  if(still){
+   ctx.fillStyle='#13161c';ctx.fillRect(0,0,sheet.width,sheet.height)
+   ctx.fillStyle='#e2e7ef';ctx.font='13px sans-serif'
+  }
   const check=()=>{if(errors.length)throw Error('WebGPU render failed: '+errors[0])}
   assets=await resources(project,files,levelView)
   engine=await createGPU(device)
   target=device.createTexture({size:[width,height],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC})
-  screen=surface(width,height,device)
+  if(!job.inspect)screen=surface(width,height,device)
   const st={p:project,rev:1}
   if(levelView){
    const app={st,ui,view:{engine:()=>engine},loadAsset:async a=>assets.get(a.id),assetFilter:a=>assets.has(a.id)}
@@ -125,17 +133,31 @@ export async function renderProject({project,files,revision},args={}){
    if(!['cuts','editor'].includes(camera))stage.cameraView(camera)
   }
   const step=1/fps,cam=defaultCamera(),fluid=project.emitters.some(e=>has(e,'fluid'))
-  const drawParticles=(t,dt)=>engine.draw(target.createView(),project,t,cam,width,height,1,dt,1)
-  let last=-1
+  const drawParticles=(t,dt,profile)=>engine.draw(target.createView(),project,t,cam,width,height,1,dt,1,undefined,profile)
+  let last=-1,layout='',peakSlots=0,limited=false,steps=0
+  const warmupStart=performance.now()
   for(const time of [...new Set(times)].sort((a,b)=>a-b)){
    ui.time=time
    // Stateful fluid offsets need history. Analytic emitters can seek directly.
    if(fluid)for(let tick=Math.max(0,Math.floor(last*fps)+1);tick/fps<time-1e-7;tick++){
     const now=tick/fps
-    drawParticles(now,last<0?0:now-last);last=now
+    drawParticles(now,last<0?0:now-last);last=now;steps++
     if(tick%32===31)await device.queue.onSubmittedWorkDone()
    }
-   const stats=drawParticles(time,fluid&&last>=0?time-last:step);last=time
+   if(job.inspect)await device.queue.onSubmittedWorkDone()
+   const start=performance.now(),stats=drawParticles(time,fluid&&last>=0?time-last:step,timer);last=time
+   peakSlots=Math.max(peakSlots,stats.capacity);limited||=stats.clipped
+   if(job.inspect){
+    await device.queue.onSubmittedWorkDone();check()
+    const drawn=performance.now(),report={...info,time,frame:+(time*fps).toFixed(5),fps,slots:stats.capacity,parents:stats.count,limited}
+    if(options.particles)report.particles=await readParticles(engine,project,options)
+    check()
+    const ms=t=>+t.toFixed(3)
+    if(options.performance)report.performance={scope:'Wall time, one particle simulation and particle pass including queue wait. Excludes Level, encoding and device creation.',resolution:[width,height],historySteps:steps,historyMs:ms(start-warmupStart),simulateAndDrawMs:ms(drawn-start),readbackAndReduceMs:options.particles?ms(performance.now()-drawn):0}
+    if(options.performance)report.performance.gpu=timer?await timer.values():null
+    check()
+    return report
+   }
    let cameraId=null
    if(stage){
     const cut=level.movie?.cuts.findLast(c=>c.time<=time)
@@ -143,13 +165,17 @@ export async function renderProject({project,files,revision},args={}){
     cameraId=camera==='cuts'?cut?.id??null:camera==='editor'?null:camera
     // First draw allocates GPU buffers, then upload the exact particle state.
     // Repeat the stage only, never the simulation at a frozen time.
-    for(let i=0;i<3;i++){
+    const key=JSON.stringify([...engine.layers].map(([k,l])=>[k,l.cap,l.key]))
+    const passes=layout===''?3:layout!==key?2:1
+    layout=key
+    for(let i=0;i<passes;i++){
      stage.renderer.updateFrame(step);stage.render()
      await device.queue.onSubmittedWorkDone();await new Promise(resolve=>setImmediate(resolve));check()
     }
    }
    const rgba=await screen.pixels(levelView?null:target)
    check()
+   if(job.frame){await job.frame(rgba,time,cameraId);continue}
    const report={time,frame:+(time*fps).toFixed(5),camera:cameraId,particleSlots:stats.count,limited:stats.clipped,...metrics(rgba)}
    if(stage)report.actorOrigins=framing(stage,level)
    for(const [i,t] of times.entries())if(t===time){
@@ -159,12 +185,13 @@ export async function renderProject({project,files,revision},args={}){
     samples[i]=report
    }
   }
+  if(job.frame)return {...info,view,level:level.id,projectFps:fps,width,height,peakSlots,limited}
   const png=sheet.toBuffer('image/png')
-  const report={revision,view,level:level.id,fps,backend:'WebGPU',device:adapter.info?.device||adapter.info?.description||'native',width:sheet.width,height:sheet.height,frameSize:[width,height],samples}
+  const report={...info,view,level:level.id,fps,width:sheet.width,height:sheet.height,frameSize:[width,height],samples}
   return {report,png}
  }finally{
   try{
-   stage?.renderer.dispose();engine?.dispose();target?.destroy();screen?.dispose()
+   timer?.dispose();stage?.renderer.dispose();engine?.dispose();target?.destroy();screen?.dispose()
    for(const data of assets?.values()||[])data.texture?.dispose()
    retainSpriteMaps(new Set());device?.destroy()
   }finally{restore()}

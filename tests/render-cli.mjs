@@ -6,6 +6,7 @@ import {spawnSync} from 'node:child_process'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
 import assert from 'node:assert/strict'
 import {models} from './fixtures.mjs'
+import {encoderPath} from '../src/video-node.js'
 const tool=resolve(process.env.SWARMFX_TEST_CLI||'cli.mjs')
 const cwd=fs.mkdtempSync(join(tmpdir(),'swarmfx-render-')),file='preview.swarmfx.json'
 function run(args,input='',success=true){
@@ -30,7 +31,7 @@ try{
  const actions=[{op:'actor',kind:'model',id:'sample',values:{asset:'mesh',x:-100,z:175}},{op:'vfx',target:'material',key:'BlueFire',actor:'fx'},{op:'vfx',target:'sprite',emitter:'em1',key:'spark_03'}]
  const edit=run(['apply',file,'--json',JSON.stringify(actions),'--revision',asset.revision])
  const before=fs.readFileSync(join(cwd,file))
- const preview=run(['render',file,'--time','0.5,3.3,5.9','--width','353','--height','201','--out','sequence.png'])
+ const preview=run(['render',file,'--time','0.5,3.3,5.9','--width','353','--height','201','--output','sequence.png'])
  assert.deepEqual(preview.samples.map(s=>s.camera),['cine','close','cine'])
  assert.ok(preview.samples.every(s=>s.actorOrigins.some(a=>a.id==='sample')&&s.meanLuma>0))
  assert.equal(preview.revision,edit.revision)
@@ -52,6 +53,34 @@ try{
  assert.equal(result[2].result.isError,true)
  assert.equal(result[3].error.code,-32602)
  assert.ok(!fs.existsSync(join(cwd,'forbidden.png')))
+ const inspect=run(['inspect',file,'--time','1','--emitter','em1','--particles','--performance','--samples','2'])
+ assert.equal(inspect.frame,60);assert.equal(inspect.particles.emitters.length,1)
+ assert.ok(inspect.particles.alive>0&&inspect.particles.alive<=inspect.particles.slots)
+ assert.ok(inspect.particles.emitters[0].samples.length===2&&inspect.performance.simulateAndDrawMs>=0)
+ if(inspect.performance.gpu){
+  assert.ok(inspect.performance.gpu.particleDrawMs>=0&&inspect.performance.gpu.computeMs>=0)
+  assert.ok(inspect.performance.gpu.emitters.some(e=>e.id==='em1'))
+ }
+ const request={jsonrpc:'2.0',id:9,method:'tools/call',params:{name:'swarmfx_inspect',arguments:{frame:60,emitter:'em1',samples:2,revision:edit.revision}}}
+ const response=run(['mcp',file],JSON.stringify(request)+'\n')[0].result
+ assert.deepEqual(JSON.parse(response.content[0].text).particles,inspect.particles)
+ const movieArgs=['render',file,'--range','0:4','--fps','4','--width','320','--height','180','--output','demo.mp4']
+ assert.match(run([...movieArgs,'--time','1'],'',false),/range/)
+ assert.match(run([...movieArgs,'--out','demo.png'],'',false),/single/)
+ const ffmpeg=await encoderPath().catch(()=>null)
+ if(ffmpeg){
+  const clip=run(movieArgs)
+  assert.equal(clip.frames,16);assert.equal(clip.duration,4)
+  assert.deepEqual(clip.cuts.map(c=>c.camera),['cine','close'])
+  const decoded=spawnSync(ffmpeg,['-v','error','-i',clip.file,'-map','0:v:0','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],{cwd,windowsHide:true,maxBuffer:5*1024*1024})
+  assert.equal(decoded.status,0,decoded.stderr.toString().slice(-240))
+  const n=320*180*3
+  assert.equal(decoded.stdout.length,16*n)
+  assert.notDeepEqual(decoded.stdout.subarray(0,n),decoded.stdout.subarray(-n))
+  assert.match(run(movieArgs,'',false),/already exists/)
+  assert.equal(fs.statSync(clip.file).size,clip.bytes)
+  console.log('Verified H.264 MP4, 16 decoded frames, two camera cuts, and no clobber.')
+ }else console.log('Skipped movie decoding because FFmpeg was not installed.')
  assert.deepEqual(before,fs.readFileSync(join(cwd,file)))
  console.log('Verified headless Level, cuts, imported GLB, VFX, nonaligned PNG rows and two inline MCP renders. Project unchanged.')
 }finally{

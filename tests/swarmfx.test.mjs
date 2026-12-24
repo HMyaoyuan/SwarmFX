@@ -133,7 +133,7 @@ test('web file session, CLI, revision guards, backup and MCP tools work on one d
  const requests=[['initialize',{protocolVersion:'2025-06-18'}],['tools/list'],call('read',{summary:true}),call('catalog',{path:'/fields'}),call('details',{id:'peach'}),call('apply',{actions,revision:read.revision}),call('check'),call('apply',{actions,revision:read.revision})]
  const result=cli(['mcp',file],requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n').map(r=>r.result)
  assert.equal(result[0].protocolVersion,'2025-06-18')
- assert.deepEqual(result[1].tools.map(t=>t.name).sort(),['apply','catalog','check','details','read','render','undo'].map(k=>'swarmfx_'+k))
+ assert.deepEqual(result[1].tools.map(t=>t.name).sort(),['apply','catalog','check','details','inspect','read','render','undo'].map(k=>'swarmfx_'+k))
  for(const item of result.slice(2,-1))assert.ok(!item.isError,item.content[0].text)
  assert.ok(result.at(-1).isError)
  const check=JSON.parse(result[6].content[0].text)

@@ -1,3 +1,4 @@
+import {bindRefraction} from './refraction.js'
 import {litMaterial} from './lighting.js'
 import {expressionClass} from './detail-model.js'
 import * as T from 'three/webgpu'
@@ -146,6 +147,7 @@ export function meshMaterial(graph,textures,hasColor=false,mask=1,evaluateOffset
  m.depthWrite=!m.transparent
  if(graph.blend==='masked')m.alphaTest=cfg.OpacityMaskClipValue??.333
  if(graph.blend==='additive')m.blending=T.AdditiveBlending
+ bindRefraction(m,graph,p)
  m.name=graph.name
  return m
 }

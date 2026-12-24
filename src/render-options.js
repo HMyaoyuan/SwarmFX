@@ -22,6 +22,27 @@ export function renderOptions(project,args){
  if(width*cols*(height+24)*rows>maxPixels)throw Error('Contact sheet too large. Reduce the dimensions or use fewer samples.')
  return {view,camera,width,height,times,cols,rows,fps}
 }
+export function videoOptions(project,args){
+ if(args.frames!==undefined||args.times!==undefined)throw Error('Choose --range for MP4 or --time/--frame for PNG')
+ const opts=renderOptions(project,args),fps=args.fps??opts.fps
+ if(!Number.isInteger(fps)||fps<1||fps>240)throw Error('Video fps must be an integer from 1 to 240')
+ if(opts.width%2||opts.height%2)throw Error('MP4 width and height must be even')
+ const pair=args.range
+ if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isFinite)||pair[0]<0||pair[0]>=pair[1]||pair[1]>project.duration)throw Error('Use --range START:END in seconds within the project duration')
+ const [start,end]=pair,count=Math.max(1,Math.ceil((end-start)*fps-1e-8))
+ return {...opts,videoFps:fps,times:Array.from({length:count},(_,i)=>start+i/fps)}
+}
+export function inspectOptions(project,args){
+ const {time,frame,emitter,samples=1}=args
+ if(time!==undefined&&frame!==undefined)throw Error('Use either --time or --frame')
+ if(emitter!==undefined&&!project.emitters.some(e=>e.id===emitter))throw Error('Unknown emitter. Use read --summary for ids.')
+ if(!Number.isInteger(samples)||samples<0||samples>8)throw Error('Use 0–8 samples per emitter')
+ for(const key of ['particles','performance'])if(args[key]!==undefined&&typeof args[key]!=='boolean')throw Error(key+' must be a boolean')
+ const opts=renderOptions(project,{view:'particles',...(frame!==undefined?{frames:[frame]}:{times:[time===undefined?0:time]})})
+ const performance=!!args.performance,particles=args.particles??!performance
+ if(!particles&&!performance)throw Error('Choose particles or performance')
+ return {...opts,particles,performance,emitter,samples}
+}
 export function metrics(rgba){
  let white=0,black=0,total=0
  const count=rgba.length/4

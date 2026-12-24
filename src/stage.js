@@ -1,3 +1,4 @@
+import {bindRefraction,distortionPass} from './refraction.js'
 import {assetThumbnails} from './asset-thumbnails.js'
 import {expressionPreviews} from './expression-preview.js'
 import {colorGrading} from './grading.js'
@@ -37,6 +38,7 @@ function spriteLayer(engine,layer,graph,textures){
  const usesParticleAlpha=graph?.nodes.some(n=>n.type==='ParticleAlpha'||Object.values(n.inputs).some(link=>link.endsWith('.a')&&graph.nodes.find(o=>o.id===link.split('.')[0])?.type==='ParticleColor'))
  m.opacityNode=out.opacity?out.opacity.x.mul(usesParticleAlpha?1:c.a).saturate():c.a.mul(alpha).saturate()
  m.transparent=true;m.depthTest=true;m.depthWrite=false;m.blending=(graph?graph.blend==='translucent':layer.e.blend==='normal')?T.NormalBlending:T.AdditiveBlending
+ bindRefraction(m,graph,out,c)
  const sprite=new T.Sprite(m)
  sprite.frustumCulled=false;sprite.count=0;sprite.renderOrder=2
  return {object:sprite,capacity:count,arr,size,dispose(){const buf=engine.backend.get(arr).buffer;buf?.destroy();m.dispose()}}
@@ -86,12 +88,19 @@ export async function createStage(api,canvas,events){
  const grading=colorGrading(),tint=uniform(new T.Color()),vignette=uniform(.1)
  const focusDistance=uniform(10),bokeh=uniform(1),focalRange=uniform(5)
  const blurred=dof(surface,scenePass.getViewZNode(),focusDistance,focalRange,bokeh)
- function graded(src){
- const light=src.rgb.add(bloomNode.rgb).add(scattering.evaluate())
+ function graded(src,glow=bloomNode){
+ const light=src.rgb.add(glow.rgb).add(scattering.evaluate())
  const rgb=grading.apply(light).mul(tint).max(0)
  return new T.RenderPipeline(renderer,vec4(rgb.mul(screenUV.sub(.5).length().pow(2).mul(vignette).mul(1.6).oneMinus().max(0)),1))
  }
  const pipeline=graded(surface),cinematic=graded(blurred)
+ let refraction,refracting=0
+ function createRefraction(){
+  const pass=distortionPass(camera,scenePass,surface)
+  const glow=bloom(pass.color,.25,.38,1)
+  const blur=dof(pass.color,scenePass.getViewZNode(),focusDistance,focalRange,bokeh)
+  return {...pass,glow,regular:graded(pass.color,glow),cinematic:graded(blur,glow)}
+ }
  const objects=new Map(),textures=new Map(),materials=new Map()
  const previews=expressionPreviews(renderer,textures),thumbnails=assetThumbnails(renderer,textures)
  let width=0,height=0,selected='',mode='level',state=null,overview=null,rev=-1,refresh=true,worldKey='',previewOverride=null,previewKind='sphere',previewActor='',view='perspective',pilot='',busy=0,drawCount=0,reason='',usingPost=true
@@ -349,7 +358,9 @@ export async function createStage(api,canvas,events){
   const settings=grade?.ue?.PostProcessSettings||{},weight=grade?.blendWeight??1
   const mix=(k,n,base=0,initial=true)=>base+((settings['bOverride_'+k]??initial)?weight*(n-base):0)
   renderer.toneMappingExposure=2**mix('AutoExposureBias',grade?.exposure||0)
-  if((grade||fogActor?.ue?.ExponentialHeightFogComponent?.bEnableVolumetricFog)&&usingPost){
+  if(!refraction&&overview.materials.some(m=>m.ue?.Material?.RefractionMethod&&m.ue.Material.RefractionMethod!=='RM_NONE'))refraction=createRefraction()
+  refracting=refraction?.sync(objects,W*renderer.getPixelRatio(),H*renderer.getPixelRatio())||0
+  if((refracting||grade||fogActor?.ue?.ExponentialHeightFogComponent?.bEnableVolumetricFog)&&usingPost){
    grading.update(grade)
    tint.value.set('#ffffff')
    if(settings.bOverride_SceneColorTint&&settings.SceneColorTint)tint.value.lerp(new T.Color(settings.SceneColorTint),weight)
@@ -360,7 +371,13 @@ export async function createStage(api,canvas,events){
     focalRange.value=Math.max(.08,current.focus*.0035)
     bokeh.value=3.2/current.aperture
    }
-   try{(current?cinematic:pipeline).render()}catch(e){usingPost=false;events.error(e.message);renderer.render(scene,camera)}
+   try{
+    if(refracting){
+     refraction.glow.strength.value=bloomNode.strength.value
+     refraction.glow.threshold.value=bloomNode.threshold.value
+     ;(current&&grade?refraction.cinematic:refraction.regular).render()
+    }else (current?cinematic:pipeline).render()
+   }catch(e){usingPost=false;events.error(e.message);renderer.render(scene,camera)}
   }else renderer.render(scene,camera)
   drawCount++
   if(webgpu){busy++;source.device.queue.onSubmittedWorkDone().finally(()=>busy--)}
@@ -374,7 +391,7 @@ export async function createStage(api,canvas,events){
  }
  return {renderer,manual,camera,objects,render,focus,select,previews,thumbnails,cameraView,home,invalidate,
   screen(){busy=0;render();return canvas.toDataURL('image/jpeg',.88)},
-  inspect(){return {mode,environment:scene.environment?.name||'',activeCamera:manual.cameraCuts&&state?frameLevel(state,ui.time).activeCamera:pilot,snaps:{...manual.snaps},backend:renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2',draws:drawCount,selected,camera:camera.position.toArray(),level:state?.id,actors:objects.size,particleBuffers:[...objects.values()].filter(x=>x.particles).map(x=>[...x.particles.values()].map(v=>[v.gpu,v.object.count])),post:usingPost&&!!state?.actors.some(a=>a.kind==='post'&&a.visible),error:reason}},
+  inspect(){return {mode,environment:scene.environment?.name||'',activeCamera:manual.cameraCuts&&state?frameLevel(state,ui.time).activeCamera:pilot,snaps:{...manual.snaps},backend:renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2',draws:drawCount,selected,camera:camera.position.toArray(),level:state?.id,actors:objects.size,refracting,particleBuffers:[...objects.values()].filter(x=>x.particles).map(x=>[...x.particles.values()].map(v=>[v.gpu,v.object.count])),post:usingPost&&!!state?.actors.some(a=>a.kind==='post'&&a.visible),error:reason}},
   setMode(value,graph,kind,id){
     const changed=mode!==value||value==='material'&&kind!==previewKind;mode=value;previewOverride=graph;previewKind=kind||'sphere';previewActor=id
     if(changed)home()

@@ -6,6 +6,7 @@ import {limits} from './src/agent-catalog.js'
 import {activeLevel} from './src/authoring.js'
 import {Studio,catalog} from './src/actions.js'
 import {preset} from './src/model.js'
+import {impactExample} from './src/impact-example.js'
 import {productionExample} from './src/example.js'
 import {describeDetails} from './src/detail-rules.js'
 import {prepareVfx} from './src/vfx-materials.js'
@@ -13,19 +14,23 @@ import {provideVfx,bytesFor,isLibraryTexture} from './src/vfx-media.js'
 import {revisionOf,decodeProject,encodeProject,toBase64,limit} from './src/project-file.js'
 provideVfx(folder=>typeof SWARMFX_PACKS==='undefined'?fs.readFile(new URL('./resources/vfx/'+folder+'.zip',import.meta.url)):Buffer.from(SWARMFX_PACKS[folder],'base64'))
 
-const version='1.1.0'
+const version='1.2.0'
 const [cmd,path,...flags]=process.argv.slice(2)
 const arg=k=>flags.includes('--'+k)?flags[flags.indexOf('--'+k)+1]:undefined
 const send=v=>process.stdout.write(JSON.stringify(v)+'\n')
 const help=`SwarmFX ${version}  |  Node.js 22+  |  Local files only
 Create and deliver a local .swarmfx.json with CLI or stdio MCP. No browser, UE installation or desktop clicks required.
-  swarmfx init scene.swarmfx.json [--preset production|galaxy|orb|fire|smoke|shards|ribbons|basic]
+  swarmfx init scene.swarmfx.json [--preset production|impact|galaxy|orb|fire|smoke|shards|ribbons|basic]
   swarmfx read scene.swarmfx.json [--path /emitters/0 | --summary]
   swarmfx check scene.swarmfx.json
   swarmfx catalog [/workflow | /limits | /production/actions | /fields | /vfx | --all]
   swarmfx import scene.swarmfx.json --file model.glb --id model1 --revision <sha256> [--dry-run]
   swarmfx render scene.swarmfx.json --time 0.4,1,1.5 --out review.png
     [--frame 12,24 instead of --time] [--camera cuts|editor|<id>] [--view level|particles] [--width 960 --height 540]
+  swarmfx render scene.swarmfx.json --range 0:6 --fps 60 --output demo.mp4
+    --output aliases --out. Ranges are in seconds, end exclusive. MP4 needs FFmpeg with libx264.
+  swarmfx inspect scene.swarmfx.json --time 2.6 --particles --performance [--emitter em1] [--samples 1]
+    Use --frame instead of --time to address a project frame. Counts and samples come from GPU storage.
   swarmfx details scene.swarmfx.json [--id <actor>] [--material <id>] [--query <term>]
   swarmfx apply scene.swarmfx.json --revision <sha256> [--actions edits.json | --json '[...]'] [--dry-run]
   swarmfx undo scene.swarmfx.json --revision <sha256>
@@ -94,14 +99,29 @@ async function importAsset(studio,files,a){
 function renderFlags(){
  const opts={}
  for(let i=0;i<flags.length;i+=2){
-  const name=flags[i].replace(/^--/,''),value=flags[i+1]
-  if(!value||value.startsWith('--')||!flags[i].startsWith('--')||!['time','frame','view','camera','width','height','out'].includes(name))throw Error('Invalid render option '+flags[i])
+  const name=flags[i]==='--output'?'out':flags[i].replace(/^--/,''),value=flags[i+1]
+  if(!value||value.startsWith('--')||!flags[i].startsWith('--')||!['time','frame','view','camera','width','height','out','range','fps'].includes(name))throw Error('Invalid render option '+flags[i])
   const key=['time','frame'].includes(name)?name+'s':name
   if(Object.hasOwn(opts,key))throw Error('Use a single --'+name+' with comma-separated samples')
   if(key==='times'||key==='frames')opts[key]=value.split(',').map(s=>s.trim()?Number(s):NaN)
-  else opts[key]=['width','height'].includes(key)?Number(value):value
+  else if(key==='range')opts.range=value.split(':').map(s=>s.trim()?Number(s):NaN)
+  else opts[key]=['width','height','fps'].includes(key)?Number(value):value
  }
- if(!opts.out||extname(opts.out).toLowerCase()!=='.png')throw Error('Use --out <new-file.png>')
+ const ext=opts.range?'.mp4':'.png'
+ if(!opts.out||extname(opts.out).toLowerCase()!==ext)throw Error('Use --output <new-file'+ext+'>. MP4 requires --range START:END.')
+ if(!opts.range&&opts.fps!==undefined)throw Error('--fps requires --range')
+ return opts
+}
+function inspectFlags(){
+ const opts={}
+ for(let i=0;i<flags.length;i++){
+  const flag=flags[i],key=flag.slice(2)
+  if(!flag.startsWith('--')||!['particles','performance','time','frame','samples','emitter'].includes(key)||Object.hasOwn(opts,key))throw Error('Invalid inspect option '+flag)
+  if(['particles','performance'].includes(key)){opts[key]=true;continue}
+  const value=flags[++i]
+  if(!value?.trim()||value.startsWith('--'))throw Error('Missing argument for '+flag)
+  opts[key]=key==='emitter'?value:Number(value)
+ }
  return opts
 }
 async function tool(name,a={}){
@@ -113,8 +133,8 @@ async function tool(name,a={}){
  const f=resolve(path)
  if(name==='init'){
   const k=arg('preset')||'production'
-  if(k!=='production'&&!catalog().presets.includes(k))throw Error('Unknown preset')
-  const project=new Studio(k==='production'?productionExample():preset(k)).p
+  if(!['production','impact'].includes(k)&&!catalog().presets.includes(k))throw Error('Unknown preset')
+  const project=new Studio(k==='production'?productionExample():k==='impact'?impactExample():preset(k)).p
   const data=encodeProject(project)
   await fs.writeFile(f,data,{flag:'wx',mode:0o600})
   return {file:basename(f),revision:await revisionOf(data),...summary(project)}
@@ -128,10 +148,14 @@ async function tool(name,a={}){
   if(missing.length||absent.length)throw Error('Unresolved asset references: '+[...missing,...absent].join(', '))
   return {valid:true,revision,...summary(project),embeddedAssets:Object.keys(files).length,visualCheck:'Not rendered. Use render or swarmfx_render for actual pixels.'}
  }
- if(name==='render'){
+ if(name==='render'||name==='inspect'){
   if(a.revision!==undefined&&a.revision!==revision)throw Error('Revision conflict. Read the project again.')
+  if(name==='render'&&a.range){
+   const {exportMovie}=await import('./src/video-node.js')
+   return exportMovie(before,a,resolve(a.out))
+  }
   const {renderProject}=await import('./src/render-node.js')
-  return renderProject(before,a)
+  return renderProject(before,a,{inspect:name==='inspect'})
  }
  if(name==='details')return {revision,data:describeDetails(project.production,a)}
  if(!['apply','undo','import'].includes(name))throw Error('Unknown command. Use --help')
@@ -163,6 +187,7 @@ const defs=[
  def('catalog','List sections or read a JSON Pointer such as /workflow, /limits, /fields, /production/actions or /vfx.',{path:str,all:bool}),
  def('details','Inspect properties, conditions and preview support for one actor or material.',{id:str,material:str,node:str,scope:str,query:str}),
  def('check','Validate the bound local project and embedded resources. Use swarmfx_render for visual checks.',{}),
+ def('inspect','Inspect live GPU particle slots, bounds and samples. Choose seconds or one project frame. Performance reports elapsed wall time for the particle pass.',{revision:str,time:{type:'number',minimum:0},frame:{type:'integer',minimum:0},particles:bool,performance:bool,emitter:str,samples:{type:'integer',minimum:0,maximum:8}}),
  def('render','Render the bound project locally to a PNG returned inline. Defaults to Level with Sequencer camera cuts. Use times in seconds or frames at project FPS. No browser or filesystem output.',{revision:str,times:{type:'array',items:{type:'number',minimum:0},minItems:1,maxItems:12},frames:{type:'array',items:{type:'integer',minimum:0},minItems:1,maxItems:12},camera:str,view:{type:'string',enum:['level','particles']},width:{type:'integer',minimum:64,maximum:1920},height:{type:'integer',minimum:64,maximum:1920}}),
  def('apply','Validate 1–100 actions. Use explicit emitter ids and the last file revision. Set dryRun to preview.',{revision:str,actions:{type:'array',items:{type:'object'},minItems:1,maxItems:100},dryRun:bool},['actions','revision']),
  def('undo','Restore the previous CLI backup after checking the current revision.',{revision:str},['revision'])
@@ -180,7 +205,7 @@ async function serve(){
   const p=req.params||{}
   if(req.method==='initialize'){
    const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
-   result({protocolVersion:versions.includes(p.protocolVersion)?p.protocolVersion:versions[0],capabilities:{tools:{}},serverInfo:{name:'swarmfx',version},instructions:'Use this bound file directly. No browser connection required. Start with swarmfx_read summary=true and swarmfx_catalog path=/workflow. Use dryRun then apply with the file revision, check, and swarmfx_render to verify shots.'})
+   result({protocolVersion:versions.includes(p.protocolVersion)?p.protocolVersion:versions[0],capabilities:{tools:{}},serverInfo:{name:'swarmfx',version},instructions:'Use this bound file directly. No browser connection required. Start with swarmfx_read summary=true and swarmfx_catalog path=/workflow. Use dryRun then apply with the file revision, check, swarmfx_inspect for GPU state, and swarmfx_render to verify shots. Use the local CLI for MP4.'})
   }else if(req.method==='ping')result({})
   else if(req.method==='tools/list')result({tools:defs})
   else if(req.method==='tools/call'){
@@ -198,8 +223,10 @@ async function main(){
  if(!cmd||['--help','help','-h'].includes(cmd)){console.log(help);return}
  if(cmd==='--version'){console.log(version);return}
  if(cmd==='mcp'){if(!path||!/\.json$/i.test(path))throw Error('Provide a .swarmfx.json file');await serve();return}
+ if(cmd==='inspect'){send(await tool('inspect',inspectFlags()));return}
  if(cmd==='render'){
   const opts=renderFlags(),file=resolve(opts.out)
+  if(opts.range){send(await tool('render',opts));return}
   const {report,png}=await tool('render',opts)
   await fs.writeFile(file,png,{flag:'wx',mode:0o600})
   send({...report,file});return

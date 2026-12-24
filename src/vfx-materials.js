@@ -24,7 +24,7 @@ function makeMaster(m,asset){
   return add('Panner',{UV,Speed:add('AppendVector',{X,Y})})
  }
  const tint=param('tint',({Sprite:'#ffffff',Fire:'#ff4506',Smoke:'#b7c2d1',Dissolve:'#394567',Beam:'#3086ff'})[m.key]||'#32bdff','主颜色')
- let color=tint,mask,gain=2,blend='additive'
+ let color=tint,mask,refraction,gain=2,blend='additive'
  switch(m.key){
   case 'Master':case 'MasterAlpha':{
    const alpha=m.key==='MasterAlpha'
@@ -76,6 +76,7 @@ function makeMaster(m,asset){
   case 'Distortion':{
    const flow=tex('Flow','flowTex',pan(.09,-.14,1.6),'流场 RG')
    const offset=mul(sub(flow,scalar(.5)),param('strength',.14,'扭曲强度'))
+   refraction=offset
    mask=main(sum(add('TextureCoordinate',{},1),offset))+'.a';break
   }
   case 'Shield':case 'Fresnel':{
@@ -106,7 +107,7 @@ function makeMaster(m,asset){
  const rgb=mul(color,add('ParticleColor'))
  const emission=gain===null?rgb:mul(rgb,param('gain',gain,'自发光强度'))
  const opacity=mul(mul(mask,param('opacity',1,'不透明度')),add('ParticleAlpha'))
- add('Output',{emission,opacity},1,'out')
+ add('Output',{emission,opacity,...(refraction?{refraction}:{})},1,'out')
  // Place shared inputs only once at the longest upstream distance.
  const groupNames={Flow:'流场 / UV',Mask:'遮罩 / UV',Noise:'溶解 / UV','2':'细节 / UV'}
  const limits={gain:[0,10],edgeGain:[0,10],opacity:[0,1],cut:[0,1],width:[0,.3],softness:[0,.3],radius:[0,1],strength:[0,.6],detail:[0,1],maskAmount:[0,1],red:[0,1],power:[.1,10],fps:[0,60],density:[0,1],pulse:[0,1]}
@@ -128,7 +129,8 @@ function makeMaster(m,asset){
   }
  }
  columns.forEach((col,i)=>col.reverse().forEach((n,j)=>{n.x=-i*336;n.y=Math.round((j-(col.length-1)*.5)*280)-120}))
- return {id:materialId(m.key),name:m.name,library:m.key,shading:'unlit',blend,doubleSided:true,nodes}
+ const settings=refraction?{ue:{Material:{RefractionMethod:'RM_2D_OFFSET',RefractionCoverageMode:'RCM_COVERAGE_ACCOUNTED_FOR'}}}:{}
+ return {id:materialId(m.key),name:m.name,library:m.key,shading:'unlit',blend,doubleSided:true,nodes,...settings}
 }
 function installTexture(w,key){
  const t=textureByKey.get(key)

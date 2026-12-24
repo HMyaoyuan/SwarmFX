@@ -11,7 +11,7 @@ SwarmFX 是独立的 WebGPU 编辑器。用户说“在 vfx.swarming.cn 里做�
 
 ## Set up in the working directory (Node.js 22+)
 
-Use an existing compatible CLI if available. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
+Use CLI 1.2.0 or newer for video, GPU inspection and shockwaves. Check --version before reusing a previous installation. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
 
     npm install --prefix .swarmfx-tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund https://vfx.swarming.cn/swarmfx-cli.tgz
     node .swarmfx-tools/node_modules/swarmfx-cli/swarmfx.mjs --version
@@ -23,7 +23,7 @@ The single-file CLI renders when webgpu@0.6.2 and @napi-rs/canvas@0.1.80 are ins
 ## Author and verify
 
 1. Only for a new project: swarmfx init shot.swarmfx.json --preset basic
-   basic starts with em1 and a lit Level with fx, cine and grade. production is a populated demo. init never replaces an existing file.
+   basic starts with em1 and a lit Level with fx, cine and grade. production is a populated demo. impact is an editable six-second energy discharge with two cameras and an impact at 2.6 s. init never replaces an existing file.
 2. swarmfx read shot.swarmfx.json --summary
    Read the revision, emitter and actor IDs, FPS and camera cuts. Inspect details with read --path /production/levels/0 or /emitters/0. Paths are JSON Pointers. Use the active level ID.
 3. swarmfx catalog /workflow
@@ -40,11 +40,22 @@ The single-file CLI renders when webgpu@0.6.2 and @napi-rs/canvas@0.1.80 are ins
     swarmfx render shot.swarmfx.json --view particles --time 1 --out particles.png
    By default render follows active Level camera cuts, falling back to the editor camera before the first cut. --camera editor overrides the cuts. Multiple samples make one labeled contact sheet. Choose a new PNG filename for every run. Use --width 960 --height 540 per frame. The report lists the camera, normalized projected actor origins (not bounding boxes), and near-white/near-black pixel percentages. Review framing, motion and highlights in the pixels. Adjust edits and render again as needed.
 
+7. Use GPU state to check spawn timing. Start with one emitter and a small sample. --frame works too.
+    swarmfx inspect shot.swarmfx.json --time 2.7 --particles --performance --emitter em1 --samples 1
+   slots are allocated particle records. alive uses simulated state, drawable counts positive size and alpha, and invalid counts non-finite records. Bounds are local Y-up coordinates. Visibility still depends on framing, occlusion and the material. Use --samples 0 for just counts and bounds. Performance is for one complete particle pass, even with an emitter filter. GPU timestamps can be quantized to zero or unavailable (gpu=null). These are not real-time FPS.
+8. For a requested video use CLI render with an end-exclusive seconds range and even dimensions. No need to launch a browser or a recording tool.
+    swarmfx render shot.swarmfx.json --range 0:6 --fps 60 --width 1280 --height 720 --output demo.mp4
+   Use a new file. --out and --output are aliases. Select a range within the project. Requires FFmpeg with libx264 on PATH or an absolute SWARMFX_FFMPEG path. Output is silent H.264 MP4. Return the actual file path and report any unavailable capability.
+
+## Reusable impact
+
+For a quick editable shot, run init scene.swarmfx.json --preset impact in a new directory. For an existing Level, catalog /workflow/shockwaveExample returns one editable action. Use a new id, set time and duration in seconds, and x/y/z and radius in cm. It creates an actual mesh, a material M_<id> and three Level tracks. Adjust strength, tint or gain with materialValue. Refraction uses the current Level's scene color and depth. Use the Level view for visual verification. catalog /workflow/refraction describes supported material inputs.
+
 ## Optional local MCP
 
     swarmfx mcp shot.swarmfx.json
 
-This is a stdio JSON-RPC server bound to one existing project. Use swarmfx_read with summary=true, swarmfx_catalog with path="/workflow", swarmfx_details, swarmfx_apply with revision/actions/dryRun, swarmfx_check and swarmfx_render with {"times":[0.5,1,1.5],"width":640,"height":360}. Render returns JSON and inline image/png, without writing an arbitrary path. swarmfx_undo requires the current revision. CLI and local MCP use SHA-256 revisions. The separate WebMCP interface uses numeric revisions for live tabs only.
+This is a stdio JSON-RPC server bound to one existing project. Use swarmfx_read with summary=true, swarmfx_catalog with path="/workflow", swarmfx_details, swarmfx_apply with revision/actions/dryRun, swarmfx_check and swarmfx_render with {"times":[0.5,1,1.5],"width":640,"height":360}. swarmfx_inspect accepts {"time":2.7,"particles":true,"performance":true,"samples":1}. MP4 export and file import are CLI-only. Render returns JSON and inline image/png, without writing an arbitrary path. swarmfx_undo requires the current revision. CLI and local MCP use SHA-256 revisions. The separate WebMCP interface uses numeric revisions for live tabs only.
 
 Human guide: https://vfx.swarming.cn/guide/
 Editor for human review: https://vfx.swarming.cn/?workspace=sequencer

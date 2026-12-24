@@ -41,6 +41,7 @@ export function canEdit(f,v){
   if(k==='bCastDynamicShadowAsMasked')return trans
   if(k==='bHasPixelAnimation')return surface&&!trans
   if(k==='bIsSky')return !trans&&domain!=='MD_DEFERRED_DECAL'&&v.ShadingModel==='MSM_UNLIT'
+  if(f.group==='Refraction')return surface&&trans&&(k==='RefractionMethod'||!!v.RefractionMethod&&v.RefractionMethod!=='RM_NONE')
   if(f.group==='PostProcessMaterial')return post
   if(post&&['bTangentSpaceNormal','bDisableDepthTest','bUseMaterialAttributes'].includes(k))return false
   if(f.group.startsWith('Translucency'))return trans&&domain!=='MD_DEFERRED_DECAL'&&(k!=='bApplyCloudFogging'||v.bUseTranslucencyVertexFog)
@@ -61,7 +62,7 @@ export const choiceName=k=>enumText[k]||readable(k.toLowerCase()).replace(/\b\w/
 const keys=s=>new Set(s.split(' '))
 const light=keys('bUseTemperature Temperature bAffectsWorld Intensity IntensityUnits LightColor AttenuationRadius CastShadows CastDynamicShadows bVisible bUseInverseSquaredFalloff LightFalloffExponent InnerConeAngle OuterConeAngle MaxDrawDistance MaxDistanceFadeRange ShadowBias ShadowSlopeBias ShadowSharpen ShadowResolutionScale LightSourceAngle SourceWidth SourceHeight SourceRadius SoftSourceRadius SourceLength LowerHemisphereColor bLowerHemisphereIsBlack DiffuseScale SpecularScale')
 const runtime={
- Material:keys('TwoSided Wireframe bTangentSpaceNormal bDisableDepthTest bFullyRough BlendMode ShadingModel OpacityMaskClipValue bUseTranslucencyVertexFog bUseAlphaToCoverage MaxWorldPositionOffsetDisplacement'),
+ Material:keys('TwoSided Wireframe bTangentSpaceNormal bDisableDepthTest bFullyRough BlendMode ShadingModel OpacityMaskClipValue bUseTranslucencyVertexFog bUseAlphaToCoverage MaxWorldPositionOffsetDisplacement RefractionMethod RefractionDepthBias RefractionCoverageMode'),
  AnimSequence:keys('Interpolation RateScale bLoop bForceRootLock RootMotionRootLock bEnableRootMotion'),
  PostProcessSettings:keys('BloomIntensity BloomThreshold VignetteIntensity AutoExposureBias ColorSaturation ColorContrast ColorOffset ColorGamma ColorGain SceneColorTint'),
  PostProcessVolume:keys('bEnabled BlendWeight Priority'),

@@ -73,6 +73,30 @@ try{
  const base=await frame();console.log('start',JSON.stringify(stage.inspect()),[...base.slice((W*96+160)*4,(W*96+160)*4+4)])
  assert.ok(stage.inspect().post)
  {
+  // Isolate the UV displacement. Color, opacity and geometry remain unchanged.
+  st.apply([{op:'shockwave',id:'wave',time:.72,duration:1,radius:350,strength:0,gain:0,z:175,x:130,y:-110}])
+  const flat=await frame()
+  assert.ok(stage.inspect().refracting>0)
+  await compare('折射','折射率位移',[{op:'materialValue',id:'M_wave',node:'strength',value:.48}],flat)
+  const lens=structuredClone(st.p.production.materials.at(-1))
+  for(const method of ['RM_2D_OFFSET','RM_INDEX_OF_REFRACTION_FROM_F0','RM_PIXEL_NORMAL_OFFSET']){
+   const mat=structuredClone(lens)
+   mat.ue.Material.RefractionMethod=method
+   const output=mat.nodes.find(n=>n.type==='Output')
+   if(method==='RM_PIXEL_NORMAL_OFFSET'){
+    output.inputs.normal='tint'
+    mat.nodes.find(n=>n.id==='strength').value=.4
+   }else if(method==='RM_2D_OFFSET'){
+    output.inputs.refraction='strength'
+    mat.nodes.find(n=>n.id==='strength').value=.08
+   }
+   await compare('折射',method,[{op:'materialGraph',material:mat}],flat)
+  }
+  assert.ok(st.history())
+  await frame()
+  assert.equal(stage.inspect().refracting,0)
+ }
+ {
   const hdr=fs.readFileSync('public/assets/quadrangle_sunny_1k.hdr')
   const texture=decodeEnvironment(hdr.buffer.slice(hdr.byteOffset,hdr.byteOffset+hdr.byteLength))
   assert.equal(texture.image.width,1024)

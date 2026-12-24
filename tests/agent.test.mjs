@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {Studio,catalog} from '../src/actions.js'
-import {renderOptions,metrics} from '../src/render-options.js'
+import {renderOptions,metrics,videoOptions,inspectOptions} from '../src/render-options.js'
 import {decodeProject} from '../src/project-file.js'
 import {models} from './fixtures.mjs'
 const run=(args,ok=true)=>{
@@ -58,10 +58,45 @@ test('render sampling and diagnostics distinguish time, frames and channels',()=
  for(const opts of [{camera:'missing'},{times:[-1]},{frames:[1.2]},{times:[1],frames:[1]},{times:[]},{times:Array(13).fill(1)},{times:[p.duration+.01]},{view:'particles',camera:'cine'},{width:12},{height:4000},{width:1920,height:1920,times:[1,2,3,4,5,6]}])assert.throws(()=>renderOptions(p,opts))
  assert.deepEqual(metrics([255,255,255,255,0,0,0,255]),{nearWhitePct:50,nearBlackPct:50,meanLuma:127.5})
 })
+test('video ranges, inspection and the editable shockwave template reject invalid requests',()=>{
+ const st=new Studio(),p=st.p
+ const movie=videoOptions(p,{range:[0,6],fps:60})
+ assert.equal(movie.times.length,360);assert.equal(movie.times.at(-1),359/60)
+ assert.equal(videoOptions(p,{range:[.1,.11],fps:24}).times.length,1)
+ for(const a of [{range:[-1,3]},{range:[1,1]},{range:[0,61]},{range:[0,2],times:[1]},{range:[0,1],fps:0},{range:[0,1],fps:241},{range:[0,1],width:303}])assert.throws(()=>videoOptions(p,a))
+ for(const a of [{time:null},{time:0,frame:1},{frame:.5},{particles:'yes'},{emitter:'missing'},{samples:9},{particles:false,performance:false}])assert.throws(()=>inspectOptions(p,a))
+ assert.equal(inspectOptions(p,{frame:30}).times[0],.5)
+ const [example]=catalog().workflow.shockwaveExample
+ for(const bad of [{radius:0},{time:60},{duration:0},{id:'fx'},{strength:2.5}])assert.throws(()=>st.apply([{...example,...bad}]))
+ st.apply([example])
+ const w=st.p.production,level=w.levels[0]
+ assert.ok(level.actors.some(a=>a.id===example.id&&a.material==='M_impact'))
+ assert.equal(level.tracks.filter(t=>t.id===example.id).length,3)
+ const m=w.materials.find(m=>m.id==='M_impact')
+ assert.equal(m.nodes.find(n=>n.type==='Output').inputs.refraction,'ior')
+ const a=level.actors.find(o=>o.id===example.id)
+ const expanded=[{op:'materialGraph',material:m},{op:'actor',id:a.id,kind:'sphere',values:{name:a.name,material:a.material,shadow:false,x:a.x,y:a.y,z:a.z}},...level.tracks.filter(t=>t.id===a.id).map(t=>({op:'levelTrack',...t}))]
+ const full=new Studio()
+ full.apply(expanded)
+ assert.deepEqual(st.p.production,full.p.production)
+ assert.ok(Buffer.byteLength(JSON.stringify([example]))*10<Buffer.byteLength(JSON.stringify(expanded)))
+ assert.throws(()=>st.apply([example]),/new actor/)
+ st.apply([{op:'materialValue',id:m.id,node:'strength',value:-.24}])
+ assert.equal(st.p.production.materials.at(-1).nodes.find(n=>n.id==='strength').value,-.24)
+})
+test('impact preset creates an editable two-camera six-second Level from the CLI',t=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'swarmfx-ion-')),file=join(dir,'shot.swarmfx.json')
+ t.after(()=>{fs.unlinkSync(file);fs.rmdirSync(dir)})
+ const info=run(['init',file,'--preset','impact'])
+ assert.equal(info.duration,6);assert.equal(info.emitters.length,6)
+ assert.deepEqual(info.sequencer.cuts.map(c=>[c.id,c.time]),[['detail',0],['cine',2.5]])
+ assert.ok(info.materials.some(m=>m.id==='M_impact'))
+ assert.equal(run(['check',file]).revision,info.revision)
+})
 test('agent-facing instructions and the executable example are shipped together',()=>{
  const guide=fs.readFileSync('public/guide.html','utf8'),instructions=fs.readFileSync('public/llms.txt','utf8')
  for(const text of [guide,instructions]){
-  for(const word of ['--preset basic','--dry-run','render shot.swarmfx.json','--summary','/workflow','/limits','swarmfx_render'])assert.ok(text.includes(word),word)
+  for(const word of ['--preset basic','--dry-run','render shot.swarmfx.json','--summary','/workflow','/limits','swarmfx_render','swarmfx_inspect','--range 0:6','shockwaveExample','--preset impact'])assert.ok(text.includes(word),word)
  }
  assert.ok(guide.indexOf('/llms.txt')<guide.indexOf('id="review"'))
  assert.deepEqual(JSON.parse(fs.readFileSync('examples/commands.json','utf8')),catalog())

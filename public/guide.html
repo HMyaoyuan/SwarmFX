@@ -13,7 +13,7 @@
 <div class="actions"><a class="go" href="/llms.txt">给 AI 的纯文本指南</a><button type="button" id="copy" class="go">复制给 AI 的任务说明</button><a href="#review">查看工程</a></div>
 <pre id="prompt">请在 SwarmFX 中制作以下效果，交付可编辑的 .swarmfx.json 和关键帧预览 PNG。
 先通过 HTTP 读取 https://vfx.swarming.cn/llms.txt 。用本机 CLI 或已绑定的 stdio MCP 工作，无需操作浏览器、桌面或 UE。没有连接 MCP 就用 CLI。
-新建工程用 init --preset basic，修改已有工程先 read。按 catalog 核对参数，取 revision 后先试写再提交。用 check 校验，用 render 按关键时间取景并检查图片。最后给出工程和图片的绝对路径。
+新建工程用 init --preset basic，修改已有工程先 read。按 catalog 核对参数，取 revision 后先试写再提交。用 check 校验，用 inspect 查粒子，用 render 按关键时间取景并检查图片。需要视频时用 render --range 直接导出 MP4。最后给出工程和图片的绝对路径。
 效果要求：</pre>
 <script>document.getElementById('copy').onclick=async function(){const el=document.getElementById('prompt');try{await navigator.clipboard.writeText(el.textContent);this.textContent='已复制，请补充效果要求'}catch{const range=document.createRange();range.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='已选中，请手动复制'}}</script>
 <h2>1　准备本机工具</h2>
@@ -47,17 +47,30 @@ node $sf render shot.swarmfx.json --time "0.5,1,1.5" --out review.png</pre>
 node $sf render shot.swarmfx.json --time 1 --view particles --out particles.png</pre>
 <p>每张图的宽高可用 <code>--width</code> 和 <code>--height</code> 指定。命令也会返回镜头 ID、物体原点的归一化屏幕位置及接近纯白和纯黑的像素比例。原点可能在物体外，亮斑也可能是设计效果。请结合 PNG 判断构图和曝光。若机器不能渲染，仍可编辑和校验，交付时应注明未做画面验证。</p>
 <p>需要嵌入单文件模型、贴图或点缓存时，先用 <code>import shot.swarmfx.json --file model.glb --id model1 --revision 当前哈希 --dry-run</code> 试写。正式提交后，在下一批操作里用 actor 放置模型。外部资源请使用自包含文件。</p>
-<h2>4　可选的本机 MCP</h2>
-<p>已绑定工程时，调用 <code>swarmfx_read</code> 获取文件版本，<code>swarmfx_apply</code> 提交，<code>swarmfx_check</code> 校验。<code>swarmfx_render</code> 接收 <code>{"times":[0.5,1,1.5]}</code> 并直接返回 PNG。另有 catalog、details 和 undo。无需为一次创作修改全局设置。</p>
+<h2>4　检查粒子和导出视频</h2>
+<p>从 1.2.0 起，可直接在命令行导出无声 H.264 视频。以下命令在新目录创建六秒的<a href="/?example=impact&amp;workspace=sequencer">脉冲核心示例</a>。近景在 2.5 秒切换为全景，2.6 秒释放冲击波。</p>
+<pre>node $sf init scene.swarmfx.json --preset impact
+node $sf render scene.swarmfx.json --time 2.6 --output impact.png
+node $sf inspect scene.swarmfx.json --time 2.7 --particles --performance
+node $sf render scene.swarmfx.json --range 0:6 --fps 60 --width 1280 --height 720 --output demo.mp4</pre>
+<p><code>--range</code> 使用秒，含起点、排除终点。上例正好 360 帧。宽高要为偶数。<code>--output</code> 与 <code>--out</code> 等效。MP4 需本机有支持 libx264 的 FFmpeg，可加入 PATH 或把 <code>SWARMFX_FFMPEG</code> 设为可执行文件绝对路径。工具不会覆盖已有输出。</p>
+<p><code>inspect</code> 直接读取 GPU 粒子状态。加 <code>--emitter corona --samples 0</code> 可只看单个发射器的统计和边界。<code>alive</code> 统计存活槽位，<code>drawable</code> 要求尺寸与透明度大于零。实际可见性还取决于镜头、遮挡和材质。耗时分开报告粒子通道从提交到完成的耗时和可用的 GPU 时间戳，计时精度有限，不能用单帧反推实时帧率。</p>
+<h2>5　添加可编辑的折射冲击波</h2>
+<p><code>node $sf catalog /workflow/shockwaveExample</code> 会返回一个能用 <code>apply</code> 提交的操作数组。使用新的 ID，位置和半径单位为厘米，时间单位为秒。</p>
+<pre>[{"op":"shockwave","id":"wave","time":1,"duration":0.8,"z":160,
+  "radius":300,"strength":0.32,"tint":"#66dbff","gain":4}]</pre>
+<p>会生成球体、材质 <code>M_wave</code> 和三条缩放轨道。可在材质编辑器调折射强度、颜色和自发光，或用 <code>materialValue</code> 修改 <code>strength</code>、<code>tint</code>、<code>gain</code>。新建的 Distortion 母材质也可偏移场景颜色。请在关卡里查看折射，粒子单独预览不包含场景背景。</p>
+<h2>6　可选的本机 MCP</h2>
+<p>已绑定工程时，调用 <code>swarmfx_read</code> 获取文件版本，<code>swarmfx_apply</code> 提交，<code>swarmfx_check</code> 校验。<code>swarmfx_render</code> 接收 <code>{"times":[0.5,1,1.5]}</code> 并直接返回 PNG。<code>swarmfx_inspect</code> 接收 <code>{"time":2.7,"particles":true,"performance":true}</code>。另有 catalog、details 和 undo。视频导出和导入外部文件使用 CLI。无需为一次创作修改全局设置。</p>
 <p>要连接支持 stdio 的客户端，可将启动命令设为下面的形式，使用实际的绝对路径。服务仅绑定指定文件，无 HTTP 监听端口。</p>
 <pre>node "D:/VFX/swarmfx.mjs" mcp "D:/VFX/shot.swarmfx.json"</pre>
 <p>需要长期注册时，可参考 <a href="https://developers.openai.com/codex/mcp/" rel="noreferrer">Codex MCP 文档</a>。文件工具使用 SHA-256 版本号。页面 WebMCP 使用独立的数字版本号，适合用户明确要求操作当前页面的场景。</p>
-<h2 id="review">在网页里查看或接着编辑</h2>
+<h2 id="review">7　在网页里查看或接着编辑</h2>
 <p>打开<a href="/?workspace=sequencer">关卡和 Sequencer</a>，从文件菜单打开本机 .swarmfx.json，进入序列查看时间轴。已连接的网页会在空闲时读取外部修改。只有浏览器草稿的作品，需要先由人通过「工程另存为」保存到磁盘，才能让本机工具接着修改。</p>
 <p>文件包含粒子、材质、关卡、动画和已嵌入的资源。本站不上传工程。浏览器可能再次请求文件授权。外部智能体如何处理数据取决于用户自己的工具及设置。</p>
-<h2>5　查看材质与粒子</h2>
+<h2>8　查看材质与粒子</h2>
 <p>用 Ctrl + 空格打开内容侧滑菜单。右击材质球选择「创建材质实例」，勾选参数后可覆盖父材质值。Niagara 发射器标题的「…」菜单可以添加 Death 或 Collision 子发射器。关卡与资源可以用「文件 → 导出含资源的工程包」打包。</p>
-<h2 id="vfx">6　特效资源</h2>
+<h2 id="vfx">9　特效资源</h2>
 <p><a href="/?library=masters">13 个母材质</a>　<a href="/?library=variants">19 个材质实例</a>　<a href="/?library=fire">105 张特效贴图</a></p>
 <p>按 Ctrl + 空格，点「特效资源」。搜索烟雾、刀光、法阵、光束、噪声或英文资产名。右击贴图可下载原始 PNG。选中发射器后，点击「用于…」切换到精灵渲染器。若当前打开的是材质图，可把贴图拖进图中，也能从实例的纹理参数旁选图替换。</p>
 <p>从 <code>M_FX_Master</code> 开始做叠加特效，半透明效果可选 <code>M_FX_MasterAlpha</code>。创建实例后，调整主图、流场、遮罩、滚动速度、溶解和亮边。主图通道设为 0 使用 Alpha，设为 1 使用红通道。Flow 的 RG 为线性数据，中心值为 0.5。<code>M_FX_Flipbook</code> 使用从左上角逐行排列的 4×4 序列图集。</p>
@@ -67,7 +80,7 @@ node $sf render shot.swarmfx.json --time 1 --view particles --out particles.png<
  {"op":"vfx","target":"sample","key":"flame_03","material":"sfx_mat_BlueFire","node":"mainTex"},
  {"op":"materialOverride","id":"sfx_mat_BlueFire","node":"gain","value":5}]</pre>
 <p>原图来自 <a href="https://kenney.nl/assets/particle-pack" rel="noreferrer">Kenney</a> 和 <a href="https://github.com/RPicster/Godot-particle-and-vfx-textures" rel="noreferrer">RPicster</a>，采用 CC0。其余贴图、母材质和实例由 SwarmFX 制作。<a href="/LICENSES.txt">查看来源和许可</a>。</p>
-<h2>7　预览环境和本机小图标</h2>
+<h2>10　预览环境和本机小图标</h2>
 <p>材质、模型和动画预览会自动载入 <a href="https://polyhaven.com/a/quadrangle_sunny" rel="noreferrer">Quadrangle Sunny</a>。这是 Savva Zakharov 为 Poly Haven 制作的 CC0 庭院 HDR。可在视口「显示」菜单开关环境和地板。</p>
 <p>装有 UE 的电脑可在桌面 Chrome 或 Edge 里选择「工具 → 加载本机 UE 小图标」，选安装目录里的 <code>Engine</code> 文件夹，例如 <code>D:/Program Files/Epic Games/UE_5.8/Engine</code>。浏览器会请求该目录的只读权限。编辑器只按固定清单读取 Slate 和 Niagara 图标，不扫描工程，不上传图标，也不保存目录句柄。左上角主标始终独立。图标只保存在本浏览器，可从同一个菜单清除。</p>
 <footer>SwarmFX　·　<a href="/">打开编辑器</a>　·　<a href="/LICENSES.txt">第三方许可</a></footer></main></body></html>
