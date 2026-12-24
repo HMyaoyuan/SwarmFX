@@ -22,6 +22,11 @@ import {desk} from './desk.js'
 import {slate} from './slate.js'
 import {workbench} from './workbench.js'
 import {dialogs} from './dialogs.js'
+const startDefault=editorURL.searchParams.get('new')==='default'&&!editorURL.searchParams.has('group')
+if(startDefault){
+ editorURL.searchParams.delete('new')
+ try{window.history.replaceState(window.history.state,'',editorURL.href)}catch{}
+}
 const sampleName=editorURL.searchParams.get('example')
 const example=['curves','shared','production','details','docking','impact','layered','stack'].includes(sampleName)
 const localKey=sampleName==='production'?'flux-production-v1':example?'flux-niagara-'+sampleName+'-v1':'flux-studio-v1'
@@ -37,11 +42,24 @@ let toastTimer,saveTimer,previewBefore,anchor,clipboardCurve
 function toast(msg){
  const t=$('#toast');t.textContent=msg;t.classList.add('shown');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('shown'),3200)
 }
-function save(){
-  clearTimeout(saveTimer);saveTimer=null
-  const draft=previewBefore?.p||st.p
-  try{localStorage.setItem(localKey,JSON.stringify(draft));api.files.draft('')}
-  catch{archiveDraft(localKey,draft).then(()=>api.files.draft(''),()=>{api.files.draft('浏览器草稿空间不足，请保存到本机文件');toast('浏览器存储不可用，请保存到本机文件')})}
+let draftWrite=0
+async function save(){
+ clearTimeout(saveTimer);saveTimer=null
+ const draft=previewBefore?.p||st.p,write=++draftWrite
+ try{
+  try{localStorage.setItem(localKey,JSON.stringify(draft))}
+  catch{
+   await archiveDraft(localKey,draft)
+   // A smaller replacement may already have been saved while IndexedDB was busy.
+   if(write!==draftWrite)return
+   localStorage.setItem(localKey,'large-draft')
+  }
+  api.files.draft('')
+ }catch{
+  if(write!==draftWrite)return
+  api.files.draft('浏览器草稿空间不足，请保存到本机文件')
+  toast('浏览器存储不可用，请保存到本机文件')
+ }
 }
 function scheduleSave(){
  if(api.dock?.linked)return
@@ -179,12 +197,33 @@ function showChannel(k){
  if(innerWidth<=840)mobile('editors')
  ed.fit()
 }
+function resetProjectView(){
+ previewBefore=null
+ wb.reset()
+ Object.assign(ui,{_anchor:0,_tick:0,solo:null,bypass:null,time:0,library:false,point:null,fold:{},playing:ui.autoplay!==false,
+  channel:'size',list:['size','alpha','speed'],visible:['size','alpha','speed'],graphTarget:'size',initialGroup:null})
+ if($('.properties'))$('.properties').scrollTop=0
+ api.desk.resetProject();view.reset();mobile('viewport')
+}
 function newProject(p,fromFile=false){
+ const project=validate(p)
  if(!fromFile)api.files.disconnect()
- if(!p.production)p={...p,production:st.p.production}
- wb.reset();ui._anchor=0;ui._tick=0
- ui.solo=null;ui.time=0;ui.library=false;ui.point=null;ui.fold={};ui.playing=ui.autoplay!==false
- st.p=validate(p);st.selected=st.p.emitters[0].id;st.past=[];st.future=[];st.record('打开工程','open');if($('.properties'))$('.properties').scrollTop=0;view.reset();mobile('viewport');changed();ed.fit()
+ st.p=project;st.selected=project.emitters[0].id;st.past=[];st.future=[];st.log=[]
+ resetProjectView()
+ st.record('打开工程','open');changed();ed.fit()
+}
+function projectDialog(restore=false){
+ const file=api.files.status()
+ if(file.dirty)throw Error('请先保存当前工程，或另存为副本后再切换')
+ const title=restore?'切换到上个草稿':'新建默认工程'
+ const fields=restore?'':`<label>工程名称<input name="name" value="未命名工程" maxlength="60" required autofocus></label>
+  <p>包含一个基础发射器、特效预览关卡、灯光、相机和两份材质。</p>`
+ const note=file.name?'将断开「'+esc(file.name)+'」，原文件保持不变。':'可通过「文件 → 切换到上个草稿」找回当前工程。仅保留一份。'
+ modal(title,fields+'<p class="note">'+note+'</p>',async ({name})=>{
+  await api.files.switchDraft({name,restore})
+  toast(api.files.status().temporaryBackup?'上个草稿仅在本页保留，刷新前请另存':'已打开「'+st.p.name+'」 · Ctrl+S 保存到本机')
+ },restore?'切换':'创建')
+ dialog.querySelector('input[name=name]')?.select()
 }
 function handle(action){
  const [op,k,x]=action.split(':'),e=st.e
@@ -199,7 +238,8 @@ function handle(action){
  case 'undo':history(false);break
  case 'redo':history(true);break
  case 'demo':newProject(sequenceExample());ui.tab='seq';ed.bottom();break
- case 'file':menu([['preset:basic','file-plus-2','新建工程'],...api.files.menuItems(),['wdPack','package','导出含资源的工程包'],'-',['system','settings-2','工程设置'],['library','library','预设库'],['demo','film','打开模块与序列示例'],['history','history','操作历史'],['help','circle-help','使用指南']]);break
+ case 'newDefaultProject':case 'previousDraft':projectDialog(op==='previousDraft');break
+ case 'file':menu([...api.files.menuItems(),['wdPack','package','导出含资源的工程包'],'-',['system','settings-2','工程设置'],['library','library','预设库'],['demo','film','打开模块与序列示例'],['history','history','操作历史'],['help','circle-help','使用指南']]);break
  case 'localIcons':chooseIcons(k==='reset',toast);break
  case 'localFiles':menu([...api.files.menuItems(),['api','braces','自动化接口与本机工具']]);break
  case 'export':menu([['download','file-json','工程文件 · JSON'],['emExport:'+e.id,'box','当前发射器'],['shot','camera','保存画面 · PNG'],['video','film','录制一个周期'],['api','braces','自动化接口']]);break
@@ -211,7 +251,7 @@ function handle(action){
  case 'layers':case 'library':ui.library=op==='library';mobile('layers');renderLeft();renderRight();break
  case 'props':mobile('props');renderRight();break
  case 'editors':case 'viewport':mobile(op);renderRight();break
- case 'preset':newProject(preset(k));break
+ case 'preset':if(k==='basic')projectDialog();else newProject({...preset(k),production:st.p.production});break
  case 'select':if(st.selected!==k)st.rev++;st.selected=k;api.dock?.session.selectEmitter(k);ui.point=null;refresh();if(innerWidth<=840)mobile('props');break
  case 'eye':apply([{op:'set',id:k,values:{enabled:!st.p.emitters.find(v=>v.id===k).enabled}}],'切换发射器可见性');break
  case 'makeEvent':{
@@ -271,7 +311,18 @@ function run(a,el){if(el)anchor=el;try{handle(a)}catch(e){toast(e.message);if(di
 function modal(title,html,ok,confirmLabel='确定'){
  closeMenu()
  dialog.innerHTML=`<form><div class="dialogHead"><b>${esc(title)}</b>${cmd('close','x','关闭')}</div><div class="dialogContent">${html}<div class="error"></div></div>${ok?`<div class="buttons">${cmd('close','','取消','取消')}<button class="primary" type="submit">${esc(confirmLabel)}</button></div>`:''}</form>`
- dialog.querySelector('form').onsubmit=ev=>{ev.preventDefault();try{if(ok?.(Object.fromEntries(new FormData(ev.target)))!==false)dialog.close()}catch(e){$('.error').textContent=e.message}}
+ const form=dialog.querySelector('form')
+ dialog.oncancel=ev=>{if(form.inert)ev.preventDefault()}
+ form.onsubmit=async ev=>{
+  ev.preventDefault()
+  if(form.inert)return
+  try{
+   const result=ok?.(Object.fromEntries(new FormData(form)))
+   if(result?.then)form.inert=true
+   if(await result!==false&&form.isConnected)dialog.close()
+  }catch(e){form.querySelector('.error').textContent=e.message}
+  finally{form.inert=false}
+ }
  if(!dialog.open)dialog.showModal()
 }
 const api={st,ui,toast,apply,drag,run,preview,endPreview,controls,timeDisplay,seek,play,history,download,upload,refresh,mobile,modal,menu,renderLeft,renderRight,changed,showChannel}
@@ -346,8 +397,9 @@ for(const k of ['h','l','r'])$('#'+k+'Split').onpointerdown=ev=>{
 // Removing or closing a passive pane must not overwrite a newer saved project.
 window.addEventListener('pagehide',()=>{if(saveTimer&&!api.dock?.linked)save()})
 mobile('viewport');ed.install()
-api.dock=docking(api,localKey,()=>{
+api.dock=docking(api,localKey,change=>{
   clearTimeout(saveTimer);saveTimer=null
+  if(change?.op==='open')resetProjectView()
   if(previewBefore){previewBefore=null;toast('另一窗口已修改工程，已取消本次拖动')}
   if(ui.solo&&!st.p.emitters.some(e=>e.id===ui.solo))ui.solo=null
   ui.time=clamp(ui.time,0,st.p.duration-.0001)
@@ -355,7 +407,7 @@ api.dock=docking(api,localKey,()=>{
   refresh()
 })
 refresh();api.dock.start()
-if(!api.dock.linked)api.files.start()
+if(!api.dock.linked)api.files.start().then(()=>{if(startDefault&&!dialog.open)run('newDefaultProject')})
 else setInterval(()=>api.files.paint(document),600)
 view.init().then(()=>api.desk.start());registerAutomation(api)
 

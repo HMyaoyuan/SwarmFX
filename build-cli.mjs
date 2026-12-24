@@ -38,11 +38,12 @@ fs.copyFileSync('public/guide.html','dist/guide/index.html')
 fs.copyFileSync('public/llms.txt','dist/llms.txt')
 fs.writeFileSync('dist/catalog.json',JSON.stringify(catalog(),null,2)+'\n')
 fs.copyFileSync('public/_headers','dist/_headers')
+fs.copyFileSync('public/_redirects','dist/_redirects')
 const digest=n=>createHash('sha256').update(fs.readFileSync('dist/'+n)).digest('hex')+'  '+n+'\n'
 fs.writeFileSync('dist/checksums.txt',digest('swarmfx.mjs')+digest('swarmfx-cli.tgz')+digest('index.html')+digest(hdri)+digest('llms.txt')+digest('catalog.json')+digest('guide/index.html')+packsOut.map(digest).join(''))
 const html=fs.readFileSync('dist/index.html','utf8')
 if(!html.slice(0,html.indexOf('</style>')).includes('/*LOCAL_SLATE_BEGIN*/')){
- const allowed=[...packsOut,hdri,'llms.txt','catalog.json','index.html','_headers','swarmfx.mjs','swarmfx-cli.tgz','guide/index.html','LICENSES.txt','checksums.txt']
+ const allowed=[...packsOut,hdri,'llms.txt','catalog.json','index.html','_headers','_redirects','swarmfx.mjs','swarmfx-cli.tgz','guide/index.html','LICENSES.txt','checksums.txt']
  assert.ok(!/--sl-Body:url|--sl-Check:url|chat\/completions|[A-Z]:[\\/]+Users[\\/]+[^\\/"'\s]{2,}|AI 助手/.test(html))
  fs.mkdirSync(web+'/assets',{recursive:true})
  fs.mkdirSync(web+'/guide',{recursive:true})

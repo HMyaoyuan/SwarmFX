@@ -1,10 +1,10 @@
 import {FileSession} from './file-session.js'
 import {fileName,limit} from './project-file.js'
 import {readProject,serializeProject} from './content.js'
-import {validate} from './model.js'
+import {preset,validate} from './model.js'
 import {esc,icon} from './ui.js'
 let db
-function record(key,value){
+function record(key,value,exists=false){
  db??=new Promise((resolve,reject)=>{
   const r=indexedDB.open('swarmfx-files',1)
   r.onupgradeneeded=()=>r.result.createObjectStore('local')
@@ -12,19 +12,18 @@ function record(key,value){
  })
  return db.then(conn=>new Promise((ok,no)=>{
   const tx=conn.transaction('local',value===undefined?'readonly':'readwrite'),store=tx.objectStore('local')
-  const r=value===undefined?store.get(key):store.put(value,key)
+  const r=exists?store.getKey(key):value===undefined?store.get(key):store.put(value,key)
   tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error)
  }))
 }
-export async function archiveDraft(key,p){
- await record('draft:'+key,p)
- localStorage.setItem(key,'large-draft')
-}
+export function archiveDraft(key,p){return record('draft:'+key,p)}
 const opts={id:'swarmfx-projects',types:[{description:'SwarmFX 工程',accept:{'application/json':['.json']}}]}
 function writePermission(h){return h.requestPermission?.({mode:'readwrite'})??Promise.resolve('granted')}
 export function localFiles(api,key,busy){
  const {st,toast}=api
  let applying=false,timer,previous=null,lastMessage='',saving=false,draftError='',waiting=false
+ const backupKey='previous-draft:'+key
+ let backup=false,memoryBackup=null,restoring=false
  const native=typeof window.showSaveFilePicker==='function'&&typeof window.showOpenFilePicker==='function'
  const s=new FileSession({
   busy,
@@ -43,7 +42,7 @@ export function localFiles(api,key,busy){
    paint()
   }
  })
- function status(){return {...s.status(),native,previous:previous?.name||'',draftError}}
+ function status(){return {...s.status(),native,previous:previous?.name||'',draftError,backup,temporaryBackup:!!memoryBackup}}
  function paint(doc=document){
   const {name,state,message,dirty}=status()
   const label=state==='conflict'?'文件冲突':state==='error'?'文件异常':name?(dirty?'待保存':'已保存'):draftError?'草稿异常':'本机草稿'
@@ -92,6 +91,28 @@ export function localFiles(api,key,busy){
   if(s.dirty||saving)throw Error('仍有未保存的更改，请先保存或另存为副本')
   clearTimeout(timer);s.disconnect()
  }
+ // All docked editors use the owner's file session. Never replace its project
+ // while a write, a pending local edit or an initial draft restore is in flight.
+ async function switchDraft({name,restore=false}){
+  if(waiting||restoring||saving)throw Error('正在读写工程，请稍后再试')
+  if(s.dirty)throw Error('仍有未保存的更改，请先保存或另存为副本')
+  if(!restore&&!name?.trim())throw Error('请填写工程名称')
+  const rev=st.rev,current=st.p
+  waiting=true
+  try{
+   const next=restore?(memoryBackup||await record(backupKey)):{...preset('basic'),name:name.trim()}
+   if(!next)throw Error('找不到上个草稿')
+   const project=restore?validate(next):next
+   if(!s.handle){
+    // Keep one swap slot, including the most recent edits before debounce.
+    try{await record(backupKey,current);memoryBackup=null}
+    catch{memoryBackup=current}
+    backup=true
+   }
+   if(st.rev!==rev||st.p!==current)throw Error('工程刚刚发生变化，请重试')
+   api.newProject(project)
+  }finally{waiting=false}
+ }
  async function action(op){
   if(waiting)return
   waiting=true
@@ -121,7 +142,9 @@ export function localFiles(api,key,busy){
   }catch(e){if(e.name!=='AbortError')toast(e.message)}finally{waiting=false;paint()}
  }
  function menuItems(){
-  return [['openProject','folder-open',native?'打开本机工程…':'导入工程文件…'],['save','save',native?'保存工程　Ctrl+S':'下载工程　Ctrl+S'],
+  return [['newDefaultProject','file-plus-2','新建默认工程…'],
+   ...(backup?[['previousDraft','history','切换到上个草稿…']]:[]),
+   ['openProject','folder-open',native?'打开本机工程…':'导入工程文件…'],['save','save',native?'保存工程　Ctrl+S':'下载工程　Ctrl+S'],
    ...(native?[['saveAs','save-all','工程另存为…　Ctrl+Shift+S'],...(!s.handle&&previous?[['reconnect','link','重新连接 '+previous.name]]:[]),
     ...(s.handle?[['fileReload','refresh-ccw','重新载入磁盘版本'],['fileDetach','unlink','断开本机文件']]:[]),
     ['importCopy','file-up','导入副本…'],['download','file-down','下载独立副本']]:[])]
@@ -130,11 +153,13 @@ export function localFiles(api,key,busy){
   window.addEventListener('beforeunload',e=>{if(s.dirty||saving){e.preventDefault();e.returnValue=true}})
   try{
    if(localStorage.getItem(key)==='large-draft'){
+    restoring=true
     const original=st.rev,p=await record('draft:'+key)
     if(p&&st.rev===original&&!s.handle){applying=true;try{api.newProject(validate(p),true)}finally{applying=false}}
    }
-  }catch(e){toast('恢复本机草稿失败 · '+e.message)}
-  try{previous??=await record('file:'+key)}catch{}
+  }catch(e){toast('恢复本机草稿失败 · '+e.message)}finally{restoring=false}
+  try{if(await record(backupKey,undefined,true))backup=true}catch{}
+  try{const recent=await record('file:'+key);previous??=recent}catch{}
   const poll=async(force=false)=>{
    if(waiting||saving||!s.handle||s.conflict||busy())return
    try{await s.poll(force)}catch{}
@@ -144,7 +169,7 @@ export function localFiles(api,key,busy){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(true)})
   paint()
  }
- return {changed,start,action,menuItems,disconnect,status,paint,draft(message){draftError=message;paint()},flush:()=>{
+ return {changed,start,action,menuItems,disconnect,status,paint,switchDraft,draft(message){draftError=message;paint()},flush:()=>{
   if(!s.handle)throw Error('请先在文件菜单打开本机工程或另存为')
   return s.save()
  }}

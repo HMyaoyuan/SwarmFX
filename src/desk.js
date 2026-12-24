@@ -362,7 +362,7 @@ export function desk(api){
  function menus(k){
   const list=keys=>keys.map(key=>['wdAdd:'+key,ic(key),actors[key]])
   return ({
-   file:[['wdNew:level','file-plus-2','新建关卡　Ctrl+N'],['wdMenu:levels','folder-open','打开关卡'],['wdNew:copy','copy','关卡另存为'],['wdNew:mat','disc','新建材质'],['wdImport','file-up','导入内容或打开工程包'],'-',...api.files.menuItems(),['wdPack','package','导出含资源的工程包'],['wdScreenshot','camera','保存视口截图']],
+   file:[...api.files.menuItems(),'-',['wdNew:level','file-plus-2','新建关卡　Ctrl+N'],['wdMenu:levels','folder-open','打开关卡'],['wdNew:copy','copy','关卡另存为'],['wdNew:mat','disc','新建材质'],['wdImport','file-up','导入内容或打开工程包'],['wdPack','package','导出含资源的工程包'],['wdScreenshot','camera','保存视口截图']],
    edit:[['undo','undo-2','撤销　Ctrl+Z'],['redo','redo-2','重做　Ctrl+Y'],['wdDup','copy','复制所选　Ctrl+D'],['wdDelete','trash-2','删除所选　Del']],
    window:[['dock','panels-top-left','停靠和独立窗口…'],'-',['workspace:level','mountain','关卡编辑器'],['workspace:niagara','atom','Niagara 系统'],['workspace:material','disc','材质编辑器'],['workspace:mesh','bone','骨骼网格体编辑器'],['workspace:animation','activity','动画编辑器'],['wdDrawer:content','folder-open','内容浏览器'],['wdDrawer:tracks','film','场景序列'],['wdDrawer:log','terminal','输出日志']],
    tools:[['api','braces','自动化接口'],['localIcons','folder-open','加载本机 UE 小图标…'],['localIcons:reset','rotate-ccw','清除本机图标缓存'],'-',['wdImport','database','导入 Houdini 点缓存'],['wdRig','bone','添加骨骼动画样例'],local&&['nativeMenu','monitor','本机 Unreal Editor']],
@@ -523,7 +523,18 @@ export function desk(api){
   if(act){e.preventDefault();if(!e.repeat||act==='back'||act==='next')run(act)}
   return true
  }
- return {start,sync,tick,workspace,handle,keydown,mode:modeName,dropTexture:(key,point)=>useVfx(key,'sample',point).catch(e=>toast(e.message)),
+ function resetProject(){
+  chosen=level().actors.find(a=>a.kind==='fx')?.id||level().actors[0]?.id||''
+  material=w().materials[0].id;preview='sphere';graph.reset()
+  propertySearch=search='';componentOnly=autoKey=false
+  if(drawer!=='tracks')drawer=''
+  if(mode==='mesh'){
+   const a=level().actors.find(a=>['rig','model','cache'].includes(a.kind))
+   previewId=a?.id||'@sample';chosen=a?.id||specimen.id
+  }
+  stage?.home()
+ }
+ return {start,sync,tick,workspace,handle,keydown,resetProject,mode:modeName,dropTexture:(key,point)=>useVfx(key,'sample',point).catch(e=>toast(e.message)),
   timeline:()=>mode==='level'&&drawer==='tracks'?{time:ui.time,playing:ui.playing,cutLock:sq.info().cutLock}:null,
   record:canvas=>{if(mode==='level'&&drawer==='tracks'&&document.body.dataset.pane==='sequencer')sq.recordFrame(canvas)},
   followTime:()=>{

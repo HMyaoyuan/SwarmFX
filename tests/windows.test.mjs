@@ -73,6 +73,10 @@ test('multi-view history includes old edits, undo and redo from peers and revisi
  a.h.transport(3,false);assert.deepEqual(a.h.timeline(),{time:3,playing:false})
  assert.equal(a.h.publish({base:1}),false)
  assert.deepEqual(a.st.p,b.st.p);assert.deepEqual(b.st.past,c.st.past)
+ a.st.p=new Studio().p;a.st.record('新建默认工程','open')
+ assert.deepEqual(c.h.initial(),{actor:'fx',material:'rim',emitter:'em1'})
+ assert.equal(c.st.past.length+c.st.future.length,0)
+ assert.equal(c.st.p.name,a.st.p.name)
  b.h.leave();assert.equal(a.h.status().editors,2)
 })
 test('Slate metadata keeps category colors, spinbox dimensions, fonts and brush slices distinct',()=>{

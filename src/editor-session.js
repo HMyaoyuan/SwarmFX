@@ -32,6 +32,12 @@ export function makeSession(){
      if(change.base!==revision){client.restore(current,revision);return false}
      const delta=structuredClone(change)
      mergeRecord(current,delta)
+     if(delta.op==='open'){
+      const w=delta.p.production
+      const level=w.levels.find(l=>l.id===w.level)
+      actor=level.actors.find(a=>a.kind==='fx')?.id||level.actors[0]?.id||''
+      material=w.materials[0].id;emitter=delta.p.emitters[0].id
+     }
      revision++
      send(client,c=>c.receive(delta,revision))
      return true
@@ -62,7 +68,7 @@ export function attachSession(hub,api,replace){
  let revision=0,leaving=false
  function update(data,r){
   revision=r
-  if(!st.p.emitters.some(e=>e.id===st.selected))st.selected=st.p.emitters[0].id
+  if(data.op==='open'||!st.p.emitters.some(e=>e.id===st.selected))st.selected=st.p.emitters[0].id
   st.rev++
   replace(data)
  }

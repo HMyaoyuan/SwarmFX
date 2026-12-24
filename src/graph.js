@@ -343,5 +343,9 @@ export function materialGraph(api,current,sync,shape){
  }
  window.addEventListener('keyup',()=>{held=''})
  window.addEventListener('blur',()=>{held=''})
- return {toolbar,details,draw,handle,add,current,renderGraph,keyboard,inspect:()=>({selected,preview,zoom:pan.z})}
+ function reset(){
+  last=preview=source='';selected='out';tab='details';dragged=null
+  expanded.clear();closePalette();autoFit=true
+ }
+ return {toolbar,details,draw,handle,add,current,renderGraph,keyboard,reset,inspect:()=>({selected,preview,zoom:pan.z})}
 }
