@@ -1,3 +1,4 @@
+import {expandLayer,layersCatalog} from './particle-layers.js'
 import {limits,workflow} from './agent-catalog.js'
 import {curveTypes,getChannel,enumTypes,arrayTypes,records,objectTypes} from './user-schema.js'
 import {userKinds,functions,fieldLabels,initialValues,privateCurve,richChannel} from './links.js'
@@ -49,7 +50,8 @@ export class Studio{
     if(base!==this.rev)throw Error('工程已被修改，请重新读取后再应用')
     if(!Array.isArray(actions)||!actions.length||actions.length>100)throw Error('每次操作需要 1 到 100 条指令')
     let p=clone(this.p),selected=this.selected
-    for(const a of actions){
+    for(let a of actions){
+      if(a.op==='layer'||a.op==='layerKey'||a.op==='module'&&a.key==='noise'&&a.instance)a=expandLayer(p,a.op==='module'?{...a,op:'layer',type:'curl'}:a,selected)
       if(a.op==='vfx'){vfxAction(p,a,selected);continue}
       if(authorAction(p,a)||extraAction(p,a,selected))continue
       if(a.op==='preset'){p=validate({...preset(a.key),production:p.production});selected=p.emitters[0].id;continue}
@@ -144,7 +146,7 @@ export class Studio{
   }
 }
 export const catalog=()=>({
-  limits,workflow,
+  limits,workflow,layers:layersCatalog,
   eventHandler:{op:'eventHandler',create:true,id:'sparks',source:'SOURCE_ID',event:'death',random:true,minimum:2,values:{eventCount:5,eventLife:.7,eventSpeed:2,eventColor:'#ffee88'}},
   vfx:vfxCatalog,production:productionCatalog,parameterInputs:{attributes:'attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。',userKinds,enumTypes,records,arrayTypes,curveTypes,objectTypes,functions,fieldLabels,initialValues,inputKeys,examples:[
    {op:'curve',key:'di_rate_lo',value:{type:'linear',points:[[0,1],[1,0]]}},

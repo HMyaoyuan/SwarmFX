@@ -72,6 +72,7 @@
     "newProject": "init shot.swarmfx.json --preset basic",
     "initPresets": [
       "basic",
+      "layered",
       "impact",
       "production",
       "galaxy",
@@ -81,10 +82,19 @@
       "shards",
       "ribbons"
     ],
+    "layeredDemo": "init shot.swarmfx.json --preset layered. One emitter, two moving curl fields, lifetime weighting, shared User.Energy.Curve and delayed expansion. Review light at 108, size at 112, motion at 118.",
+    "refinement": [
+      "Read --summary and stack before adding emitters. Name the visual job of each emitter. Check sharedCurveUsers and preserve manual work.",
+      "Use op:layer inside one emitter for separate motion scales, lifetime weighting and shading. Use a new emitter for a distinct source, renderer or event. Explain its role.",
+      "Judge silhouette first. Key changes in timing, inspect neighboring frames and compare one contribution at a time. Remove unhelpful complexity.",
+      "render shot.swarmfx.json --around 108 --compare em1/grain --width 480 --height 270 --out review.png. Left is full, right bypasses one instance. Pixel differences do not rate quality.",
+      "Use op:layerKey for one private key. Set frame for Engine.Time and at for normalized age. Use curveKey explicitly when changing a shared channel. Report why, where and which controls remain editable."
+    ],
     "impactDemo": "init scene.swarmfx.json --preset impact creates a six-second two-camera example. Try inspect at 2.7 s and render --range 0:6 --fps 60. The actor impact uses material M_impact.",
     "existingProject": "read shot.swarmfx.json --summary",
     "discovery": [
       "/limits",
+      "/layers",
       "/fields",
       "/pipeline",
       "/production/actions",
@@ -183,6 +193,186 @@
             0.15
           ]
         ]
+      }
+    ]
+  },
+  "layers": {
+    "types": {
+      "curl": {
+        "name": "Curl Noise Force",
+        "source": "input float NoiseStrength = 10\ninput float NoiseFrequency = 1\ninput vec3 FieldOffset = 0,0,0\ninput vec3 FieldVelocity = 0,0,0\ninput float Seed = 0\ninput float Envelope = 1\nlet vec3 Sample = (Particles.Position - Module.FieldOffset - Module.FieldVelocity * Engine.Time) * Module.NoiseFrequency\nlet vec3 Field = curlNoise(Local.Sample, Module.Seed)\nParticles.Acceleration += Local.Field * (Module.NoiseStrength * 0.01 * Module.Envelope)"
+      },
+      "size": {
+        "name": "Scale Sprite Size",
+        "source": "input float Scale = 1\ninput vec2 Axis = 1,1\nParticles.SpriteSize *= Module.Axis * Module.Scale"
+      },
+      "color": {
+        "name": "Scale Color",
+        "source": "input vec3 Tint = 1,1,1\ninput float Brightness = 1\ninput float Alpha = 1\nParticles.Color.rgb *= Module.Tint * Module.Brightness\nParticles.Color.a *= Module.Alpha"
+      },
+      "glow": {
+        "name": "Scale Glow",
+        "source": "input float Intensity = 1\ninput float Emissive = 1\nParticles.Glowing *= Module.Intensity\nParticles.Color.rgb *= Module.Emissive"
+      },
+      "velocity": {
+        "name": "Scale Velocity",
+        "source": "input vec3 Axis = 1,1,1\ninput float Scale = 1\nParticles.Velocity *= Module.Axis * Module.Scale"
+      },
+      "acceleration": {
+        "name": "Acceleration Force",
+        "source": "input vec3 Acceleration = 0,0,0\ninput float Strength = 1\nParticles.Acceleration += Module.Acceleration * Module.Strength"
+      },
+      "drag": {
+        "name": "Drag",
+        "source": "input float Drag = 0.1\nParticles.Drag += Module.Drag"
+      },
+      "offset": {
+        "name": "Add Position Offset",
+        "source": "input vec3 Offset = 0,0,0\ninput float Weight = 1\nParticles.Position += Module.Offset * Module.Weight"
+      },
+      "life": {
+        "name": "Scale by Lifetime",
+        "source": "input float ReferenceLifetime = 1\ninput float SizeWeight = 0.5\ninput float BrightnessWeight = 0.25\ninput float GlowWeight = 0.5\nlet float Ratio = Particles.Lifetime / max(Module.ReferenceLifetime,0.001)\nParticles.SpriteSize *= max(0,lerp(1,Local.Ratio,Module.SizeWeight))\nParticles.Color.rgb *= max(0,lerp(1,Local.Ratio,Module.BrightnessWeight))\nParticles.Glowing *= max(0,lerp(1,Local.Ratio,Module.GlowWeight))"
+      }
+    },
+    "editing": "Add op:layer to an existing source emitter. Give each instance a stable id, label and a short artistic note. Edit by id and instance. Multiple instances can use one script. Inputs accept constants, links and dynamic bindings. Use instance.copyFrom to duplicate. Private curves are copied, User channels stay shared.",
+    "units": "Curl Noise Force uses analytic simplex curl. FieldOffset and FieldVelocity are in particle-local units and units/s, NoiseFrequency is inverse local units. NoiseStrength multiplies acceleration by 0.01. Seed is an integer. Envelope modulates strength. The force is accumulated before the analytic velocity solve.",
+    "keys": "curves accepts scalar points indexed by Particles.NormalizedAge by default. frames binds to Engine.Time and stores seconds at project fps. Use layerKey for one private key. Use curveKey with a named channel for shared curves.",
+    "example": [
+      {
+        "op": "layer",
+        "type": "curl",
+        "id": "em1",
+        "instance": "roll",
+        "label": "大尺度卷动",
+        "note": "保持主体轮廓，出生时轻推，消散前松开",
+        "inputs": {
+          "NoiseStrength": 8,
+          "NoiseFrequency": 0.6,
+          "FieldVelocity": [
+            0.14,
+            0.03,
+            0
+          ],
+          "Seed": 17
+        },
+        "curves": {
+          "Envelope": [
+            [
+              0,
+              0
+            ],
+            [
+              0.2,
+              0.9
+            ],
+            [
+              0.46,
+              1
+            ],
+            [
+              0.85,
+              0.22
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "op": "layer",
+        "type": "curl",
+        "id": "em1",
+        "instance": "grain",
+        "label": "边缘细扰动",
+        "note": "只在中后段破开边缘",
+        "inputs": {
+          "NoiseStrength": 1.6,
+          "NoiseFrequency": 4.8,
+          "FieldVelocity": [
+            -0.085,
+            0.16,
+            0
+          ],
+          "Seed": 41
+        },
+        "curves": {
+          "Envelope": [
+            [
+              0,
+              0
+            ],
+            [
+              0.32,
+              0.04
+            ],
+            [
+              0.58,
+              0.85
+            ],
+            [
+              0.76,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "op": "layer",
+        "type": "life",
+        "id": "em1",
+        "instance": "mass",
+        "label": "长寿颗粒更大更亮",
+        "inputs": {
+          "ReferenceLifetime": 3.2
+        }
+      },
+      {
+        "op": "layer",
+        "type": "glow",
+        "id": "em1",
+        "instance": "light",
+        "label": "亮度节拍",
+        "curves": {
+          "Intensity": {
+            "frames": [
+              [
+                0,
+                0.3
+              ],
+              [
+                24,
+                1.6
+              ],
+              [
+                26,
+                2.1
+              ],
+              [
+                30,
+                0.9
+              ],
+              [
+                48,
+                0.3
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "op": "layerKey",
+        "id": "em1",
+        "instance": "light",
+        "input": "Intensity",
+        "frame": 26,
+        "value": 1.95
       }
     ]
   },
@@ -6111,7 +6301,8 @@
       "length",
       "normalize",
       "cross",
-      "lerp"
+      "lerp",
+      "curlNoise"
     ],
     "defaults": {
       "mode": "self",

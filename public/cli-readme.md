@@ -1,5 +1,9 @@
 # SwarmFX CLI
 
+Start with `swarmfx read shot.swarmfx.json --summary` and `swarmfx stack shot.swarmfx.json --emitter em1`. Preserve manual keys and give each layer a purpose. Use `swarmfx catalog /layers/example` to discover repeatable moving curl fields, lifetime weighting and frame edits. Use `layerKey` for a single private key. Review shared curve users and overlapping emitter settings on dry-run.
+
+In a fresh directory, try `swarmfx init tide.swarmfx.json --preset layered`, then `swarmfx render tide.swarmfx.json --around 108 --compare em1/grain --width 480 --height 270 --out grain.png`. Check silhouette, peak and tail in actual frames. The right column temporarily mutes the selected layer. For MCP, use swarmfx_stack and swarmfx_render with around and compare.
+
 Local file editing and stdio MCP for the [SwarmFX editor](https://vfx.swarming.cn/). Requires Node.js 22+. Author, validate and render a local project directly with this CLI or the file-bound stdio MCP server. No browser, UI automation, UE installation, or network listener is required.
 
 For new work use `swarmfx init shot.swarmfx.json --preset basic`. For an existing project start with `swarmfx read shot.swarmfx.json --summary`. Inspect `catalog /workflow`, `catalog /limits` and `catalog /production/actions`. The default catalog is an index, `catalog --all` returns the full schema. Use `apply --dry-run` and then commit with the same current revision. Run `check`, then `swarmfx render shot.swarmfx.json --time 0.5,1,1.5 --out review.png` to inspect the active Level at multiple times. `swarmfx_render` returns a PNG directly over MCP.

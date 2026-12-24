@@ -38,6 +38,26 @@ async function check(s,group,key,t=.8){
 }
 try{
  {
+  const st=prepare({shape:'point',speed:0,rise:0,spread:0,gravity:0,spin:0,noise:0,life:4,glow:1,x:.1,y:.2,z:.3,modules:['spawn','shape','motion','size','color','render']})
+  const keys=[[0,.2],[107,.6],[108,2.8],[109,.85],[240,.4]]
+  st.apply([
+   {op:'layer',type:'curl',instance:'roll',inputs:{NoiseFrequency:.63,FieldVelocity:[.21,.06,.04],Seed:17},curves:{Envelope:[[0,0],[.32,.97],[.74,.62],[1,0]]}},
+   {op:'layer',type:'curl',instance:'grain',inputs:{NoiseFrequency:4.2,FieldVelocity:[-.06,.11,.02],Seed:41,NoiseStrength:2.5}},
+   {op:'layer',type:'glow',instance:'light',curves:{Intensity:{frames:keys}}}
+  ])
+  for(const [frame,accent] of keys.slice(1,4)){
+   const t=frame/60,state=await check(st,'Curl Noise Force','双场叠加 · '+frame,t)
+   const e=evaluateScene(st.p,t,1/60,camera()).project.emitters[0]
+   for(let i=0;i<32;i++){
+    const age=state[i*16+11],id=i*13+e.seed*15901
+    const expected=cpuParticle(e._program,e,id,age,e.life,[.1,.2,.3],[0,0,0],[1,1,1,1],[1,1],1,age*e.life)
+    const actual=state.slice(i*16,i*16+3)
+    assert.ok(Math.hypot(...actual.map((v,j)=>v-expected.pos[j]))<.002,[frame,i,actual,expected.pos].join(' '))
+    assert.ok(Math.abs(state[i*16+8]-accent)<1e-5,'One-frame accent '+state[i*16+8]+' vs '+accent)
+   }
+  }
+ }
+ {
   const test=prepare({life:1})
   test.apply([{op:'eventHandler',id:'death',source:'test',create:true,event:'death',minimum:2,values:{eventCount:4,eventLife:.8}}])
   for(const [event,time,fixed] of [['death',.5],['death',1.2],['death',1.9],['death',1.2,true],['hit',.35,true]]){
@@ -81,7 +101,7 @@ try{
  }
  const binary=['min','max','pow','step'],ternary=['mix','clamp','smoothstep','select','lerp']
  const v3='vec3(0.2, 0.3, 0.5)',v='vec3(0.7, 0.1, 0.2)'
- const special={vec2:'length(vec2(0.2,0.3))',vec3:'length('+v3+')',vec4:'length(vec4(0.1,0.2,0.3,0.4))',length:'length('+v3+')',normalize:'dot(normalize('+v3+'),'+v+')',dot:'dot('+v3+','+v+')',cross:'length(cross('+v3+','+v+'))',clamp:'clamp(0.33, 0.1, 0.5)'}
+ const special={curlNoise:'length(curlNoise('+v3+',17))',vec2:'length(vec2(0.2,0.3))',vec3:'length('+v3+')',vec4:'length(vec4(0.1,0.2,0.3,0.4))',length:'length('+v3+')',normalize:'dot(normalize('+v3+'),'+v+')',dot:'dot('+v3+','+v+')',cross:'length(cross('+v3+','+v+'))',clamp:'clamp(0.33, 0.1, 0.5)'}
  for(const f of scriptOps)probes.push(['模块函数',f,special[f]||f+'('+(binary.includes(f)?'0.2,0.7':ternary.includes(f)?'0.2,0.7,0.31':'0.32')+')'])
  for(const [group,key,expr] of probes){
    const s=prepare({seed:13})

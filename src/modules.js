@@ -1,3 +1,4 @@
+import {curlNoise} from './curl-field.js'
 import {expandUser,expandedParameters,ownsParameter} from './user-schema.js'
 import {moduleValue,emitModuleValue} from './module-input.js'
 import {readLink} from './links.js'
@@ -38,7 +39,7 @@ export const availableWrites={
 const funcs={
  sin:[1,Math.sin],cos:[1,Math.cos],tan:[1,Math.tan],abs:[1,Math.abs],floor:[1,Math.floor],ceil:[1,Math.ceil],round:[1,Math.round],sqrt:[1,v=>Math.sqrt(Math.abs(v))],exp:[1,Math.exp],sign:[1,Math.sign],fract:[1,x=>x-Math.floor(x)],saturate:[1,x=>clamp(x)],min:[2,Math.min],max:[2,Math.max],pow:[2,(a,b)=>Math.pow(Math.abs(a),b)],mix:[3,(a,b,x)=>a+(b-a)*x],clamp:[3,(x,l,h)=>clamp(x,l,h)],smoothstep:[3,(a,b,x)=>{const t=clamp((x-a)/(b-a||.000001));return t*t*(3-2*t)}],step:[2,(a,b)=>+(b>=a)],select:[3,(c,a,b)=>c?a:b]
 }
-export const scriptOps=[...Object.keys(funcs),'vec2','vec3','vec4','dot','length','normalize','cross','lerp']
+export const scriptOps=[...Object.keys(funcs),'vec2','vec3','vec4','dot','length','normalize','cross','lerp','curlNoise']
 const arr=v=>Array.isArray(v)?v:[v]
 const notation=n=>'fxNum('+(Number.isInteger(n)?n+'.0':String(n))+')'
 function scalarOp(op,...a){
@@ -86,6 +87,20 @@ function parseExpr(src,types){
   }
   function call(k,args){
     if(k==='lerp')k='mix'
+    if(k==='curlNoise'){
+      if(args.length!==2||args[0].length!==3||args[1].length!==1)throw Error('curlNoise 需要 Vector 位置和浮点种子')
+      const list=args.flat(),work=12+list.reduce((n,x)=>n+(x.work||1),0)
+      if(work>1200)throw Error('旋度噪声表达式过于复杂')
+      let last,vector
+      return [0,1,2].map(i=>({work,read(c){
+        const v=list.map(a=>a.read(c))
+        if(!last||v.some((n,j)=>last[j]!==n)){last=v;vector=curlNoise(...v)}
+        return vector[i]
+      },emit(c){
+        const field='sfCurl(vec3f('+args[0].map(a=>a.emit(c)).join(',')+'),'+args[1][0].emit(c)+')'
+        return c.emitField(field)+'.'+'xyz'[i]
+      }}))
+    }
     if(/^vec[234]$/.test(k)){
       const v=args.flat(),n=+k[3]
       if(v.length===1)return Array(n).fill(v[0])
@@ -206,8 +221,15 @@ export function compileModule(def,p){
     ctx[key]=comps(id,n)
   }
   for(const a of lines){
-    const lhs=ctx[a.target]
-    const tmp=a.rhs.map(v=>{const n='fxTemp'+(++count);code+='let '+n+' = '+v.emit(ctx)+';\n';return n})
+    const lhs=ctx[a.target],fields=new Map()
+    ctx.emitField=expr=>{
+     if(!fields.has(expr)){
+      const name='fxCurl'+(++count)
+      code+='let '+name+' = '+expr+';\n';fields.set(expr,name)
+     }
+     return fields.get(expr)
+    }
+    const tmp=a.rhs.map(v=>{const expr=v.emit(ctx),n='fxTemp'+(++count);code+='let '+n+' = '+expr+';\n';return n})
     for(const [j,ix] of a.ix.entries()){
       const dest=lhs[ix],val=tmp[j%tmp.length]
       code+=dest+' = clamp('+(a.op?gpuOp(a.op,[dest,val]):val)+', -1e8, 1e8);\n'
@@ -242,15 +264,18 @@ export function particleProgram(p,e){
   const expr=Array.from({length:size},(_,i)=>'fxData['+(slots.push([key,i,'@initial'])-1)+'u]')
   parts.particleSpawn+=name+' = '+(size===1?expr[0]:'vec'+size+'f('+expr.join(',')+')')+';\n'
  }
+ let ordinal=0
  for(const a of e.scripts||[]){
    const def=p.library.find(m=>m.id===a.script)
-   if(!a.enabled||!def?.stage.startsWith('particle'))continue
+   if(!def?.stage.startsWith('particle'))continue
+   ordinal++
+   if(!a.enabled)continue
    const compiled=compileModule(def,p)
    let pre=''
    for(const [key,values] of Object.entries(compiled.params)){
      const path=a.links?.[key],binding=a.bindings?.[key]
      if(binding){
-       const pin=Object.keys(compiled.params).indexOf(key),seed=131*(scripts.length+1)+17*pin
+       const pin=Object.keys(compiled.params).indexOf(key),seed=131*ordinal+17*pin
        const resolve=path=>{const [name,ix]=component(path,types);return ix.map(i=>ctx[name][i])}
        const result=emitModuleValue(binding,{p,e,seed,slots,resolve,prefix:'fxDyn'+scripts.length+'_'+pin+'_'})
        pre+=result.text;ctx['Module.'+key]=result.values
@@ -264,7 +289,7 @@ export function particleProgram(p,e){
      }else ctx['Module.'+key]=values.map((_,i)=>'fxData['+(slots.push([key,i,a.id,values])-1)+'u]')
    }
    parts[def.stage]+=pre+compiled.generate(ctx)
-   scripts.push({stage:def.stage,compiled,id:a.id,seed:131*(scripts.length+1)})
+   scripts.push({stage:def.stage,compiled,id:a.id,seed:131*ordinal})
  }
  if(!scripts.length&&!parts.particleSpawn)return null
  parts.particleSpawn=declarations+parts.particleSpawn

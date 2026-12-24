@@ -9,6 +9,11 @@ export function renderOptions(project,args){
  if(view==='particles'&&args.camera!==undefined)throw Error('camera applies only to the level view')
  const {maxFrames,minSide,maxSide,maxPixels}=renderLimits
  if(![width,height].every(n=>Number.isInteger(n)&&n>=minSide&&n<=maxSide))throw Error('Frame width and height must each be 64–1920')
+ if(args.around!==undefined){
+  const center=args.around,last=Math.floor(project.duration*fps)
+  if(args.times!==undefined||args.frames!==undefined||!Number.isInteger(center)||center<0||center>last)throw Error('Use --around with one valid project frame instead of --frame or --time')
+  args={...args,frames:[-2,-1,0,1,2].map(d=>center+d).filter(f=>f>=0&&f<=last)}
+ }
  if(args.times!==undefined&&args.frames!==undefined)throw Error('Specify seconds or frame numbers, not both')
  const frames=args.frames!==undefined,values=frames?args.frames:args.times??[0]
  if(!Array.isArray(values)||!values.length||values.length>maxFrames)throw Error('Choose 1–12 samples')
@@ -19,10 +24,12 @@ export function renderOptions(project,args){
   return time
  })
  const cols=Math.min(3,times.length===4?2:times.length),rows=Math.ceil(times.length/cols)
+ if(args.compare!==undefined&&width*2*(height+24)*times.length>maxPixels)throw Error('Comparison too large. Reduce frame size or sample count.')
  if(width*cols*(height+24)*rows>maxPixels)throw Error('Contact sheet too large. Reduce the dimensions or use fewer samples.')
  return {view,camera,width,height,times,cols,rows,fps}
 }
 export function videoOptions(project,args){
+ if(args.compare!==undefined||args.around!==undefined)throw Error('Layer comparisons and --around require PNG output')
  if(args.frames!==undefined||args.times!==undefined)throw Error('Choose --range for MP4 or --time/--frame for PNG')
  const opts=renderOptions(project,args),fps=args.fps??opts.fps
  if(!Number.isInteger(fps)||fps<1||fps>240)throw Error('Video fps must be an integer from 1 to 240')

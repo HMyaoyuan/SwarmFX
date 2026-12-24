@@ -20,6 +20,26 @@ swarmfx render shot.swarmfx.json --view particles --time 1 --out particles.png
 
 本机渲染需要可用的 WebGPU 适配器。npm 安装包声明了可选原生依赖。单独下载脚本时，在同目录安装 `webgpu@0.6.2` 和 `@napi-rs/canvas@0.1.80` 可启用渲染。新建、编辑和结构校验只需要 Node.js。单文件资源可使用 `swarmfx import shot.swarmfx.json --file model.glb --id model1 --revision HASH --dry-run`，正式导入后再用 actor 指令放入关卡。`import` 只在 CLI 中可用，MCP 的读写范围始终是绑定的工程。
 
+## 在原发射器上精修
+
+[单发射器样例「潮汐」](https://vfx.swarming.cn/?example=layered&workspace=niagara) 在一个发射器里叠加两层动态卷动，分别控制主流和细扰动。寿命权重决定颗粒轻重，`User.Energy.Curve` 按年龄联动大小、颜色和发光。镜头时间上的亮度、粒径和大场强度依次在 108、约 112 和 118 帧到达局部峰值。
+
+```sh
+swarmfx init tide.swarmfx.json --preset layered
+swarmfx stack tide.swarmfx.json --emitter em1
+swarmfx stack tide.swarmfx.json --emitter em1 --instance light
+swarmfx catalog /layers/example
+swarmfx render tide.swarmfx.json --around 108 --compare em1/grain --width 480 --height 270 --out grain.png
+```
+
+在 Particle Update 的加号菜单中可以重复添加 Curl Noise Force 等模块。实例可命名、注释、复制和排序。复制时私有曲线独立，公开的 User 曲线保留引用。展开 User 曲线，在下方可以跳到使用它的模块。点击 A/B 临时旁路一层，Esc 恢复。标量旁的菱形可以把常量转成时间曲线。逐帧走到目标帧即可打键，现有时间键可直接修改或删除。
+
+智能体先读 `stack` 和 `catalog /layers`。用 `layer` 指定稳定的 `instance`、`type` 和艺术用途。粒子年龄曲线用 `curves.Envelope` 等输入，时间曲线写成 `{"frames":[[0,0],[18,1],[24,0]]}`，按项目帧率转为秒。只改一个键可以提交 `[{"op":"layerKey","id":"em1","instance":"light","input":"Intensity","frame":108,"value":3.25}]`。用 `at` 指定归一化年龄等曲线横坐标。共享曲线用 `curveKey` 显式修改。
+
+`apply --dry-run`、`check` 和 `stack` 会提示相似的生成条件、相同的卷动场、未开启的解算和共享曲线的使用者。先核对每个发射器是否有独立职责，再决定分层。`--around` 取当前帧和前后各两帧，边界处截断。`--compare` 左列为完整画面，右列仅旁路选中实例。两次采样不改写工程。`changedPct` 是任一 RGB 通道相差至少 4 个 8 位色阶的像素占比，艺术判断要看实际画面。
+
+卷动层使用解析单纯形噪声旋度。FieldVelocity 和 FieldOffset 使用粒子局部单位，NoiseFrequency 为局部单位的倒数，NoiseStrength 乘 0.01 后参与加速度。各层叠加后做解析位移解算。旧工程原有的 noise 模块保留旧算法，新增实例走新模块。该实现没有逐步积分粒子历史，也不保证与 UE 逐像素一致。
+
 ## 检查粒子和渲染 Sequencer 视频
 
 [脉冲核心示例](https://vfx.swarming.cn/?example=impact&workspace=sequencer)有两个镜头、六个发射器和两层可编辑的冲击波。CLI 1.2 可以创建同一工程。
@@ -130,7 +150,7 @@ codex mcp add swarmfx -- node "D:/VFX/swarmfx.mjs" mcp "D:/VFX/scene.swarmfx.jso
 codex mcp list
 ```
 
-服务绑定一个现有工程，不开启网络监听。`swarmfx_read`、`swarmfx_catalog`、`swarmfx_details`、`swarmfx_check` 用来读取工程与参数。`swarmfx_apply` 和 `swarmfx_undo` 需要当前磁盘版本。`swarmfx_render` 可以通过 `{"times":[0.5,1,1.5]}` 直接返回 PNG 和每帧数据。命令行和网页共用校验与编辑逻辑。
+服务绑定一个现有工程，不开启网络监听。`swarmfx_read`、`swarmfx_stack`、`swarmfx_catalog`、`swarmfx_details`、`swarmfx_check` 用来读取工程与参数。`swarmfx_apply` 和 `swarmfx_undo` 需要当前磁盘版本。`swarmfx_render` 可以通过 `{"times":[0.5,1,1.5]}` 直接返回 PNG 和每帧数据。命令行和网页共用校验与编辑逻辑。
 
 支持 WebMCP 的浏览器还提供当前页面的播放、时间定位、布局、截图和粒子回读。可从同一页面使用 `window.SwarmFX`，先调用 `read()` 再以返回的数字版本调用 `apply(actions, revision)`。页面数字版本与磁盘哈希属于不同的会话。文件选择和新授权由人通过浏览器完成。
 

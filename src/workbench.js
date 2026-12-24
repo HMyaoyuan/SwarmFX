@@ -1,3 +1,5 @@
+import {layerTypes,layerType} from './particle-layers.js'
+import {curveAt} from './math.js'
 import {editorURL} from './editor-url.js'
 import profile from './editor-profile.json' with {type:'json'}
 import {zoomAt,wheelZoom,fitZoom} from './graph-zoom.js'
@@ -37,7 +39,7 @@ export function workbench(api){
  const {st,ui,apply,run,toast,menu,drag,modal}=api
  const scratch=scratchPad(api),seq=sequencer(api),pins=parameterEditor(api,ns=>{closedNS.delete(ns);query='';ui.usedOnly=false;ui.leftTab='parameters'})
  const pan={x:19,y:30,z:1},collapsed=new Set(),closedNS=new Set(['Emitter','Engine','Particles'])
- let query='',stackQuery='',selected='spawn',currentId='',sysPos=[0,0],initialFit=true,autoFit=true
+ let query='',stackQuery='',selected=ui.initialGroup||'spawn',currentId='',sysPos=[0,0],initialFit=true,autoFit=true
  const consoleLog=[]
  const log=(msg)=>{consoleLog.unshift({label:msg,time:new Date().toLocaleTimeString('zh-CN',{hour12:false})});consoleLog.length=Math.min(100,consoleLog.length);if(ui.tab==='log')api.ed.bottom()}
  const live=()=>api.live?.emitters.find(e=>e.id===st.selected)
@@ -63,6 +65,24 @@ export function workbench(api){
    $('.vtools').innerHTML=`<div class="seg">${cmd('projection','video','视图与投影','<span id="projection"></span>')+button('scene','sun','光照')+cmd('wm:show','eye','显示')+cmd('wm:debug','wand-sparkles','调试')+cmd('wm:sim','chart-spline','模拟选项')}</div><div class="grow"></div><div class="seg">${cmd('maximize','maximize','最大化视口 M')}</div>`
    $('#center').querySelector('.dockTitle b').insertAdjacentHTML('beforeend',cmd('pane:preview','x','关闭预览'))
    pins.mount()
+   $('#right').addEventListener('change',ev=>{
+    const el=ev.target,{layerMeta,instance,layerValue}=el.dataset
+    try{
+     if(layerMeta){
+      const host=ui.inspection==='system'?'system':st.selected
+      apply([{op:'instance',id:host,instance,[layerMeta]:el.value}],'修改模块名称或注释')
+     }else if(el.id==='layerFrame'){
+      if(Number.isFinite(el.valueAsNumber))api.seek(Math.round(el.valueAsNumber)/st.p.sequence.fps)
+      layerFrame(true)
+     }else if(layerValue){
+      if(!Number.isFinite(el.valueAsNumber))throw Error('需要有效的关键帧数值')
+      stamp(instance,layerValue,el.valueAsNumber)
+     }
+    }catch(error){toast(error.message);api.renderRight()}
+   })
+   $('#right').addEventListener('focusin',ev=>{
+    if(ev.target.id==='layerFrame'||ev.target.dataset.layerValue)api.play(false)
+   })
    $('#right').addEventListener('change',ev=>{
     const k=ev.target.dataset.receive,e=st.e
     if(!k||!e.receiver)return
@@ -255,12 +275,11 @@ export function workbench(api){
          const target=k==='spawn'?'emitterUpdate':stage(k)===0?'particleSpawn':stage(k)===1?'particleUpdate':'render'
          if(target===key&&(!ui.hideDisabled||has(o,k)))content+=row(k,labelMod(o,k),tick('nodeToggle:'+host+':'+k,has(o,k),'启用或禁用 '+groups[k][0]),has(o,k)?'':'off')
        }
-       if(key==='particleUpdate')content+=row('solve','Solve Forces and Velocity',tick('solver:'+host,o.solve!==false,'启用或禁用 Solve Forces and Velocity'),o.solve===false?'off':'')
-
        for(const a of o.scripts){
          const m=p.library.find(m=>m.id===a.script)
-         if(m.stage===key&&(!ui.hideDisabled||a.enabled))content+=row(scriptId(a),'ƒ　'+m.name,tick('insToggle:'+host+':'+a.id,a.enabled,'切换模块实例'),'custom')
+         if(m.stage===key&&(!ui.hideDisabled||a.enabled))content+=row(scriptId(a),(layerType(m)?'':'ƒ　')+(a.label||m.name),tick('insToggle:'+host+':'+a.id,a.enabled,'切换模块实例'),'custom'+(!a.enabled||ui.bypass===host+'/'+a.id?' off':''))
        }
+       if(key==='particleUpdate')content+=row('solve','Solve Forces and Velocity',tick('solver:'+host,o.solve!==false,'启用或禁用 Solve Forces and Velocity'),o.solve===false?'off':'')
        return `<div class="nodeGroup ${scope(key)}"><div><button data-act="foldNode:${section}">${icon(fold?'chevron-right':'chevron-down',12)}${stages[key]||'渲染'}</button>${cmd('stageAdd:'+host+':'+key,'circle-plus','添加'+(stages[key]||'渲染')+'模块')}</div>${fold?'':content}</div>`
      }
      return `<div data-card="${host}" class="stackNode ${sys?'systemNode':''} ${here?'picked':''}" style="left:${x}px;top:${y}px"><div class="nodeHead">${sys?'':cmd('foldEmitter:'+host,'chevron-down','折叠或展开节点')+tick('eye:'+host,o.enabled,'启用发射器')}<b>${esc(sys?systemName(p):emitterName(p,o))}</b>${sys?cmd('system','settings-2','系统设置'):cmd('emMenu:'+host,'ellipsis','发射器操作')}</div>
@@ -286,16 +305,56 @@ export function workbench(api){
    return keys.filter(k=>!(k==='mode'&&sys||k==='loops'&&tm.loop!=='multiple'||k==='firstOnly'&&!tm.delay||k==='interval'&&tm.loop==='once'||k!=='mode'&&lifeKeys.includes(k)&&!sys&&tm.mode==='system'))
     .map(k=>attr(timingNames[k],'timing:'+k+':'+id,tm[k],timingEnums[k],'tmReset:'+id+':'+k,['delay','duration','interval','warmup','burstTime'].includes(k)?'s':'')).join('')
  }
+ function layerFrame(force=false){
+  const box=$('#layerFrame')
+  if(!box)return
+  const fps=st.p.sequence.fps,frame=Math.round(ui.time*fps)
+  if(!force&&box.dataset.frame===String(frame))return
+  box.dataset.frame=String(frame)
+  if(force||document.activeElement!==box)box.value=frame
+  for(const el of $$('#right [data-layer-value]')){
+   const c=st.e.curves[el.dataset.channel]
+   if(!c)continue
+   if(document.activeElement!==el)el.value=+curveAt(c,frame/fps).toFixed(5)
+   el.closest('.layerKeyRow').classList.toggle('keyed',c.points.some(k=>Math.abs(k[0]-frame/fps)<.00001))
+  }
+ }
+ function stamp(instance,input,value,remove=false){
+  const e=st.e,a=e.scripts.find(v=>v.id===instance),b=a?.bindings?.[input],fps=st.p.sequence.fps
+  const frame=Math.min(Math.floor(st.p.duration*fps),Math.round(ui.time*fps))
+  let action
+  if(b?.mode==='curve'&&b.channel?.startsWith('di_')&&b.index?.path==='Engine.Time'){
+   action={op:'layerKey',id:e.id,instance,input,frame,remove,value:value??curveAt(e.curves[b.channel],frame/fps)}
+  }else{
+   if(b||a.links?.[input]||remove)throw Error('请在对应的动态输入曲线中编辑')
+   const def=compileModule(st.p.library.find(m=>m.id===a.script),st.p)
+   const v=a.inputs[input]||def.params[input]
+   action={op:'layer',id:e.id,instance,curves:{[input]:{frames:[[frame,value??v[0]]]}}}
+  }
+  api.seek(frame/fps);ui.fold['pin_module|'+instance+'|'+input]=false
+  apply([action],remove?'移除当前帧的键':'在当前帧打点')
+  api.seek(frame/fps)
+ }
+ function layerPin(host,a,key,values){
+  const b=a.bindings?.[key],time=b?.mode==='curve'&&b.channel?.startsWith('di_')&&b.index?.path==='Engine.Time'
+  const canKey=host!=='system'&&values.length===1&&(time||!b&&!a.links?.[key])
+  const pin='module|'+a.id+'|'+key
+  const control=pins.control(pin,{label:key.replace(/([a-z])([A-Z])/g,'$1 $2'),toggle:canKey?cmd('insKey:'+a.id+':'+key,'diamond-plus','在当前帧打点，使用 Engine.Time'):''})
+  if(!time||host==='system')return control
+  return control+`<div class="layerKeyRow">${cmd('insPrev:'+a.id+':'+key,'chevron-left','上一关键帧')}<span>当前帧</span><input type="number" step="any" aria-label="${esc(key)} 当前帧曲线值" data-layer-value="${esc(key)}" data-channel="${esc(b.channel)}" data-instance="${a.id}">${cmd('insKey:'+a.id+':'+key,'diamond','插入关键帧')}${cmd('insUnkey:'+a.id+':'+key,'trash-2','删除此帧关键帧')}${cmd('insNext:'+a.id+':'+key,'chevron-right','下一关键帧')}</div>`
+ }
  function instances(host,phase){
   const obj=host==='system'?st.p:st.e
   return obj.scripts.map(a=>{
    const m=st.p.library.find(d=>d.id===a.script)
    if(m.stage!==phase||ui.hideDisabled&&!a.enabled)return ''
    const {params}=compileModule(m,st.p)
-   return panel(scriptId(a),m.name,
-    Object.keys(params).map(k=>pins.control('module|'+a.id+'|'+k,{label:k})).join('')+
+   const bypass=ui.bypass===host+'/'+a.id
+   return panel(scriptId(a),a.label||m.name,
+    `<div class="layerMeta"><input data-layer-meta="label" data-instance="${a.id}" maxlength="60" placeholder="${esc(m.name)}" title="${esc(m.name)} · ${a.id}" aria-label="模块实例名称" value="${esc(a.label)}"><textarea data-layer-meta="note" data-instance="${a.id}" maxlength="500" rows="1" placeholder="添加注释…" aria-label="模块注释">${esc(a.note)}</textarea></div>`+
+    Object.entries(params).map(([k,v])=>layerPin(host,a,k,v)).join('')+
     `<div class="insBtns">${button('fxOpen:'+m.id,'pen-line','编辑模块')+cmd('insUp:'+a.id,'chevron-up','上移')+cmd('insDown:'+a.id,'chevron-down','下移')+cmd('insRemove:'+a.id,'trash-2','移除实例')}</div>`,
-    ui.fold[scriptId(a)]!==true,tick('insToggle:'+host+':'+a.id,a.enabled,'模块启用'),'custom')
+    ui.fold[scriptId(a)]!==true,(a.enabled?cmd('insCompare:'+host+':'+a.id,bypass?'eye-off':'eye',bypass?'B · 已旁路，点击恢复完整效果':'A/B · 临时旁路此层，不改工程',bypass?'B':'A/B','layerCompare'+(bypass?' blue':'')):'')+cmd('insCopy:'+a.id,'copy','复制模块实例，独立复制私有曲线')+tick('insToggle:'+host+':'+a.id,a.enabled,'模块启用'),'custom'+(bypass||!a.enabled?' muted':''))
   }).join('')
  }
  function sceneProps(){
@@ -342,10 +401,10 @@ export function workbench(api){
     adv('init',control('lifeRandom')+control('initialAge')+control('seed')),!open('initialize'),icon('lock',12),'particle')+
     e.modules.filter(k=>stage(k)===0&&k!=='spawn').map(group).join('')+instances(id,'particleSpawn')+
     head('particleUpdate')+panel('particleState','Particle State',control('kill')+control('ageScale')+control('initialAge'),!open('particleState'),icon('lock',12),'particle')+
-    e.modules.filter(k=>stage(k)===1).map(group).join('')+panel('solve','Solve Forces and Velocity',control('speedLimit')+control('initialMass'),!open('solve'),tick('solver:'+id,e.solve,'启用解算'),'particle')+instances(id,'particleUpdate')+head('render')+group('render')
+    e.modules.filter(k=>stage(k)===1).map(group).join('')+instances(id,'particleUpdate')+panel('solve','Solve Forces and Velocity',control('speedLimit')+control('initialMass'),!open('solve'),tick('solver:'+id,e.solve,'启用解算'),'particle')+head('render')+group('render')
    return titlebar('pen-line',scene?'预览场景设置':'细节',cmd('pane:right','x','关闭细节'))+
      `<div class="stackTitle">${scene?icon('boxes')+'预览场景设置':sys?icon('boxes')+esc(systemName(p)):tick('eye:'+id,e.enabled,'发射器启用')+'<div class="niEmitterTitle"><input data-prop="name" aria-label="发射器名称" value="'+esc(emitterName(p,e))+'"><span>'+esc(e.template||profile.nativeTemplate.split('/').at(-1))+'</span></div>'}${scene?cmd('inspectEmitter','x','关闭场景设置'):cmd(sys?'system':'emMenu:'+id,'settings','设置')}</div>
-      ${sys||scene?'':'<div id="stackCount"></div>'}<div class="niFind">${search('stackFind','搜索堆栈',stackQuery)}${cmd('wbSettings','settings','堆栈视图选项')}</div>
+      ${sys||scene?'':`<div class="layerTransport"><div id="stackCount"></div><span class="grow"></span>${cmd('back','chevron-left','上一帧')}<input id="layerFrame" type="number" min="0" max="${Math.floor(p.duration*p.sequence.fps)}" step="1" value="${Math.round(ui.time*p.sequence.fps)}" aria-label="定位到帧"><span>帧</span>${cmd('next','chevron-right','下一帧')}</div>`}<div class="niFind">${search('stackFind','搜索堆栈',stackQuery)}${cmd('wbSettings','settings','堆栈视图选项')}</div>
       <div class="properties scroll">${scene?sceneProps():sys?sysBody():emitterBody()}</div>`
  }
  function filters(){
@@ -359,7 +418,7 @@ export function workbench(api){
         if(stackQuery&&!d.hidden)d.open=true
      }
    }
-   input.oninput();liveUpdate()
+   input.oninput();layerFrame(true);liveUpdate()
  }
  function focus(key){
    const d=$('.properties [data-group="'+key+'"]')
@@ -430,8 +489,30 @@ export function workbench(api){
    case 'stageAdd':{
      if(k!=='system'&&st.selected!==k){st.selected=k;st.rev++}
      const list=Object.keys(groups).filter(g=>(g==='spawn'?'emitterUpdate':stage(g)===0?'particleSpawn':stage(g)===1?'particleUpdate':'render')===x)
-     menu([stages[x]||'渲染器',...list.map(g=>['attach:'+g,has(st.e,g)?'check':groups[g][1],labelMod(st.e,g)]),...p.library.filter(m=>m.stage===x).map(m=>['mount:'+k+':'+m.id,'file-code',m.name]),x!=='render'&&['fxCreate:'+x,'plus','新建暂存区 Module']],anchor)
+     menu([stages[x]||'渲染器',...list.filter(g=>g!=='noise').map(g=>['attach:'+g,has(st.e,g)?'check':groups[g][1],labelMod(st.e,g)]),...(x==='particleUpdate'?['-',...Object.entries(layerTypes).map(([type,m])=>['layerAdd:'+k+':'+type,'plus',m.name])]:[]),...p.library.filter(m=>m.stage===x&&!layerType(m)).map(m=>['mount:'+k+':'+m.id,'file-code',m.name]),x!=='render'&&['fxCreate:'+x,'plus','新建暂存区 Module']],anchor)
      ui.inspection=k==='system'?'system':'emitter';break
+   }
+   case 'layerAdd':{
+    const id=uid(),count=e.scripts.filter(a=>layerType(p.library.find(d=>d.id===a.script))===x).length
+    apply([{op:'layer',id:k,instance:id,type:x,label:layerTypes[x].name+(count?' '+(count+1):'')}],'添加 '+layerTypes[x].name)
+    select(k,'script-'+id);break
+   }
+   case 'insCopy':{
+    const id=uid(),src=o.scripts.find(a=>a.id===k),base=src.label||p.library.find(m=>m.id===src.script).name
+    instance(host,id,{copyFrom:k,label:base.slice(0,54)+' · 副本'})
+    select(host,'script-'+id);break
+   }
+   case 'insCompare':case 'insRestore':{
+    const key=k+'/'+x
+    ui.bypass=op==='insRestore'||ui.bypass===key?null:key
+    api.seek(ui.time);api.renderRight();api.renderLeft();api.view.draw(0,true);break
+   }
+   case 'insKey':case 'insUnkey':stamp(k,x,undefined,op==='insUnkey');break
+   case 'insPrev':case 'insNext':{
+    const b=e.scripts.find(a=>a.id===k).bindings[x],points=e.curves[b.channel].points
+    const t=op==='insPrev'?points.findLast(p=>p[0]<ui.time-.00001):points.find(p=>p[0]>ui.time+.00001)
+    if(t)api.seek(t[0]);else toast('没有更多关键帧')
+    break
    }
    case 'mount':instance(k,uid(),{script:x});break
    case 'insToggle':instance(k,x,{enabled:!(k==='system'?p:p.emitters.find(e=>e.id===k)).scripts.find(a=>a.id===x).enabled});break
@@ -469,7 +550,7 @@ export function workbench(api){
   return true
  }
  function reset(){initialFit=true;ui.focusOnly=false;scratch.reset();ui.scratch=false;ui.inspection='emitter';query=stackQuery='';currentId='';Object.assign(pan,{x:19,y:30,z:1})}
- return {mount,handle,liveUpdate,left(){params();overview()},inspect,filters,reset,seq,
+ return {mount,handle,liveUpdate,layerFrame,left(){params();overview()},inspect,filters,reset,seq,
   focusInstance(id){const a=(ui.inspection==='system'?st.p:st.e).scripts.filter(v=>v.script===id).at(-1);if(a)focus(scriptId(a))},
   logView:()=>'<div class="logView scroll">'+[...consoleLog,...st.log].sort((a,b)=>b.time.localeCompare(a.time)).map(l=>'<div>'+esc(l.time)+'　'+esc(l.label)+'</div>').join('')+'<div>SwarmFX　输入 help 查看控制台命令</div></div>'}
 }

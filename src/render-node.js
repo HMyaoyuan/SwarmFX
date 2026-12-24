@@ -9,6 +9,7 @@ import {activeLevel} from './authoring.js'
 import {has} from './model.js'
 import {parseAsset} from './content.js'
 import {inspectOptions,metrics,renderOptions,videoOptions} from './render-options.js'
+import {layerTarget,withoutLayer} from './layer-review.js'
 import {particleTimer,readParticles} from './inspect-node.js'
 
 async function nativeRuntime(){
@@ -98,7 +99,40 @@ function installGlobals(runtime,dawn,width,height){
  put(console,'log',console.error)
  return ()=>{for(const fn of restore.reverse())fn()}
 }
+async function compareFrames(snapshot,{compare,...args}){
+ const {project}=snapshot
+ const {times,width,height,cols}=renderOptions(project,{...args,compare})
+ const {title}=layerTarget(project,compare),alternate=withoutLayer(project,compare)
+ // Run the same sequence twice from the same starting state, including fluid
+ // history. A layer is muted only in the alternate in-memory project.
+ const a=await renderProject(snapshot,args),b=await renderProject({...snapshot,project:alternate},args)
+ const rt=await nativeRuntime(),row=height+24
+ const canvas=rt.createCanvas(width*2,row*times.length),out=canvas.getContext('2d')
+ const delta=times.map(()=>({})),caption=times.length>1?24:0
+ out.fillStyle='#13161c';out.fillRect(0,0,canvas.width,canvas.height)
+ out.font='13px sans-serif';out.fillStyle='#e0e7f2'
+ for(const [col,result] of [a,b].entries()){
+  const img=await rt.loadImage(result.png)
+  for(let i=0;i<times.length;i++){
+   const x=col*width,y=i*row,f=result.report.samples[i].frame
+   out.drawImage(img,i%cols*width,Math.floor(i/cols)*(height+caption),width,height,x,y,width,height)
+   out.fillText((col?'B   - '+compare:'A   Full')+'    /    F '+f+'    /    '+times[i].toFixed(4)+' s',x+7,y+height+16,width-14)
+  }
+ }
+ for(let i=0;i<times.length;i++){
+  const lhs=out.getImageData(0,i*row,width,height).data,rhs=out.getImageData(width,i*row,width,height).data
+  let changed=0,error=0
+  for(let n=0;n<lhs.length;n+=4){
+   const r=Math.abs(lhs[n]-rhs[n]),g=Math.abs(lhs[n+1]-rhs[n+1]),b=Math.abs(lhs[n+2]-rhs[n+2])
+   if(Math.max(r,g,b)>=4)changed++
+   error+=r+g+b
+  }
+  delta[i]={time:times[i],frame:a.report.samples[i].frame,camera:a.report.samples[i].camera,changedPct:+(100*changed/(width*height)).toFixed(4),meanRgbDifference:+(error/(width*height*3)).toFixed(4),nearWhitePct:[a.report.samples[i].nearWhitePct,b.report.samples[i].nearWhitePct]}
+ }
+ return {png:canvas.toBuffer('image/png'),report:{...a.report,width:canvas.width,height:canvas.height,samples:delta,comparison:{target:compare,title,left:'full',right:'layer muted',threshold:4}}}
+}
 export async function renderProject({project,files,revision},args={},job={}){
+ if(args.compare!==undefined&&!job.frame&&!job.inspect)return compareFrames({project,files,revision},args)
  const options=job.inspect?inspectOptions(project,args):job.frame?videoOptions(project,args):renderOptions(project,args)
  const {view,camera,width,height,times,cols,rows,fps}=options
  const still=!job.frame&&!job.inspect

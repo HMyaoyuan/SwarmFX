@@ -129,6 +129,7 @@ export function evalInput(b,e,ctx,rand=ctx.seed){
  const curve=(name,t)=>{
    const [,user,field]=name.split('.')
    const c=name.startsWith('User.')?e._user[user][field]:e.curves[name]
+   if(b.index?.mode==='parameter'&&b.index.path==='Engine.Time')return curveAt(c,t)
    return ctx.sample?ctx.sample(c,t??ctx.age):curveAt(c,t??ctx[c.source]??ctx.age)
  }
  switch(b.mode){
@@ -211,7 +212,7 @@ export const richChannel=name=>privateCurve(name)||name?.startsWith('User.')
 export const privateCurve=name=>/^[ds]i_[a-zA-Z0-9_]{1,96}$/.test(name)
 // UNiagaraStackFunctionInput::SetValueFromClipboardFunctionInput copies data
 // interfaces into the destination while keeping linked parameter references.
-function mapInputCurves(input,fn){
+export function mapInputCurves(input,fn){
  if(!input?.mode)return input
  const out=clone(input)
  const walk=b=>{
@@ -286,14 +287,14 @@ export function counts(p,selected){
  for(const host of [p,...p.emitters.filter(e=>!selected||e.id===selected)]){
    for(const [key,b] of Object.entries(host.bindings||{}))visitLinks(clone(b),s=>{mark(s,false,fieldLabels[key])})
    for(const ins of host.scripts||[]){
-     const m=p.library.find(v=>v.id===ins.script)
-     for(const [k,v] of Object.entries(ins.links||{}))mark(v,false,m.name+'.'+k)
-     for(const [k,b] of Object.entries(ins.bindings||{}))visitLinks(clone(b),path=>{mark(path,false,m.name+'.'+k)})
+     const m=p.library.find(v=>v.id===ins.script),name=ins.label||m.name
+     for(const [k,v] of Object.entries(ins.links||{}))mark(v,false,name+'.'+k)
+     for(const [k,b] of Object.entries(ins.bindings||{}))visitLinks(clone(b),path=>{mark(path,false,name+'.'+k)})
      for(const s of m.source.replace(/\/\/[^\n]*/g,'').split(/[;\n]/)){
        const [left,...rest]=s.split(/(?<![=!<>])=(?!=)/)
        const target=left.trim().match(/^((?:User|Particles|Engine|Emitter|System)\.[\p{L}\p{N}_.]+)\s*([+\-*/])?$/u)
-       if(target){mark(target[1],true,m.name);if(target[2])mark(target[1],false,m.name)}
-       for(const v of rest.join(' ').match(/(?:User|Particles|System|Engine|Emitter)\.[\p{L}\p{N}_.]+/gu)||[])mark(v,false,m.name)
+       if(target){mark(target[1],true,name);if(target[2])mark(target[1],false,name)}
+       for(const v of rest.join(' ').match(/(?:User|Particles|System|Engine|Emitter)\.[\p{L}\p{N}_.]+/gu)||[])mark(v,false,name)
      }
    }
    if(host!==p)for(const k of host.modules.filter(k=>!host.muted.includes(k))){

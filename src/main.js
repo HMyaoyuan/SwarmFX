@@ -15,6 +15,7 @@ import {editors} from './editors.js'
 import {viewport} from './view.js'
 import {registerAutomation} from './automation.js'
 import {localFiles,archiveDraft} from './local-files.js'
+import {layeredExample} from './layer-example.js'
 import {impactExample} from './impact-example.js'
 import {curveExample,sequenceExample,productionExample} from './example.js'
 import {desk} from './desk.js'
@@ -22,10 +23,10 @@ import {slate} from './slate.js'
 import {workbench} from './workbench.js'
 import {dialogs} from './dialogs.js'
 const sampleName=editorURL.searchParams.get('example')
-const example=['curves','shared','production','details','docking','impact'].includes(sampleName)
+const example=['curves','shared','production','details','docking','impact','layered'].includes(sampleName)
 const localKey=sampleName==='production'?'flux-production-v1':example?'flux-niagara-'+sampleName+'-v1':'flux-studio-v1'
 function restore(){
-  try{return validate(JSON.parse(localStorage.getItem(localKey)))}catch{return sampleName==='impact'?impactExample():['production','details','docking'].includes(sampleName)?productionExample():example?curveExample(sampleName==='shared'):preset()}
+  try{return validate(JSON.parse(localStorage.getItem(localKey)))}catch{return sampleName==='layered'?layeredExample():sampleName==='impact'?impactExample():['production','details','docking'].includes(sampleName)?productionExample():example?curveExample(sampleName==='shared'):preset()}
 }
 const st=new Studio(restore())
 const ui={tab:'timeline',inspection:'emitter',focusOnly:true,channel:'size',list:['size','alpha','speed'],visible:['size','alpha','speed'],point:null,yMin:0,yMax:1,graphTarget:'size',library:false,fold:{},solo:null,time:0,playing:true,grid:false,orbit:false,speed:1,raised:false}
@@ -73,6 +74,7 @@ function endPreview(label){
  try{st.commit(st.p,st.selected,label,old);changed()}catch(e){st.p=old.p;refresh();throw e}
 }
 function changed(){
+  if(ui.bypass){ui.bypass=null;view.invalidate()}
   if(!document.body.classList.contains('inWorld')&&ui.resetOnChange&&(ui.playing||!ui.resimulate)){ui.time=0;ui._anchor=ui._tick=0}
   if(ui.solo&&!st.p.emitters.some(e=>e.id===ui.solo))ui.solo=null
   ui.time=clamp(ui.time,0,st.p.duration-.0001)
@@ -94,10 +96,11 @@ function controls(){
  $('[data-act=undo]').disabled=!st.past.length;$('[data-act=redo]').disabled=!st.future.length
  toggle('loop',st.p.loop);toggle('rotate',ui.orbit);toggle('grid',ui.grid)
  $('#projection').textContent=view.cam.perspective?'透视':'正交'
- $('#notice').textContent=ui.solo?'独显 · '+st.p.emitters.find(e=>e.id===ui.solo)?.name:''
+ $('#notice').textContent=ui.bypass?'B · 旁路 '+ui.bypass+'　Esc 恢复':ui.solo?'独显 · '+st.p.emitters.find(e=>e.id===ui.solo)?.name:''
  timeDisplay()
 }
 function timeDisplay(){
+ wb?.layerFrame?.()
  const value=ui.time.toFixed(2)
  if($('#time').dataset.t!==value||$('#time').dataset.d!==String(st.p.duration)) {
    $('#time').dataset.t=value;$('#time').dataset.d=st.p.duration
@@ -273,6 +276,11 @@ function modal(title,html,ok,confirmLabel='确定'){
 }
 const api={st,ui,toast,apply,drag,run,preview,endPreview,controls,timeDisplay,seek,play,history,download,upload,refresh,mobile,modal,menu,renderLeft,renderRight,changed,showChannel}
 const ed=api.ed=editors(api),view=api.view=viewport(api),forms=dialogs(api)
+if(sampleName==='layered'&&st.e.scripts.some(a=>a.id==='grain')){
+ ui.time=Math.min(108/st.p.sequence.fps,st.p.duration-.0001)
+ ui.playing=false;ui.initialGroup='script-grain';ui.leftTab='user'
+ for(const key of ['Energy','Pulse'])ui.fold['value_'+key]=false
+}
 const wb=api.workbench=workbench(api);wb.mount()
 api.slate=slate(api)
 if(sampleName==='shared'){
@@ -305,6 +313,7 @@ document.addEventListener('keydown',ev=>{
  if(dialog.open)return
  if(ctrl&&key==='s'){ev.preventDefault();if(!ev.repeat){if(ev.target.matches('input,textarea'))ev.target.blur();run(ev.shiftKey?'saveAs':'save')}return}
  if(ctrl&&key===' '){ev.preventDefault();if(!ev.repeat)run('wdDrawer:content');return}
+ if(key==='escape'&&ui.bypass){ev.preventDefault();run('insRestore');return}
  if(api.desk.keydown(ev))return
  if(key==='escape'){closeMenu();if(document.body.classList.contains('boardFull')){document.body.classList.remove('boardFull');return}if(document.body.classList.contains('maximized'))run('maximize');else{mobile('viewport');renderRight()}return}
  if(ev.target.matches('input,textarea,select,[contenteditable]')){if(key==='enter'&&ev.target.tagName==='INPUT'&&ev.target.id!=='console')ev.target.blur();return}

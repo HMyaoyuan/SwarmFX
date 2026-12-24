@@ -2,6 +2,15 @@
 
 SwarmFX 是独立的 WebGPU 编辑器。用户说“在 vfx.swarming.cn 里做特效”，通常是要一个可由该网站打开的本机 .swarmfx.json 工程。创建、修改、校验和渲染都可以用 CLI 或本机 stdio MCP 完成，无需控制浏览器或启动 Unreal Engine。
 
+## Co-authoring standard · 先做大形，再逐帧精修
+
+先读现有发射器和曲线。属于同一批粒子的运动、大小、明暗尽量在原栈做分层。新增发射器时说清它独有的生成、事件或渲染职责。交接时留下能读懂的实例名、用途、联动范围和实际看过的帧。
+
+- Read the current stack before editing. Preserve the artist's key timing, tangents, seeds, layout and unrelated modules. Avoid replacing a whole curve to adjust one key. If another person saves, reload the revision and reapply only the intended edit.
+- Establish silhouette, timing and negative space first. Reuse the same emitter when the particles share a source, space and renderer. Separate genuinely distinct spawn events or renderers where needed. Do not pad a shot with emitter copies, extra noise or unnecessary keys.
+- Refine motion at different scales when it helps. Give each layer a stable instance ID, label and note with its role and active interval. Try a broad drifting curl field and a weaker counter-moving high-frequency field with its own age envelope. Link size, light and color to named controls. Separate lifetime variation, normalized particle age and shot time. Offset responses where motion needs follow-through.
+- Inspect the onset, peak and tail plus adjacent frames. Compare full vs one layer bypassed at the same time, seed and camera. Look at the pixels for silhouette, flicker, overexposure and readability. Remove or retune contributions with no useful effect. Re-render after edits. State what was inspected, what changed and where the artist can continue. Identify any checks that could not be run.
+
 ## Choose the tool
 
 - For a new scene use the local CLI. To edit an existing file, use its exact path or the stdio MCP server already bound to it. No MCP registration is required for CLI work.
@@ -11,7 +20,7 @@ SwarmFX 是独立的 WebGPU 编辑器。用户说“在 vfx.swarming.cn 里做�
 
 ## Set up in the working directory (Node.js 22+)
 
-Use CLI 1.2.0 or newer for video, GPU inspection and shockwaves. Check --version before reusing a previous installation. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
+Use CLI 1.3.0 or newer for editable layers, frame keys, stack review and A/B renders. Check --version before reusing a previous installation. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
 
     npm install --prefix .swarmfx-tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund https://vfx.swarming.cn/swarmfx-cli.tgz
     node .swarmfx-tools/node_modules/swarmfx-cli/swarmfx.mjs --version
@@ -25,9 +34,10 @@ The single-file CLI renders when webgpu@0.6.2 and @napi-rs/canvas@0.1.80 are ins
 1. Only for a new project: swarmfx init shot.swarmfx.json --preset basic
    basic starts with em1 and a lit Level with fx, cine and grade. production is a populated demo. impact is an editable six-second energy discharge with two cameras and an impact at 2.6 s. init never replaces an existing file.
 2. swarmfx read shot.swarmfx.json --summary
-   Read the revision, emitter and actor IDs, FPS and camera cuts. Inspect details with read --path /production/levels/0 or /emitters/0. Paths are JSON Pointers. Use the active level ID.
+   swarmfx stack shot.swarmfx.json --emitter em1
+   Read the revision, emitter and actor IDs, layer IDs, FPS and camera cuts. Inspect details with read --path /production/levels/0 or /emitters/0. Paths are JSON Pointers. Use the active level ID.
 3. swarmfx catalog /workflow
-   Plain catalog is an index. A complete JSON directory is also available at https://vfx.swarming.cn/catalog.json . Use /limits, /fields, /enums, /pipeline, /production/actions, /production/actorRanges, /vfx or catalog --all. No need to parse the bundled JavaScript. The maximum is 24 emitters per system and 100 actions per batch.
+   Plain catalog is an index. A complete JSON directory is also available at https://vfx.swarming.cn/catalog.json . Use /layers, /limits, /fields, /enums, /pipeline, /production/actions, /production/actorRanges, /vfx or catalog --all. No need to parse the bundled JavaScript. The maximum is 24 emitters per system and 100 actions per batch.
 4. Write a UTF-8 JSON array to edits.json. Adapt the examples to the requested effect and the IDs you read. For a runnable starting example on basic, use catalog /workflow/sequenceExample. Level positions are centimeters, Z up. Use levelTrack for Level objects, cameraCut for camera changes, track for particle properties. Times are seconds.
 5. Replace HASH with the current revision. Check the exit status of each command.
     swarmfx apply shot.swarmfx.json --revision HASH --actions edits.json --dry-run
@@ -47,6 +57,26 @@ The single-file CLI renders when webgpu@0.6.2 and @napi-rs/canvas@0.1.80 are ins
     swarmfx render shot.swarmfx.json --range 0:6 --fps 60 --width 1280 --height 720 --output demo.mp4
    Use a new file. --out and --output are aliases. Select a range within the project. Requires FFmpeg with libx264 on PATH or an absolute SWARMFX_FFMPEG path. Output is silent H.264 MP4. Return the actual file path and report any unavailable capability.
 
+## Layered example and fine edits
+
+Use a fresh directory for the runnable example. On an existing project use its actual IDs.
+
+    swarmfx init tide.swarmfx.json --preset layered
+    swarmfx stack tide.swarmfx.json --emitter em1
+    swarmfx stack tide.swarmfx.json --emitter em1 --instance light
+    swarmfx catalog /layers/example
+    swarmfx render tide.swarmfx.json --around 108 --compare em1/grain --width 480 --height 270 --out grain.png
+    swarmfx render tide.swarmfx.json --frame 100,108,112,118 --width 640 --height 360 --out timing.png
+
+The demo uses one emitter. roll and grain are two instances of Curl Noise Force. mass scales by actual lifetime. User.Energy.Curve drives body, tint and light over normalized age. User.Pulse.Curve drives particle size over shot time. The highlight peaks at frame 108, size around 112, broad motion at 118. Treat this as an example, not a required recipe.
+
+For a surgical change write a batch such as
+    [{"op":"layerKey","id":"em1","instance":"light","input":"Intensity","frame":108,"value":3.25},{"op":"layerKey","id":"em1","instance":"grain","input":"Envelope","at":0.69,"value":0.83}]
+
+Use op=layer for creation or editing by stable instance. See catalog /layers/types and /layers/example. curves accepts scalar points or {"frames":[[0,0],[18,1],[24,0]]}. Private frame keys are stored in seconds at the project FPS. Use op=curveKey with key="User.Energy.Curve" and time in channel units for shared controls. Read review.sharedCurveUsers before touching a shared curve. Duplicating via op=instance, instance="newId", copyFrom="grain" keeps shared references and clones private keys.
+
+Review dry-run output for similarSources, matchingCurlFields or solverDisabled. These are checks for human judgment, never a quota. For each changed layer, use --compare EMITTER/INSTANCE with --around FRAME or explicit --frame or --time. A is the full shot, B bypasses only the named enabled layer. The PNG and changedPct values show where the layer contributes. Pixel differences do not measure artistic quality. The project is unchanged. MCP equivalents are swarmfx_stack and swarmfx_render with {"compare":"em1/grain","around":108,"width":480,"height":270}.
+
 ## Reusable impact
 
 For a quick editable shot, run init scene.swarmfx.json --preset impact in a new directory. For an existing Level, catalog /workflow/shockwaveExample returns one editable action. Use a new id, set time and duration in seconds, and x/y/z and radius in cm. It creates an actual mesh, a material M_<id> and three Level tracks. Adjust strength, tint or gain with materialValue. Refraction uses the current Level's scene color and depth. Use the Level view for visual verification. catalog /workflow/refraction describes supported material inputs.
@@ -55,7 +85,7 @@ For a quick editable shot, run init scene.swarmfx.json --preset impact in a new 
 
     swarmfx mcp shot.swarmfx.json
 
-This is a stdio JSON-RPC server bound to one existing project. Use swarmfx_read with summary=true, swarmfx_catalog with path="/workflow", swarmfx_details, swarmfx_apply with revision/actions/dryRun, swarmfx_check and swarmfx_render with {"times":[0.5,1,1.5],"width":640,"height":360}. swarmfx_inspect accepts {"time":2.7,"particles":true,"performance":true,"samples":1}. MP4 export and file import are CLI-only. Render returns JSON and inline image/png, without writing an arbitrary path. swarmfx_undo requires the current revision. CLI and local MCP use SHA-256 revisions. The separate WebMCP interface uses numeric revisions for live tabs only.
+This is a stdio JSON-RPC server bound to one existing project. Use swarmfx_read with summary=true, swarmfx_stack, swarmfx_catalog with path="/workflow", swarmfx_details, swarmfx_apply with revision/actions/dryRun, swarmfx_check and swarmfx_render with {"times":[0.5,1,1.5],"width":640,"height":360}. swarmfx_inspect accepts {"time":2.7,"particles":true,"performance":true,"samples":1}. MP4 export and file import are CLI-only. Render returns JSON and inline image/png, without writing an arbitrary path. swarmfx_undo requires the current revision. CLI and local MCP use SHA-256 revisions. The separate WebMCP interface uses numeric revisions for live tabs only.
 
 Human guide: https://vfx.swarming.cn/guide/
 Editor for human review: https://vfx.swarming.cn/?workspace=sequencer

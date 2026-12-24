@@ -25,6 +25,24 @@ async function verifyImage(bytes,w,h){
  assert.ok(new Set(new Uint32Array(data.buffer)).size>50,'blank PNG')
 }
 try{
+ const tide='tide.swarmfx.json',init=run(['init',tide,'--preset','layered'])
+ const original=fs.readFileSync(join(cwd,tide)),stack=run(['stack',tide,'--emitter','em1'])
+ assert.equal(init.emitters.length,1)
+ assert.equal(stack.hosts[0].layers.length,6)
+ assert.equal(stack.review.sharedCurveUsers['User.Energy.Curve'].length,3)
+ const stackRPC={jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'swarmfx_stack',arguments:{emitter:'em1'}}}
+ const renderRPC={jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'swarmfx_render',arguments:{revision:init.revision,compare:'em1/grain',around:108,width:256,height:144}}}
+ const reports=run(['mcp',tide],[stackRPC,renderRPC].map(x=>JSON.stringify(x)).join('\n')+'\n')
+ assert.deepEqual(JSON.parse(reports[0].result.content[0].text),stack)
+ await verifyImage(Buffer.from(reports[1].result.content.find(c=>c.type==='image').data,'base64'),512,840)
+ const pair=run(['render',tide,'--compare','em1/light','--around','108','--out','pair.png','--width','320','--height','180'])
+ await verifyImage(fs.readFileSync(join(cwd,'pair.png')),640,1020)
+ assert.deepEqual(pair.samples.map(s=>s.frame),[106,107,108,109,110])
+ assert.ok(pair.samples[2].meanRgbDifference>pair.samples[1].meanRgbDifference)
+ assert.ok(pair.samples[2].meanRgbDifference>pair.samples[3].meanRgbDifference)
+ assert.match(run(['render',tide,'--compare','em1/missing','--frame','108','--out','bad.png'],'',false),/Unknown module/)
+ assert.deepEqual(fs.readFileSync(join(cwd,tide)),original)
+ console.log('Verified single emitter, CLI/MCP stack, 5-frame A/B, keyed peak and read-only project.')
  const start=run(['init',file,'--preset','production'])
  fs.writeFileSync(join(cwd,'model.glb'),models.glb)
  const asset=run(['import',file,'--file','model.glb','--id','mesh','--revision',start.revision])

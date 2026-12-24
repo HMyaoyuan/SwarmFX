@@ -55,7 +55,16 @@ export function emitModuleValue(b,{p,e,seed,slots,resolve,prefix}){
    if(!a?.mode)return [a].flat().map(store)
    if(a.mode==='parameter')return resolve(a.path)
    if(a.mode==='curve'){
-     const t=a.index==null?'fxNorm':scalar(a.index),scale=scalar(a.scale??1)
+     const scale=scalar(a.scale??1)
+     // A sequence time is shared across all particles. Evaluate the actual
+     // segment once, so a one-frame accent cannot fall between LUT samples.
+     if(a.index?.mode==='parameter'&&a.index.path==='Engine.Time'){
+      return (a.channels||[a.channel]).map(key=>{
+       const c=getChannel(p,e,key)
+       return keep(store(em=>curveAt(c,em._vars['Engine.Time'][0]))+' * '+scale)
+      })
+     }
+     const t=a.index==null?'fxNorm':scalar(a.index)
      return (a.channels||[a.channel]).map(key=>sample(key,t,scale))
    }
    if(a.mode==='array'){

@@ -1,3 +1,4 @@
+import {duplicateInstance} from './particle-layers.js'
 import {bindReceivers} from './event-receivers.js'
 import {curveTypes,validateUser,expandUser,arrayTypes,objectTypes,expandedParameters,namespaces,defaultUser} from './user-schema.js'
 import {moduleValue} from './module-input.js'
@@ -101,7 +102,8 @@ export function validateExtra(p,raw,normalizeCurve){
      check(Object.hasOwn(d.result.params,key)&&!Object.hasOwn(links,key),'无效或冲突的模块输入 '+key)
      bindings[key]=checkInput(b,'module:'+d.result.scope,typeMap(p),curves,0,d.result.params[key].length)
    }
-   return {id:item.id,script:item.script,enabled:item.enabled!==false,inputs,...(Object.keys(links).length?{links}:{}),...(Object.keys(bindings).length?{bindings}:{})}
+   for(const [text,limit] of [[item.label,60],[item.note,500]])check(text===undefined||typeof text==='string'&&text.length<=limit,'实例名称最多 60 字，注释最多 500 字')
+   return {id:item.id,script:item.script,enabled:item.enabled!==false,inputs,...(item.label?.trim()?{label:item.label.trim()}:{}),...(item.note?.trim()?{note:item.note.trim()}:{}),...(Object.keys(links).length?{links}:{}),...(Object.keys(bindings).length?{bindings}:{})}
   })
  }
  p.scripts=stack(raw.scripts,true,p.systemCurves)
@@ -210,7 +212,11 @@ export function extraAction(p,a,sel){
    const i=stack.findIndex(x=>x.id===a.instance)
    if(a.remove){check(i>=0,'模块实例不存在');stack.splice(i,1)}
    else{
-     const ins=i<0?{script:a.script,id:a.instance||tag(),enabled:true,inputs:{}}:stack.splice(i,1)[0]
+     const original=a.copyFrom?stack.find(x=>x.id===a.copyFrom):null
+     if(a.copyFrom)check(i<0&&original&&idOK(a.instance)&&!a.script,'复制模块需要源实例和新的实例 ID')
+     const ins=original?duplicateInstance(original,a.instance,host===p?p.systemCurves:host.curves):i<0?{script:a.script,id:a.instance||tag(),enabled:true,inputs:{}}:stack.splice(i,1)[0]
+     if(a.label!==undefined)ins.label=a.label
+     if(a.note!==undefined)ins.note=a.note
      if(a.enabled!=null)ins.enabled=!!a.enabled
      if(a.inputs)ins.inputs={...ins.inputs,...clone(a.inputs)}
      if(a.links)for(const [name,path] of Object.entries(a.links)){
@@ -225,7 +231,7 @@ export function extraAction(p,a,sel){
        else{ins.bindings[name]=clone(b);if(ins.links)delete ins.links[name]}
      }
      if(a.reset){delete ins.inputs[a.reset];if(ins.links)delete ins.links[a.reset];if(ins.bindings)delete ins.bindings[a.reset]}
-     stack.splice(a.index??(i<0?stack.length:i),0,ins)
+     stack.splice(a.index??(original?stack.indexOf(original)+1:i<0?stack.length:i),0,ins)
    }
  }else if(a.op==='layout')e().editorPos=a.position
  else return false

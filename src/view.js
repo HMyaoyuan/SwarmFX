@@ -1,3 +1,4 @@
+import {withoutLayer} from './layer-review.js'
 import {loadAppearance,courtyard} from './environment.js'
 import {evaluateScene,frameAge} from './pipeline.js'
 import {paintWorld} from './world.js'
@@ -72,17 +73,25 @@ export function viewport(api){
       g.moveTo(...pos(i/2,-7));g.lineTo(...pos(i/2,7));g.moveTo(...pos(-7,i/2));g.lineTo(...pos(7,i/2));g.stroke()
     }
   }
-  let lastAux='',lastView=''
+  let lastAux='',lastView='',audition
+  function previewProject(){
+    if(!ui.bypass){audition=null;return st.p}
+    if(audition?.owner!==st.p||audition.rev!==st.rev||audition.target!==ui.bypass){
+      try{audition={owner:st.p,rev:st.rev,target:ui.bypass,p:withoutLayer(st.p,ui.bypass)}}
+      catch{ui.bypass=null;audition=null;return st.p}
+    }
+    return audition.p
+  }
   function draw(dt=0,force=false){
     if(!gpu&&!cpu)return
     const ratio=Math.min(devicePixelRatio||1,cpu?1.25:2),w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio))
     if(canvas.width!==w||canvas.height!==h){canvas.width=grid.width=world.width=w;canvas.height=grid.height=world.height=h;dirty=true}
-    const viewKey=JSON.stringify([cam,w,h,ui.grid,st.rev,ui.time,ui.solo])
+    const viewKey=JSON.stringify([cam,w,h,ui.grid,st.rev,ui.time,ui.solo,ui.bypass])
     if(!dirty&&!force&&!dt&&lastView===viewKey)return
     lastView=viewKey
     const age=frameAge(ui,st.p,ui._elapsed||0)
     ui._elapsed=0
-    const {project:p,cam:current}=evaluateScene(st.p,ui.time,dt,cam,age,performance.now()/1000)
+    const {project:p,cam:current}=evaluateScene(previewProject(),ui.time,dt,cam,age,performance.now()/1000)
     api.live=p;api.liveCam=current
     composite=p.scene.environment!=='space'||p.scene.bounds||p.scene.objects.length>0||p.scene.brightness!==1
     const aux=JSON.stringify([current,w,h,ui.grid,p.scene,st.rev,p.scene.bounds?p.emitters.map(e=>[e.x,e.y,e.z,e.radius]):null])

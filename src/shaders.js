@@ -202,10 +202,12 @@ fn simulate(@builtin(global_invocation_id) index:vec3u){
  }
 }
 `
+import {curlWGSL} from './curl-field.js'
 export function computeFor(program){
  if(!program)return compute
  const {particleSpawn,particleUpdate}=program.parts
- return compute.replace('fn lattice',`
+ const fields=(particleSpawn+particleUpdate).includes('sfCurl(')?curlWGSL:''
+ return (fields+compute).replace('fn lattice',`
  @group(0) @binding(6) var<storage,read> fxData:array<f32>;
  fn fxDiv(a:f32,b:f32)->f32{if(abs(b)<1e-7){return 0.;}return a/b;}
  fn fxNum(a:f32)->f32{return a;}

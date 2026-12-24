@@ -1,4 +1,5 @@
 import {curveTypes,userChannels,curveLabels,arrayTypes,objectTypes,objectChoices,elementWidth,elementType,enumTypes,defaultUser,userFields,names,general} from './user-schema.js'
+import {layerCurveUsers} from './layer-review.js'
 import {stackCurves} from './stack-curves.js'
 import {scoreAction} from './niagara-search.js'
 import {inputChild,replaceChild,uniformKeys,allocateChannel,snapshotInput,pasteInput} from './links.js'
@@ -146,7 +147,12 @@ export function parameterEditor(api,revealNamespace){
       value=cmd('userFold:'+k,folded?'chevron-right':'chevron-down','展开 '+k,esc(desc),'userRecord')
       if(!folded){
         const pin=(leftPanel?'leftUser|':'rightUser|')+k
-        entries='<div class="niUserCurve" data-owner="'+esc(path)+'">'+inline.row(pin,userChannels(k,type),curveLabels[type])+'</div>'
+        const users=layerCurveUsers(st.p),targets=userChannels(k,type).flatMap(channel=>users.get(channel)||[])
+        const links=targets.map(({host,instance,pin,label,enabled})=>{
+         const title=host+'/'+instance+' · '+label+'.'+pin
+         return cmd('pick:'+host+':script-'+instance,'link-2',title,esc(label+' · '+pin),enabled?'':'muted')
+        })
+        entries='<div class="niUserCurve" data-owner="'+esc(path)+'">'+inline.row(pin,userChannels(k,type),curveLabels[type])+(links.length?'<div class="layerUsers"><small>使用此曲线的模块</small>'+links.join('')+'</div>':'')+'</div>'
       }
     }
     if(objectTypes[type])value='<select aria-label="'+esc(k)+'" data-resource="'+esc(k)+'">'+options(objectChoices(type,st.p.production),v)+'</select>'

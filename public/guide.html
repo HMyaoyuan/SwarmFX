@@ -10,10 +10,12 @@
 <header><nav><b>Swarm<i>FX</i></b><a href="/">返回编辑器 ↗</a></nav></header>
 <main><h1>让 AI 直接制作本机特效工程</h1>
 <p class="lead"><strong>用 CLI 或本机 MCP 就能新建、编辑、保存并渲染 SwarmFX 工程。</strong>制作时无需打开浏览器、操作文件选择框、调整扩展权限或启动 UE。完成后，人可以在网页里打开工程查看 Level 和 Sequencer。</p>
-<div class="actions"><a class="go" href="/llms.txt">给 AI 的纯文本指南</a><button type="button" id="copy" class="go">复制给 AI 的任务说明</button><a href="#review">查看工程</a></div>
+<div class="actions"><a class="go" href="/llms.txt">给 AI 的纯文本指南</a><button type="button" id="copy" class="go">复制给 AI 的任务说明</button><a href="#layers">逐帧精修</a><a href="#review">查看工程</a></div>
 <pre id="prompt">请在 SwarmFX 中制作以下效果，交付可编辑的 .swarmfx.json 和关键帧预览 PNG。
 先通过 HTTP 读取 https://vfx.swarming.cn/llms.txt 。用本机 CLI 或已绑定的 stdio MCP 工作，无需操作浏览器、桌面或 UE。没有连接 MCP 就用 CLI。
-新建工程用 init --preset basic，修改已有工程先 read。按 catalog 核对参数，取 revision 后先试写再提交。用 check 校验，用 inspect 查粒子，用 render 按关键时间取景并检查图片。需要视频时用 render --range 直接导出 MP4。最后给出工程和图片的绝对路径。
+新建工程用 init --preset basic，修改已有工程先 read 和 stack，看清已有分层、关联曲线和手工关键帧。
+先做大形和节奏。能在同一批粒子里做的运动、大小和明暗就留在原发射器。新开发射器要说明独立职责。给每层命名，写清用途和联动关系。保留无关的键和切线。
+检查起势、峰值、消散和前后帧。用 --around 与 --compare 逐层看图，按需要用 layerKey 调整单个键再渲染，交接时说明看过哪些帧、保留哪些控制。按 catalog 核对参数，取 revision 后先试写再提交。用 check 校验，用 inspect 查粒子，用 render 按关键时间取景并检查图片。需要视频时用 render --range 直接导出 MP4。最后给出工程和图片的绝对路径。
 效果要求：</pre>
 <script>document.getElementById('copy').onclick=async function(){const el=document.getElementById('prompt');try{await navigator.clipboard.writeText(el.textContent);this.textContent='已复制，请补充效果要求'}catch{const range=document.createRange();range.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='已选中，请手动复制'}}</script>
 <h2>1　准备本机工具</h2>
@@ -31,6 +33,18 @@ node $sf catalog /workflow
 node $sf catalog /limits
 node $sf catalog /production/actions</pre>
 <p><code>catalog</code> 默认返回索引，用 <code>catalog --all</code> 获取全部目录。还可查 <code>/fields</code>、<code>/pipeline</code>、<code>/production/actorRanges</code>、<code>/vfx</code>。每个系统最多 24 个发射器，每次最多 100 条指令。</p>
+<h2 id="layers">在同一发射器里逐层精修</h2>
+<p><a href="/?example=layered&amp;workspace=niagara">打开「潮汐」单发射器样例</a>。大场 roll 控制主流，小场 grain 反向漂移，到粒子寿命中段才逐渐打散边缘。两层各有自己的尺度、速度、种子和曲线。mass 让长寿命的粒子更大更亮。</p>
+<p>在 Niagara 的粒子更新阶段按加号，可以添加多次 Curl Noise Force。点击模块可以在原位调参数、改名和写注释。复制时私有曲线独立，User 曲线仍然共用。用 <strong>A/B</strong> 临时关闭当前层，按 Esc 恢复。输入帧号或用两侧箭头逐帧走。标量常量旁的菱形可以建立时间曲线，已有时间曲线支持在当前帧改值、加键、删键和跳到相邻键。</p>
+<p>示例在第 108 帧暂停，右侧选中小场。展开左侧 User 曲线，点击下方的模块名可以直接跳到对应参数所在的层。看第 106–110 帧的亮度，再看 112 帧的粒径和 118 帧的卷动。<code>User.Energy.Curve</code> 按每颗粒子的归一化年龄控制大小、颜色和发光。<code>User.Pulse.Curve</code> 按镜头时间调粒径。只改峰值时，改 light 的 Intensity 即可。</p>
+<pre>node $sf init tide.swarmfx.json --preset layered
+node $sf stack tide.swarmfx.json --emitter em1
+node $sf stack tide.swarmfx.json --emitter em1 --instance light
+node $sf catalog /layers/example
+node $sf render tide.swarmfx.json --around 108 --compare em1/grain --width 480 --height 270 --out grain.png</pre>
+<p>左列是完整画面，右列只关掉细扰动。两边同帧、同镜头，工程保持原样。试写和校验会提示可能重复的生成条件、相同采样场、未开启的力解算和共享曲线的影响范围。请按画面决定是否保留每层。</p>
+<p>下面的操作数组只调整第 108 帧的峰值，提交方式见下一节，文件换成 tide.swarmfx.json。<code>frame</code> 使用工程帧率，<code>at</code> 使用曲线横轴，默认是 0 到 1 的归一化年龄。</p>
+<pre>[{"op":"layerKey","id":"em1","instance":"light","input":"Intensity","frame":108,"value":3.25}]</pre>
 <h2>3　试写、提交和渲染</h2>
 <p>以下示例为刚建的 basic 工程添加摄像机切换、运动和泛光关键帧。请在新目录运行，避免与同名编辑文件冲突。实际创作时可把自己的指令数组写入 edits.json。</p>
 <pre>node $sf catalog /workflow/sequenceExample | Set-Content -Encoding utf8 edits.json
@@ -61,7 +75,7 @@ node $sf render scene.swarmfx.json --range 0:6 --fps 60 --width 1280 --height 72
   "radius":300,"strength":0.32,"tint":"#66dbff","gain":4}]</pre>
 <p>会生成球体、材质 <code>M_wave</code> 和三条缩放轨道。可在材质编辑器调折射强度、颜色和自发光，或用 <code>materialValue</code> 修改 <code>strength</code>、<code>tint</code>、<code>gain</code>。新建的 Distortion 母材质也可偏移场景颜色。请在关卡里查看折射，粒子单独预览不包含场景背景。</p>
 <h2>6　可选的本机 MCP</h2>
-<p>已绑定工程时，调用 <code>swarmfx_read</code> 获取文件版本，<code>swarmfx_apply</code> 提交，<code>swarmfx_check</code> 校验。<code>swarmfx_render</code> 接收 <code>{"times":[0.5,1,1.5]}</code> 并直接返回 PNG。<code>swarmfx_inspect</code> 接收 <code>{"time":2.7,"particles":true,"performance":true}</code>。另有 catalog、details 和 undo。视频导出和导入外部文件使用 CLI。无需为一次创作修改全局设置。</p>
+<p>已绑定工程时，调用 <code>swarmfx_read</code> 获取文件版本，<code>swarmfx_stack</code> 查看分层和曲线，<code>swarmfx_apply</code> 提交，<code>swarmfx_check</code> 校验。<code>swarmfx_render</code> 接收 <code>{"times":[0.5,1,1.5]}</code> 并直接返回 PNG。<code>swarmfx_inspect</code> 接收 <code>{"time":2.7,"particles":true,"performance":true}</code>。另有 catalog、details 和 undo。视频导出和导入外部文件使用 CLI。无需为一次创作修改全局设置。</p>
 <p>要连接支持 stdio 的客户端，可将启动命令设为下面的形式，使用实际的绝对路径。服务仅绑定指定文件，无 HTTP 监听端口。</p>
 <pre>node "D:/VFX/swarmfx.mjs" mcp "D:/VFX/shot.swarmfx.json"</pre>
 <p>需要长期注册时，可参考 <a href="https://developers.openai.com/codex/mcp/" rel="noreferrer">Codex MCP 文档</a>。文件工具使用 SHA-256 版本号。页面 WebMCP 使用独立的数字版本号，适合用户明确要求操作当前页面的场景。</p>

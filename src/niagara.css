@@ -246,3 +246,24 @@ small.niTag.nEngine,.paramRow small.nEngine{background:#4a5771}
  .niValue>.spinBox{max-width:100%}
 }
 @media(max-width:840px){.windowTools{display:none}.niParam{min-height:32px}.pinChooser.wide{width:min(92vw,440px)}}
+.layerTransport,.layerKeyRow,.layerMeta{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 7px;background:var(--ue-Panel,#242424);font-size:11px}
+.layerTransport{flex:none;border-bottom:1px solid var(--ue-Recessed,#151515);font-variant-numeric:tabular-nums}
+.layerTransport #stackCount{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.layerTransport #layerFrame{width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.properties .custom summary>b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.properties .custom summary .layerCompare{padding:0 5px;font-size:10px;flex:none;gap:3px;height:20px}
+.layerCompare svg,.layerKeyRow svg,.layerTransport svg{width:12px;height:12px}
+.layerMeta{align-items:stretch;padding:4px 8px 4px 16px;flex-direction:column}
+.layerMeta input,.layerMeta textarea,.layerKeyRow input,.layerTransport input{box-sizing:border-box;border:1px solid transparent;border-radius:3px;padding:2px 5px;background:var(--ue-Recessed,#151515);color:var(--ue-Foreground,#ddd);height:21px;font:inherit;min-width:0}
+.layerMeta input,.layerMeta textarea{width:100%}
+.layerMeta textarea{resize:vertical;min-height:22px;max-height:130px;line-height:16px;field-sizing:content;height:auto;color:#c9b683}
+.layerMeta :is(input,textarea):focus,.layerTransport input:focus,.layerKeyRow input:focus{outline:none;border-color:var(--ue-Primary,#167cc8)}
+.layerKeyRow{padding:2px 6px 3px 20px;justify-content:flex-end;color:var(--ue-Foreground,#bbb)}
+.layerKeyRow input{max-width:120px;flex:1;font-variant-numeric:tabular-nums}
+.layerKeyRow.keyed [data-act^="insKey:"] svg{fill:#e3b857;color:#e3b857}
+.layerKeyRow:not(.keyed) [data-act^="insUnkey:"]{opacity:.4}
+.layerUsers{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:4px 8px 6px;background:var(--ue-Panel,#242424)}
+.layerUsers small{font-size:10px;color:var(--ue-Foreground,#bbb);opacity:.75}
+.layerUsers button.label{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:11px;height:21px;color:var(--ue-Foreground,#ddd)}
+.layerUsers button svg{margin-right:5px;width:12px;height:12px;vertical-align:middle}
+.layerUsers button.muted{opacity:.65}

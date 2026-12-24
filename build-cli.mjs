@@ -13,7 +13,7 @@ fs.mkdirSync(dir,{recursive:true})
 const packs=Object.fromEntries(Object.keys(folders).map(f=>[f,fs.readFileSync('resources/vfx/'+f+'.zip').toString('base64')]))
 const renderDeps=Object.fromEntries(['webgpu','@napi-rs/canvas'].map(k=>[k,JSON.parse(fs.readFileSync('node_modules/'+k+'/package.json','utf8')).version]))
 await build({external:Object.keys(renderDeps),plugins:[{name:'single-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:fs.realpathSync('node_modules/three/build/three.webgpu.js')}))}}],define:{SWARMFX_PACKS:JSON.stringify(packs)},entryPoints:['cli.mjs'],bundle:true,minify:true,platform:'node',target:'node22',format:'esm',outfile:dir+'/swarmfx.mjs',banner:{js:'#!/usr/bin/env node'}})
-const pkg={name:'swarmfx-cli',version:'1.2.0',optionalDependencies:renderDeps,description:'SwarmFX local project CLI and stdio MCP',bin:{swarmfx:'swarmfx.mjs'},engines:{node:'>=22'},type:'module',files:['swarmfx.mjs','README.md','LICENSES.txt'],license:'UNLICENSED',private:true}
+const pkg={name:'swarmfx-cli',version:'1.3.0',optionalDependencies:renderDeps,description:'SwarmFX local project CLI and stdio MCP',bin:{swarmfx:'swarmfx.mjs'},engines:{node:'>=22'},type:'module',files:['swarmfx.mjs','README.md','LICENSES.txt'],license:'UNLICENSED',private:true}
 fs.writeFileSync(dir+'/package.json',JSON.stringify(pkg,null,2))
 fs.copyFileSync('public/cli-readme.md',dir+'/README.md')
 fs.copyFileSync('dist/LICENSES.txt',dir+'/LICENSES.txt')

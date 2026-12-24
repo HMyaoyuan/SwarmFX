@@ -26,6 +26,7 @@ const geometry=k=>({sphere:()=>new T.SphereGeometry(.5,64,36),cube:()=>new T.Box
 function spriteLayer(engine,layer,graph,textures){
  const count=layer.cap||layer.n,arr=new T.StorageBufferAttribute(count*4,4),buffer=storage(arr,'vec4').toReadOnly()
  const k=instanceIndex.mul(uint(4)),p=buffer.element(k),c=varying(buffer.element(k.add(uint(1))))
+ const glow=varying(buffer.element(k.add(uint(2))).x).max(0)
  const d=uv().sub(.5).length().mul(2),fade=d.oneMinus().saturate(),m=new T.SpriteNodeMaterial()
  const out=graph?compileGraph(graph,textures,{particle:c}):{}
  m.positionNode=p.xyz
@@ -34,7 +35,7 @@ function spriteLayer(engine,layer,graph,textures){
  const source=!graph&&layer.e.material==='texture'&&textures.get(layer.e.spriteAsset)
  const sample=source?texture(source,uv()):null
  const alpha=sample?(source.colorSpace===T.NoColorSpace?sample.r:sample.a):fade.pow(1.8)
- m.colorNode=(out.base||(out.emission?vec3(0):c.rgb)).add(out.emission||vec3(0)).mul(graph?1:1.75)
+ m.colorNode=(out.base||(out.emission?vec3(0):c.rgb)).add(out.emission||vec3(0)).mul(graph?1:1.75).mul(glow.mul(.42).add(1))
  const usesParticleAlpha=graph?.nodes.some(n=>n.type==='ParticleAlpha'||Object.values(n.inputs).some(link=>link.endsWith('.a')&&graph.nodes.find(o=>o.id===link.split('.')[0])?.type==='ParticleColor'))
  m.opacityNode=out.opacity?out.opacity.x.mul(usesParticleAlpha?1:c.a).saturate():c.a.mul(alpha).saturate()
  m.transparent=true;m.depthTest=true;m.depthWrite=false;m.blending=(graph?graph.blend==='translucent':layer.e.blend==='normal')?T.NormalBlending:T.AdditiveBlending
