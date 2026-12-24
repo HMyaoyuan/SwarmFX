@@ -253,7 +253,7 @@ export function authorAction(p,a){
  }
  return true
 }
-export const productionCatalog={coordinates:'厘米，Z 向上，旋转单位为度。动画轨道时间单位为秒。',actors,operations,ports,animatable,materialFunctions,materialShortcuts,detailProperties:propertyCatalog(),actions:[
+export const productionCatalog={actorRanges:ranges,coordinates:'厘米，Z 向上，旋转单位为度。动画轨道时间单位为秒。',actors,operations,ports,animatable,materialFunctions,materialShortcuts,detailProperties:propertyCatalog(),actions:[
  {op:'level',id:'studio2',create:true,name:'预览关卡',template:'studio'},
  {op:'actor',kind:'point',id:'lamp',values:{x:0,y:200,z:250,color:'#ff8044',intensity:25}},
  {op:'setDetails',id:'lamp',scope:'PointLightComponent',values:{bUseTemperature:true,Temperature:4200,IntensityUnits:'CANDELAS'}},

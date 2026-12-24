@@ -1,0 +1,50 @@
+# SwarmFX | Local VFX project authoring
+
+SwarmFX 是独立的 WebGPU 编辑器。用户说“在 vfx.swarming.cn 里做特效”，通常是要一个可由该网站打开的本机 .swarmfx.json 工程。创建、修改、校验和渲染都可以用 CLI 或本机 stdio MCP 完成，无需控制浏览器或启动 Unreal Engine。
+
+## Choose the tool
+
+- For a new scene use the local CLI. To edit an existing file, use its exact path or the stdio MCP server already bound to it. No MCP registration is required for CLI work.
+- Website access is not a prerequisite. Fetch this text or the package over HTTPS. Do not drive a desktop, browser, extension settings or file picker to author or validate a project. Use a live page only when the user specifically asks for page interaction or needs to review it there.
+- A browser-only draft is not a disk file. If asked to modify that exact draft, request the saved .swarmfx.json. Do not overwrite an unrelated example or silently create a replacement.
+- Return the absolute local project path and rendered PNGs to the user. The site does not store projects. Never upload project data to this site.
+
+## Set up in the working directory (Node.js 22+)
+
+Use an existing compatible CLI if available. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
+
+    npm install --prefix .swarmfx-tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund https://vfx.swarming.cn/swarmfx-cli.tgz
+    node .swarmfx-tools/node_modules/swarmfx-cli/swarmfx.mjs --version
+
+Below, "swarmfx" stands for that node command or an installed swarmfx binary. For editing alone, a single file also works: https://vfx.swarming.cn/swarmfx.mjs
+SHA-256 list: https://vfx.swarming.cn/checksums.txt
+The single-file CLI renders when webgpu@0.6.2 and @napi-rs/canvas@0.1.80 are installed beside it. Check the adapter and native dependencies if render fails. Editing and structural checks still work. Report missing visual verification honestly.
+
+## Author and verify
+
+1. Only for a new project: swarmfx init shot.swarmfx.json --preset basic
+   basic starts with em1 and a lit Level with fx, cine and grade. production is a populated demo. init never replaces an existing file.
+2. swarmfx read shot.swarmfx.json --summary
+   Read the revision, emitter and actor IDs, FPS and camera cuts. Inspect details with read --path /production/levels/0 or /emitters/0. Paths are JSON Pointers. Use the active level ID.
+3. swarmfx catalog /workflow
+   Plain catalog is an index. A complete JSON directory is also available at https://vfx.swarming.cn/catalog.json . Use /limits, /fields, /enums, /pipeline, /production/actions, /production/actorRanges, /vfx or catalog --all. No need to parse the bundled JavaScript. The maximum is 24 emitters per system and 100 actions per batch.
+4. Write a UTF-8 JSON array to edits.json. Adapt the examples to the requested effect and the IDs you read. For a runnable starting example on basic, use catalog /workflow/sequenceExample. Level positions are centimeters, Z up. Use levelTrack for Level objects, cameraCut for camera changes, track for particle properties. Times are seconds.
+5. Replace HASH with the current revision. Check the exit status of each command.
+    swarmfx apply shot.swarmfx.json --revision HASH --actions edits.json --dry-run
+    swarmfx apply shot.swarmfx.json --revision HASH --actions edits.json
+    swarmfx check shot.swarmfx.json
+   On conflict re-read and rebase changes. Refresh the revision after each real write. undo restores one .bak. For an external asset use the CLI import command with --file, --id and --revision, then place it with an actor action. For bundled resources use the vfx actions.
+6. Render actual frames at important moments and inspect the resulting PNG. A successful check only validates structure and references.
+    swarmfx render shot.swarmfx.json --time 0.5,1,1.5 --out review.png
+    swarmfx render shot.swarmfx.json --frame 60 --camera cine --out shot-60.png
+    swarmfx render shot.swarmfx.json --view particles --time 1 --out particles.png
+   By default render follows active Level camera cuts, falling back to the editor camera before the first cut. --camera editor overrides the cuts. Multiple samples make one labeled contact sheet. Choose a new PNG filename for every run. Use --width 960 --height 540 per frame. The report lists the camera, normalized projected actor origins (not bounding boxes), and near-white/near-black pixel percentages. Review framing, motion and highlights in the pixels. Adjust edits and render again as needed.
+
+## Optional local MCP
+
+    swarmfx mcp shot.swarmfx.json
+
+This is a stdio JSON-RPC server bound to one existing project. Use swarmfx_read with summary=true, swarmfx_catalog with path="/workflow", swarmfx_details, swarmfx_apply with revision/actions/dryRun, swarmfx_check and swarmfx_render with {"times":[0.5,1,1.5],"width":640,"height":360}. Render returns JSON and inline image/png, without writing an arbitrary path. swarmfx_undo requires the current revision. CLI and local MCP use SHA-256 revisions. The separate WebMCP interface uses numeric revisions for live tabs only.
+
+Human guide: https://vfx.swarming.cn/guide/
+Editor for human review: https://vfx.swarming.cn/?workspace=sequencer

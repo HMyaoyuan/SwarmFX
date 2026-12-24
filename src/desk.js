@@ -375,7 +375,7 @@ export function desk(api){
    show:mode==='material'||mode==='mesh'?[...(mode==='material'&&preview==='plane'&&graph.current().library?[['wdToggle:darkBackdrop',mark(stage?.manual.darkBackdrop),'深色特效背景'],'-']:[]),['wdToggle:environment',mark(stage?.manual.environment),'显示环境'],['wdToggle:floor',mark(stage?.manual.floor),'显示地板']]:[['wdToggle:grid',mark(stage?.manual.grid),'网格'],['wdToggle:helpers',mark(stage?.manual.helpers),'光源和相机图标'],['wdToggle:showFX',mark(stage?.manual.showFX),'粒子系统']],
    view:[['wdFrame','focus','聚焦所选 F'],['wdCam:perspective','rotate-ccw','恢复透视视图'],['wdMenu:show','eye','显示选项'],['wdBackground','palette','环境底色'],['wdScreenshot','camera','保存视口截图']],
    create:[['wdNew:level','mountain','关卡'],['wdNew:mat','disc','材质'],['miCreate','disc','材质实例'],['wdAdd:fx','atom','Niagara 系统实例'],['wdRig','bone','机械翼'],['wdImport','file-up','导入文件']],
-   help:[['wdHelp','book-open','关卡操作指南'],['help','atom','Niagara 操作指南'],['api','braces','AI 与指令']]
+   help:[['wdHelp','book-open','关卡操作指南'],['help','atom','Niagara 操作指南'],['api','braces','本机 CLI 与 MCP']]
   })[k]
  }
  function enterAsset(a){

@@ -102,7 +102,7 @@ const cli=(args,input='',expected=0)=>{
  assert.equal(r.status,expected,r.stderr||r.error?.message)
  return expected?r.stderr:r.stdout.trim().split('\n').map(line=>JSON.parse(line))
 }
-test('web file session, CLI, revision guards, backup and six MCP tools work on one disk file',async t=>{
+test('web file session, CLI, revision guards, backup and MCP tools work on one disk file',async t=>{
  const dir=await fs.mkdtemp(join(tmpdir(),'swarmfx-')),file=join(dir,'光 翼.swarmfx.json')
  t.after(async()=>{for(const f of [file,file+'.bak'])await fs.unlink(f).catch(()=>{});await fs.rmdir(dir)})
  const [first]=cli(['init',file])
@@ -133,7 +133,7 @@ test('web file session, CLI, revision guards, backup and six MCP tools work on o
  const requests=[['initialize',{protocolVersion:'2025-06-18'}],['tools/list'],call('read',{summary:true}),call('catalog',{path:'/fields'}),call('details',{id:'peach'}),call('apply',{actions,revision:read.revision}),call('check'),call('apply',{actions,revision:read.revision})]
  const result=cli(['mcp',file],requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n').map(r=>r.result)
  assert.equal(result[0].protocolVersion,'2025-06-18')
- assert.equal(result[1].tools.length,6)
+ assert.deepEqual(result[1].tools.map(t=>t.name).sort(),['apply','catalog','check','details','read','render','undo'].map(k=>'swarmfx_'+k))
  for(const item of result.slice(2,-1))assert.ok(!item.isError,item.content[0].text)
  assert.ok(result.at(-1).isError)
  const check=JSON.parse(result[6].content[0].text)

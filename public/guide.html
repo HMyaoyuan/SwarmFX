@@ -1,38 +1,60 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SwarmFX · 本机工程与 Codex</title>
+<title>SwarmFX · 用 CLI 或 MCP 制作和渲染本机工程</title>
+<meta name="description" content="在本机用 SwarmFX CLI 或 stdio MCP 新建、修改和渲染工程，无需打开浏览器。">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Agent instructions">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151619;color:#d5d8df;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}header{background:#202328;border-bottom:1px solid #383d42}nav,main{max-width:830px;margin:auto;padding:17px 25px}nav{display:flex;align-items:center;justify-content:space-between;font-size:14px}b,strong,h1,h2{color:white}nav b{font-size:19px;letter-spacing:-.6px}nav i{font-style:normal;color:#59c9ff}a{color:#71c8ff;text-underline-offset:4px}h1{line-height:1.22;font-size:clamp(28px,5vw,40px);letter-spacing:-1px;margin:32px 0 10px}h2{font-size:21px;margin-top:36px;padding-top:24px;border-top:1px solid #3c3f42}p,li{margin:.6em 0}pre{white-space:pre-wrap;word-break:break-word;padding:18px;background:#0b0d0f;border-left:3px solid #2086db;border-radius:2px;font:14px/1.7 Consolas,monospace;color:#dbecfc}code{color:#b6dbff;overflow-wrap:anywhere}.go{background:#0867bd;display:inline-block;text-decoration:none;color:white;border-radius:4px;padding:6px 14px;margin:.7em .6em .7em 0;font-weight:600}footer{padding:28px 0 44px;font-size:14px;color:#afb7c0}small{font-size:14px;color:#bbc4d2}
+.lead{color:#e6edf4;font-size:17px}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.actions .go{margin:.5em 0}button.go{border:0;cursor:pointer;font:inherit;font-weight:600}button.go:hover{background:#1879ce}pre{overflow-wrap:anywhere}nav{gap:12px}
 </style></head><body>
 <header><nav><b>Swarm<i>FX</i></b><a href="/">返回编辑器 ↗</a></nav></header>
-<main><h1>与 Codex 编辑同一个本机工程</h1>
-<p>网页在你的电脑上运行。工程文件包含粒子、材质、关卡、动画和导入的资源。网站没有上传工程的接口。命令行与 MCP 只读写本机文件。使用外部智能体时，请留意它自己的数据处理设置。</p>
-<h2>1　连接工程文件</h2>
-<p>用桌面 Chrome 或 Edge 打开<a href="/?example=docking&amp;workspace=level">三窗格示例</a>。在「文件 → 工程另存为」选择一个工作目录，文件命名为 <code>scene.swarmfx.json</code>。底栏显示「已保存」后，可以让本机工具读写它。</p>
-<p>更改会自动写入文件。重新进入页面后可以在文件菜单重新连接。浏览器若只支持导入和下载，请导入最新副本，编辑后再下载。清空浏览器数据会清除草稿及最近连接，磁盘文件仍在。</p>
-<h2>2　准备本机工具</h2>
-<p>使用 Node.js 22 或更高版本。将单文件工具下载到工程目录。也可以安装同一版本的 npm 包。任选一种即可。</p>
-<a class="go" href="/swarmfx.mjs" download>下载 swarmfx.mjs</a><a href="/swarmfx-cli.tgz" download>npm 安装包</a>　<a href="/checksums.txt">SHA-256</a>
-<pre>node swarmfx.mjs read scene.swarmfx.json --summary
-node swarmfx.mjs catalog /production/actions
-node swarmfx.mjs check scene.swarmfx.json</pre>
-<p>如果使用 npm，可以用下面的命令安装，然后用 <code>swarmfx</code> 代替 <code>node swarmfx.mjs</code>。</p>
-<pre>npm install -g https://vfx.swarming.cn/swarmfx-cli.tgz</pre>
-<h2>3　让 Codex 直接改文件</h2>
-<p>在同一目录启动本机 Codex。可以把下面这段发给它。</p>
-<pre>先运行 node swarmfx.mjs read scene.swarmfx.json --summary。
-用 node swarmfx.mjs catalog /fields 核对参数。把第一个发射器的速率改为 1800，保留其他内容。
-把修改写成 JSON 操作数组放进 edits.json。先运行
-node swarmfx.mjs apply scene.swarmfx.json --revision 最新哈希 --actions edits.json --dry-run
-用刚读到的 revision 代替最新哈希。验证成功后去掉 --dry-run 提交。
-如果版本冲突就重新读取，保留我在网页里做的修改。</pre>
-<p>网页空闲时会自动读回修改。编辑框正在输入时先提交或移开焦点。遇到「文件冲突」，先另存副本，再载入磁盘版本比对。CLI 保留上一次写入前的 <code>.bak</code>。撤销 CLI 修改可用 <code>undo</code> 加当前文件的 <code>--revision</code>。</p>
-<h2>4　可选的 MCP 连接</h2>
-<p>在终端运行下面的命令，替换成实际的绝对路径。这个服务只绑定指定的单个工程，使用标准输入输出，不监听网络端口。</p>
-<pre>codex mcp add swarmfx -- node "D:/VFX/swarmfx.mjs" mcp "D:/VFX/scene.swarmfx.json"
-codex mcp list</pre>
-<p>在新的 Codex 会话中用 <code>swarmfx_read</code> 获取文件版本，然后用 <code>swarmfx_apply</code> 提交。还有 <code>swarmfx_catalog</code>、<code>swarmfx_details</code>、<code>swarmfx_check</code> 和 <code>swarmfx_undo</code>。参见 <a href="https://developers.openai.com/codex/mcp/" rel="noreferrer">Codex MCP 文档</a>。</p>
-<p>支持 WebMCP 的浏览器还可以直接操作打开的页面，包括布局、播放、预览截图和粒子读回。网页工具使用数字版本号，文件工具使用内容哈希，两种版本号不能互用。</p>
+<main><h1>让 AI 直接制作本机特效工程</h1>
+<p class="lead"><strong>用 CLI 或本机 MCP 就能新建、编辑、保存并渲染 SwarmFX 工程。</strong>制作时无需打开浏览器、操作文件选择框、调整扩展权限或启动 UE。完成后，人可以在网页里打开工程查看 Level 和 Sequencer。</p>
+<div class="actions"><a class="go" href="/llms.txt">给 AI 的纯文本指南</a><button type="button" id="copy" class="go">复制给 AI 的任务说明</button><a href="#review">查看工程</a></div>
+<pre id="prompt">请在 SwarmFX 中制作以下效果，交付可编辑的 .swarmfx.json 和关键帧预览 PNG。
+先通过 HTTP 读取 https://vfx.swarming.cn/llms.txt 。用本机 CLI 或已绑定的 stdio MCP 工作，无需操作浏览器、桌面或 UE。没有连接 MCP 就用 CLI。
+新建工程用 init --preset basic，修改已有工程先 read。按 catalog 核对参数，取 revision 后先试写再提交。用 check 校验，用 render 按关键时间取景并检查图片。最后给出工程和图片的绝对路径。
+效果要求：</pre>
+<script>document.getElementById('copy').onclick=async function(){const el=document.getElementById('prompt');try{await navigator.clipboard.writeText(el.textContent);this.textContent='已复制，请补充效果要求'}catch{const range=document.createRange();range.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='已选中，请手动复制'}}</script>
+<h2>1　准备本机工具</h2>
+<p>需要 Node.js 22 或更新版本。建议在独立工作目录安装 npm 包，包含渲染所需的可选原生依赖。以下命令在 PowerShell 中运行，无需全局安装。</p>
+<pre>npm.cmd install --prefix .swarmfx-tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund https://vfx.swarming.cn/swarmfx-cli.tgz
+$sf = ".swarmfx-tools/node_modules/swarmfx-cli/swarmfx.mjs"
+node $sf --version</pre>
+<p>仅编辑和校验时，也可下载单文件工具并将 <code>$sf</code> 设为它的路径。单文件工具要渲染，需在它所在目录安装 <code>webgpu@0.6.2</code> 和 <code>@napi-rs/canvas@0.1.80</code>。渲染需要可用的 WebGPU 适配器。</p>
+<div class="actions"><a href="/swarmfx.mjs" download>单文件 CLI</a><a href="/swarmfx-cli.tgz" download>npm 安装包</a><a href="/checksums.txt">SHA-256 校验清单</a><a href="/catalog.json">完整指令目录</a></div>
+<h2>2　新建或读取本机工程</h2>
+<p>新作品用 basic，它带基础发射器、灯光、摄影机和特效对象。production 是带演示内容的光翼工程。<strong>编辑已有工程时跳过 init</strong>，使用原文件路径。</p>
+<pre>node $sf init shot.swarmfx.json --preset basic
+node $sf read shot.swarmfx.json --summary
+node $sf catalog /workflow
+node $sf catalog /limits
+node $sf catalog /production/actions</pre>
+<p><code>catalog</code> 默认返回索引，用 <code>catalog --all</code> 获取全部目录。还可查 <code>/fields</code>、<code>/pipeline</code>、<code>/production/actorRanges</code>、<code>/vfx</code>。每个系统最多 24 个发射器，每次最多 100 条指令。</p>
+<h2>3　试写、提交和渲染</h2>
+<p>以下示例为刚建的 basic 工程添加摄像机切换、运动和泛光关键帧。请在新目录运行，避免与同名编辑文件冲突。实际创作时可把自己的指令数组写入 edits.json。</p>
+<pre>node $sf catalog /workflow/sequenceExample | Set-Content -Encoding utf8 edits.json
+$rev = (node $sf read shot.swarmfx.json --summary | ConvertFrom-Json).revision
+node $sf apply shot.swarmfx.json --revision $rev --actions edits.json --dry-run
+if ($LASTEXITCODE) { throw "试写失败，请检查指令" }
+node $sf apply shot.swarmfx.json --revision $rev --actions edits.json
+if ($LASTEXITCODE) { throw "写入失败，请重读工程" }
+node $sf check shot.swarmfx.json
+node $sf render shot.swarmfx.json --time "0.5,1,1.5" --out review.png</pre>
+<p>每次写入后重新取 revision。版本冲突时先读新文件，保留人的修改。上一个版本保存在同目录的 .bak，可用 <code>undo</code> 加当前版本撤销。</p>
+<p><code>check</code> 检查结构和资源引用。<code>render</code> 直接离屏渲染当前关卡，按 Sequencer 的镜头切换取景。第一条切换前使用编辑器机位。多个时间会输出带时间标签的拼图。用新文件名保存，不会覆盖已有图片。</p>
+<pre>node $sf render shot.swarmfx.json --frame 60 --camera cine --out frame-60.png
+node $sf render shot.swarmfx.json --time 1 --view particles --out particles.png</pre>
+<p>每张图的宽高可用 <code>--width</code> 和 <code>--height</code> 指定。命令也会返回镜头 ID、物体原点的归一化屏幕位置及接近纯白和纯黑的像素比例。原点可能在物体外，亮斑也可能是设计效果。请结合 PNG 判断构图和曝光。若机器不能渲染，仍可编辑和校验，交付时应注明未做画面验证。</p>
+<p>需要嵌入单文件模型、贴图或点缓存时，先用 <code>import shot.swarmfx.json --file model.glb --id model1 --revision 当前哈希 --dry-run</code> 试写。正式提交后，在下一批操作里用 actor 放置模型。外部资源请使用自包含文件。</p>
+<h2>4　可选的本机 MCP</h2>
+<p>已绑定工程时，调用 <code>swarmfx_read</code> 获取文件版本，<code>swarmfx_apply</code> 提交，<code>swarmfx_check</code> 校验。<code>swarmfx_render</code> 接收 <code>{"times":[0.5,1,1.5]}</code> 并直接返回 PNG。另有 catalog、details 和 undo。无需为一次创作修改全局设置。</p>
+<p>要连接支持 stdio 的客户端，可将启动命令设为下面的形式，使用实际的绝对路径。服务仅绑定指定文件，无 HTTP 监听端口。</p>
+<pre>node "D:/VFX/swarmfx.mjs" mcp "D:/VFX/shot.swarmfx.json"</pre>
+<p>需要长期注册时，可参考 <a href="https://developers.openai.com/codex/mcp/" rel="noreferrer">Codex MCP 文档</a>。文件工具使用 SHA-256 版本号。页面 WebMCP 使用独立的数字版本号，适合用户明确要求操作当前页面的场景。</p>
+<h2 id="review">在网页里查看或接着编辑</h2>
+<p>打开<a href="/?workspace=sequencer">关卡和 Sequencer</a>，从文件菜单打开本机 .swarmfx.json，进入序列查看时间轴。已连接的网页会在空闲时读取外部修改。只有浏览器草稿的作品，需要先由人通过「工程另存为」保存到磁盘，才能让本机工具接着修改。</p>
+<p>文件包含粒子、材质、关卡、动画和已嵌入的资源。本站不上传工程。浏览器可能再次请求文件授权。外部智能体如何处理数据取决于用户自己的工具及设置。</p>
 <h2>5　查看材质与粒子</h2>
 <p>用 Ctrl + 空格打开内容侧滑菜单。右击材质球选择「创建材质实例」，勾选参数后可覆盖父材质值。Niagara 发射器标题的「…」菜单可以添加 Death 或 Collision 子发射器。关卡与资源可以用「文件 → 导出含资源的工程包」打包。</p>
 <h2 id="vfx">6　特效资源</h2>

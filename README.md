@@ -4,6 +4,22 @@
 
 [打开编辑器](https://vfx.swarming.cn/) · [光翼关卡](https://vfx.swarming.cn/?example=details&workspace=level) · [三窗格示例](https://vfx.swarming.cn/?example=docking&workspace=level) · [本机文件和智能体指南](https://vfx.swarming.cn/guide/)
 
+## 让 AI 制作工程
+
+请将[纯文本工作说明](https://vfx.swarming.cn/llms.txt)交给智能体。默认用本机 CLI 或当前已经绑定目标文件的 stdio MCP。制作、保存和逐帧检查都无需启动网页、UE 或操作系统文件选择框。只有原作仅存于浏览器草稿中时，才需要人先将它另存为本机工程。
+
+可在工作目录执行 `npm install --prefix .swarmfx-tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund https://vfx.swarming.cn/swarmfx-cli.tgz`，随后用 `node .swarmfx-tools/node_modules/swarmfx-cli/swarmfx.mjs` 代替下文的 `swarmfx`。新作先运行 `init shot.swarmfx.json --preset basic`，已有作品先运行 `read shot.swarmfx.json --summary`。`catalog` 默认是索引，`catalog --all` 和[在线指令目录](https://vfx.swarming.cn/catalog.json)提供完整数据。`catalog /limits` 列出数量上限，`catalog /workflow/sequenceExample` 给出可直接用于 basic 的示例操作数组。
+
+```sh
+swarmfx render shot.swarmfx.json --time 0.5,1,1.5 --out review.png
+swarmfx render shot.swarmfx.json --frame 60 --camera cine --out frame-60.png
+swarmfx render shot.swarmfx.json --view particles --time 1 --out particles.png
+```
+
+`check` 检查文件结构和资源引用。`render` 复用编辑器的 WebGPU 粒子、Level 和后处理管线。默认跟随当前关卡 Sequencer 的镜头切换，也可以指定摄影机 ID 或 `--camera editor`。粒子模式仅渲染粒子通道。传入 1–12 个采样点，多帧会被拼在一张 PNG 中。输出文件须使用新名称。可设置每帧的 `--width` 和 `--height`。JSON 报告包含镜头、粒子槽、0–1 屏幕坐标下的物体原点以及近白和近黑像素百分比。原点不代表整个物体的可见性，亮部占比也不能代替查看实际画面。
+
+本机渲染需要可用的 WebGPU 适配器。npm 安装包声明了可选原生依赖。单独下载脚本时，在同目录安装 `webgpu@0.6.2` 和 `@napi-rs/canvas@0.1.80` 可启用渲染。其他命令只需要 Node.js。单文件资源可使用 `swarmfx import shot.swarmfx.json --file model.glb --id model1 --revision HASH --dry-run`，正式导入后再用 actor 指令放入关卡。`import` 只在 CLI 中可用，MCP 的读写范围始终是绑定的工程。
+
 ## 特效师快速上手
 
 建议在支持 WebGPU 的桌面 Chrome 或 Edge 上使用。硬件加速和文件读写能力取决于浏览器、驱动和系统授权。
@@ -97,7 +113,7 @@ codex mcp add swarmfx -- node "D:/VFX/swarmfx.mjs" mcp "D:/VFX/scene.swarmfx.jso
 codex mcp list
 ```
 
-服务绑定一个现有工程，不开启网络监听。`swarmfx_read`、`swarmfx_catalog`、`swarmfx_details`、`swarmfx_check` 用来读取工程与参数。`swarmfx_apply` 和 `swarmfx_undo` 需要当前磁盘版本。命令行和网页共用校验与编辑逻辑。
+服务绑定一个现有工程，不开启网络监听。`swarmfx_read`、`swarmfx_catalog`、`swarmfx_details`、`swarmfx_check` 用来读取工程与参数。`swarmfx_apply` 和 `swarmfx_undo` 需要当前磁盘版本。`swarmfx_render` 可以通过 `{"times":[0.5,1,1.5]}` 直接返回 PNG 和每帧数据。命令行和网页共用校验与编辑逻辑。
 
 支持 WebMCP 的浏览器还提供当前页面的播放、时间定位、布局、截图和粒子回读。可从同一页面使用 `window.SwarmFX`，先调用 `read()` 再以返回的数字版本调用 `apply(actions, revision)`。页面数字版本与磁盘哈希属于不同的会话。文件选择和新授权由人通过浏览器完成。
 

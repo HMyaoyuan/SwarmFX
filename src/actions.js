@@ -1,3 +1,4 @@
+import {limits,workflow} from './agent-catalog.js'
 import {curveTypes,getChannel,enumTypes,arrayTypes,records,objectTypes} from './user-schema.js'
 import {userKinds,functions,fieldLabels,initialValues,privateCurve,richChannel} from './links.js'
 import {inputKeys} from './model.js'
@@ -143,6 +144,7 @@ export class Studio{
   }
 }
 export const catalog=()=>({
+  limits,workflow,
   eventHandler:{op:'eventHandler',create:true,id:'sparks',source:'SOURCE_ID',event:'death',random:true,minimum:2,values:{eventCount:5,eventLife:.7,eventSpeed:2,eventColor:'#ffee88'}},
   vfx:vfxCatalog,production:productionCatalog,parameterInputs:{attributes:'attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。',userKinds,enumTypes,records,arrayTypes,curveTypes,objectTypes,functions,fieldLabels,initialValues,inputKeys,examples:[
    {op:'curve',key:'di_rate_lo',value:{type:'linear',points:[[0,1],[1,0]]}},
@@ -155,7 +157,7 @@ export const catalog=()=>({
    {op:'user',name:'Density',type:'float',value:800},{op:'bind',key:'rate',value:{mode:'parameter',path:'User.Density'}},
    {op:'user',name:'Density',rename:'SpawnRate'},{op:'bind',key:'life',value:{mode:'random',lo:1,hi:3}},
    {op:'bind',key:'size',value:{mode:'function',fn:'Multiply Float',args:{A:{mode:'parameter',path:'User.Intensity'},B:4}}},
-  ],moduleInputs:{usage:'在 flux_read 的目标阶段找到实例 id 和定义的输入名。以下两个操作任选其一，用 reset 清除覆盖。',examples:[
+  ],moduleInputs:{usage:'在 swarmfx_read 的目标阶段找到实例 id 和定义的输入名。以下两个操作任选其一，用 reset 清除覆盖。',examples:[
     {op:'instance',id:'em1',instance:'brightness',bindings:{Gain:{mode:'random',lo:.6,hi:1.4}}},
     {op:'instance',id:'em1',instance:'brightness',links:{Gain:'Particles.亮度'}}
   ]}},curveTemplates:Object.keys(curveTemplates),keyModes,

@@ -13,7 +13,7 @@ import {bloom} from 'three/addons/tsl/display/BloomNode.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {TransformControls} from 'three/addons/controls/TransformControls.js'
 import {meshMaterial,clock,compileGraph} from './materials.js'
-import {loadAsset,instantiate} from './content.js'
+import {loadAsset as browserAsset,instantiate} from './content.js'
 import {activeLevel,frameLevel,primitives,lights} from './authoring.js'
 import {clamp} from './math.js'
 
@@ -42,7 +42,7 @@ function spriteLayer(engine,layer,graph,textures){
  return {object:sprite,capacity:count,arr,size,dispose(){const buf=engine.backend.get(arr).buffer;buf?.destroy();m.dispose()}}
 }
 export async function createStage(api,canvas,events){
- const {st,ui}=api,source=api.view.engine()
+ const {st,ui}=api,source=api.view.engine(),loadAsset=api.loadAsset||browserAsset
  const renderer=new T.WebGPURenderer({canvas,antialias:true,...(source?.device?{device:source.device}:{})})
  await renderer.init()
  renderer.setPixelRatio(Math.min(1.65,window.devicePixelRatio||1))
@@ -284,7 +284,7 @@ export async function createStage(api,canvas,events){
  }
  const textureWait=new Set()
  function ensureTextures(w){
-   for(const a of w.assets.filter(a=>a.kind==='texture'))if(!textureWait.has(a.id)){
+   for(const a of w.assets.filter(a=>a.kind==='texture'&&(!api.assetFilter||api.assetFilter(a))))if(!textureWait.has(a.id)){
     textureWait.add(a.id)
     loadAsset(a).then(t=>{textures.set(a.id,t.texture);worldKey='';invalidate()}).catch(e=>events.error(e.message))
    }

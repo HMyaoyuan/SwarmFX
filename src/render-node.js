@@ -1,0 +1,172 @@
+// The CLI and stdio server share the editor's GPU simulation, materials,
+// camera cuts and post-process passes. No DOM, display server or HTTP listener.
+import {Buffer} from 'node:buffer'
+import {setImmediate} from 'node:timers'
+import {resolveReferences} from './user-schema.js'
+import {createStage} from './stage.js'
+import {camera as defaultCamera,createGPU,retainSpriteMaps,setSpriteMap} from './gpu.js'
+import {activeLevel} from './authoring.js'
+import {has} from './model.js'
+import {parseAsset} from './content.js'
+import {metrics,renderOptions} from './render-options.js'
+
+async function nativeRuntime(){
+ try{
+  const [gpu,canvas]=await Promise.all([import('webgpu'),import('@napi-rs/canvas')])
+  return {...gpu,...canvas}
+ }catch(e){
+  throw Error('Headless rendering requires webgpu@0.6.2 and @napi-rs/canvas@0.1.80 beside the CLI. Install the official npm bundle or run npm install --no-save --no-package-lock webgpu@0.6.2 @napi-rs/canvas@0.1.80 beside swarmfx.mjs. No browser is needed. '+e.message)
+ }
+}
+function surface(width,height,device){
+ const stub={addEventListener(){},removeEventListener(){}}
+ let color,format
+ const context={
+  configure(config){
+   color?.destroy();format=config.format
+   if(!['rgba8unorm','bgra8unorm'].includes(format))throw Error('Unsupported surface format '+format)
+   color=device.createTexture({size:[width,height],format,usage:GPUTextureUsage.COPY_SRC|GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
+  },
+  getCurrentTexture:()=>color,unconfigure(){color?.destroy();color=null}
+ }
+ const canvas={...stub,style:{},setAttribute(){},isConnected:true,getContext:()=>context,width,height,clientWidth:width,clientHeight:height,getRootNode:()=>stub,ownerDocument:stub}
+ context.canvas=canvas
+ const stride=Math.ceil(width*4/256)*256
+ const read=device.createBuffer({size:stride*height,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})
+ return {canvas,dispose(){read.destroy();context.unconfigure()},async pixels(texture){
+  const enc=device.createCommandEncoder()
+  enc.copyTextureToBuffer({texture:texture||color},{buffer:read,bytesPerRow:stride},[width,height])
+  device.queue.submit([enc.finish()])
+  await read.mapAsync(GPUMapMode.READ)
+  try{
+   const raw=new Uint8Array(read.getMappedRange()),rgba=new Uint8ClampedArray(width*height*4)
+   for(let y=0;y<height;y++)rgba.set(raw.subarray(y*stride,y*stride+width*4),y*width*4)
+   if(!texture&&format==='bgra8unorm')for(let i=0;i<rgba.length;i+=4){
+    const r=rgba[i];rgba[i]=rgba[i+2];rgba[i+2]=r
+   }
+   return rgba
+  }finally{read.unmap()}
+ }}
+}
+async function resources(project,files,levelView){
+ const w=project.production,level=resolveReferences(activeLevel(w),project),cache=new Map(),needed=new Set()
+ const sprites=new Set(project.emitters.filter(e=>e.spriteAsset&&e.material==='texture').map(e=>e.spriteAsset))
+ if(levelView){
+  for(const a of level.actors)if(a.asset)needed.add(a.asset)
+  for(const m of w.materials)if(level.actors.some(a=>a.material===m.id)){
+   for(const n of m.nodes)if(n.type==='TextureSample'&&n.value)needed.add(n.value)
+  }
+ }
+ for(const id of new Set([...needed,...sprites])){
+  const asset=w.assets.find(a=>a.id===id)
+  if(!asset||!Object.hasOwn(files,id)||!Object.hasOwn(files[id],asset.file))throw Error('Missing embedded resource '+id+'. Save a self-contained .swarmfx.json file.')
+  const bytes=Object.fromEntries(Object.entries(files[id]).map(([k,v])=>[k,Buffer.from(v,'base64')]))
+  const data=await parseAsset(asset,bytes)
+  if(sprites.has(id))setSpriteMap(asset,data.texture)
+  cache.set(id,data)
+ }
+ return cache
+}
+function framing(stage,level){
+ return level.actors.flatMap(actor=>{
+  if(!['fx','model','rig','cache','sphere','plane','ring','cube','cone','cylinder'].includes(actor.kind))return []
+  const obj=stage.objects.get(actor.id)
+  if(!obj?.root.visible)return []
+  const p=obj.root.position.clone().project(stage.camera)
+  const onScreen=[p.x,p.y,p.z].every(n=>Math.abs(n)<=1)
+  return [{id:actor.id,onScreen,x:+((p.x+1)/2).toFixed(4),y:+((1-p.y)/2).toFixed(4)}]
+ })
+}
+function installGlobals(runtime,dawn,width,height){
+ const restore=[]
+ const put=(obj,key,value)=>{
+  const prev=Object.getOwnPropertyDescriptor(obj,key)
+  if(prev&&!prev.configurable)return
+  restore.push(()=>{if(prev)Object.defineProperty(obj,key,prev);else delete obj[key]})
+  Object.defineProperty(obj,key,{value,writable:true,configurable:true})
+ }
+ for(const [k,v] of Object.entries(runtime.globals))put(globalThis,k,v)
+ const env={requestAnimationFrame:()=>0,cancelAnimationFrame(){},devicePixelRatio:1,innerWidth:width,innerHeight:height}
+ put(globalThis,'self',env);put(globalThis,'window',env)
+ put(globalThis,'ProgressEvent',class {})
+ put(globalThis,'requestAnimationFrame',cb=>setImmediate(cb))
+ put(globalThis,'createImageBitmap',async blob=>runtime.loadImage(Buffer.from(await blob.arrayBuffer())))
+ put(globalThis,'OffscreenCanvas',class{constructor(w,h){return runtime.createCanvas(w,h)}})
+ put(navigator,'gpu',dawn)
+ // Some loaders log to stdout. Keep the JSON and JSON-RPC streams clean.
+ put(console,'log',console.error)
+ return ()=>{for(const fn of restore.reverse())fn()}
+}
+export async function renderProject({project,files,revision},args={}){
+ const {view,camera,width,height,times,cols,rows,fps}=renderOptions(project,args)
+ const rt=await nativeRuntime(),dawn=rt.create([]),restore=installGlobals(rt,dawn,width,height)
+ const levelView=view==='level',level=activeLevel(project.production)
+ const errors=[],ui={time:0},samples=[],caption=times.length>1?24:0
+ let device,stage,target,screen,engine,assets
+ try{
+  const adapter=await dawn.requestAdapter()
+  if(!adapter)throw Error('No native WebGPU adapter. Check the local GPU driver. No image was produced.')
+  device=await adapter.requestDevice()
+  device.addEventListener('uncapturederror',e=>errors.push(e.error.message))
+  const sheet=rt.createCanvas(cols*width,rows*(height+caption)),ctx=sheet.getContext('2d')
+  ctx.fillStyle='#13161c';ctx.fillRect(0,0,sheet.width,sheet.height)
+  ctx.fillStyle='#e2e7ef';ctx.font='13px sans-serif'
+  const check=()=>{if(errors.length)throw Error('WebGPU render failed: '+errors[0])}
+  assets=await resources(project,files,levelView)
+  engine=await createGPU(device)
+  target=device.createTexture({size:[width,height],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC})
+  screen=surface(width,height,device)
+  const st={p:project,rev:1}
+  if(levelView){
+   const app={st,ui,view:{engine:()=>engine},loadAsset:async a=>assets.get(a.id),assetFilter:a=>assets.has(a.id)}
+   stage=await createStage(app,screen.canvas,{transform(){},pick(){},loaded(){},error:m=>errors.push(m)})
+   stage.renderer.frameAutoUpdate=false
+   stage.manual.evaluateSequence=true;stage.manual.grid=false;stage.setGizmo('select')
+   if(!['cuts','editor'].includes(camera))stage.cameraView(camera)
+  }
+  const step=1/fps,cam=defaultCamera(),fluid=project.emitters.some(e=>has(e,'fluid'))
+  const drawParticles=(t,dt)=>engine.draw(target.createView(),project,t,cam,width,height,1,dt,1)
+  let last=-1
+  for(const time of [...new Set(times)].sort((a,b)=>a-b)){
+   ui.time=time
+   // Stateful fluid offsets need history. Analytic emitters can seek directly.
+   if(fluid)for(let tick=Math.max(0,Math.floor(last*fps)+1);tick/fps<time-1e-7;tick++){
+    const now=tick/fps
+    drawParticles(now,last<0?0:now-last);last=now
+    if(tick%32===31)await device.queue.onSubmittedWorkDone()
+   }
+   const stats=drawParticles(time,fluid&&last>=0?time-last:step);last=time
+   let cameraId=null
+   if(stage){
+    const cut=level.movie?.cuts.findLast(c=>c.time<=time)
+    stage.manual.cameraCuts=camera==='cuts'&&!!cut
+    cameraId=camera==='cuts'?cut?.id??null:camera==='editor'?null:camera
+    // First draw allocates GPU buffers, then upload the exact particle state.
+    // Repeat the stage only, never the simulation at a frozen time.
+    for(let i=0;i<3;i++){
+     stage.renderer.updateFrame(step);stage.render()
+     await device.queue.onSubmittedWorkDone();await new Promise(resolve=>setImmediate(resolve));check()
+    }
+   }
+   const rgba=await screen.pixels(levelView?null:target)
+   check()
+   const report={time,frame:+(time*fps).toFixed(5),camera:cameraId,particleSlots:stats.count,limited:stats.clipped,...metrics(rgba)}
+   if(stage)report.actorOrigins=framing(stage,level)
+   for(const [i,t] of times.entries())if(t===time){
+    const x=i%cols*width,y=Math.floor(i/cols)*(height+caption)
+    ctx.putImageData(new rt.ImageData(rgba,width,height),x,y)
+    if(caption)ctx.fillText(time.toFixed(3)+' s   /   '+(cameraId??(levelView?'Editor':'Particles')),x+8,y+height+16,width-12)
+    samples[i]=report
+   }
+  }
+  const png=sheet.toBuffer('image/png')
+  const report={revision,view,level:level.id,fps,backend:'WebGPU',device:adapter.info?.device||adapter.info?.description||'native',width:sheet.width,height:sheet.height,frameSize:[width,height],samples}
+  return {report,png}
+ }finally{
+  try{
+   stage?.renderer.dispose();engine?.dispose();target?.destroy();screen?.dispose()
+   for(const data of assets?.values()||[])data.texture?.dispose()
+   retainSpriteMaps(new Set());device?.destroy()
+  }finally{restore()}
+ }
+}

@@ -1,6 +1,10 @@
 # SwarmFX CLI
 
-Local file editing and stdio MCP for the [SwarmFX editor](https://vfx.swarming.cn/). Requires Node.js 22+. No network service, API key, postinstall script or additional npm dependencies.
+Local file editing and stdio MCP for the [SwarmFX editor](https://vfx.swarming.cn/). Requires Node.js 22+. Author, validate and render a local project directly with this CLI or the file-bound stdio MCP server. No browser, UI automation, UE installation, or network listener is required.
+
+For new work use `swarmfx init shot.swarmfx.json --preset basic`. For an existing project start with `swarmfx read shot.swarmfx.json --summary`. Inspect `catalog /workflow`, `catalog /limits` and `catalog /production/actions`. The default catalog is an index, `catalog --all` returns the full schema. Use `apply --dry-run` and then commit with the same current revision. Run `check`, then `swarmfx render shot.swarmfx.json --time 0.5,1,1.5 --out review.png` to inspect the active Level at multiple times. `swarmfx_render` returns a PNG directly over MCP.
+
+Rendering uses the optional native packages `webgpu@0.6.2` and `@napi-rs/canvas@0.1.80` plus an available WebGPU adapter. For the standalone .mjs download, install both packages beside the file to enable rendering. Other CLI commands work without these packages. [Agent instructions](https://vfx.swarming.cn/llms.txt).
 
 Run `swarmfx --help`. Use `swarmfx read "scene.swarmfx.json" --summary` before writes. File revisions are SHA-256 hashes, distinct from the editor's session revision. Use `swarmfx mcp "scene.swarmfx.json"` to bind one local file. The CLI maintains a single rolling .bak file. Your chosen agent may send project data to its own provider.
 

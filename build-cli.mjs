@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import {build} from 'esbuild'
+import {catalog} from './src/actions.js'
 import {folders} from './src/vfx-catalog.js'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
@@ -10,8 +11,9 @@ import assert from 'node:assert/strict'
 const dir='cli-dist',web='web-dist'
 fs.mkdirSync(dir,{recursive:true})
 const packs=Object.fromEntries(Object.keys(folders).map(f=>[f,fs.readFileSync('resources/vfx/'+f+'.zip').toString('base64')]))
-await build({define:{SWARMFX_PACKS:JSON.stringify(packs)},entryPoints:['cli.mjs'],bundle:true,minify:true,platform:'node',target:'node22',format:'esm',outfile:dir+'/swarmfx.mjs',banner:{js:'#!/usr/bin/env node'}})
-const pkg={name:'swarmfx-cli',version:'1.0.0',description:'SwarmFX local project CLI and stdio MCP',bin:{swarmfx:'swarmfx.mjs'},engines:{node:'>=22'},type:'module',files:['swarmfx.mjs','README.md','LICENSES.txt'],license:'UNLICENSED',private:true}
+const renderDeps=Object.fromEntries(['webgpu','@napi-rs/canvas'].map(k=>[k,JSON.parse(fs.readFileSync('node_modules/'+k+'/package.json','utf8')).version]))
+await build({external:Object.keys(renderDeps),plugins:[{name:'single-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:fs.realpathSync('node_modules/three/build/three.webgpu.js')}))}}],define:{SWARMFX_PACKS:JSON.stringify(packs)},entryPoints:['cli.mjs'],bundle:true,minify:true,platform:'node',target:'node22',format:'esm',outfile:dir+'/swarmfx.mjs',banner:{js:'#!/usr/bin/env node'}})
+const pkg={name:'swarmfx-cli',version:'1.1.0',optionalDependencies:renderDeps,description:'SwarmFX local project CLI and stdio MCP',bin:{swarmfx:'swarmfx.mjs'},engines:{node:'>=22'},type:'module',files:['swarmfx.mjs','README.md','LICENSES.txt'],license:'UNLICENSED',private:true}
 fs.writeFileSync(dir+'/package.json',JSON.stringify(pkg,null,2))
 fs.copyFileSync('public/cli-readme.md',dir+'/README.md')
 fs.copyFileSync('dist/LICENSES.txt',dir+'/LICENSES.txt')
@@ -33,12 +35,14 @@ fs.mkdirSync('dist/guide',{recursive:true})
 fs.writeFileSync('dist/swarmfx-cli.tgz',tar)
 fs.copyFileSync(dir+'/swarmfx.mjs','dist/swarmfx.mjs')
 fs.copyFileSync('public/guide.html','dist/guide/index.html')
+fs.copyFileSync('public/llms.txt','dist/llms.txt')
+fs.writeFileSync('dist/catalog.json',JSON.stringify(catalog(),null,2)+'\n')
 fs.copyFileSync('public/_headers','dist/_headers')
 const digest=n=>createHash('sha256').update(fs.readFileSync('dist/'+n)).digest('hex')+'  '+n+'\n'
-fs.writeFileSync('dist/checksums.txt',digest('swarmfx.mjs')+digest('swarmfx-cli.tgz')+digest('index.html')+digest(hdri)+packsOut.map(digest).join(''))
+fs.writeFileSync('dist/checksums.txt',digest('swarmfx.mjs')+digest('swarmfx-cli.tgz')+digest('index.html')+digest(hdri)+digest('llms.txt')+digest('catalog.json')+digest('guide/index.html')+packsOut.map(digest).join(''))
 const html=fs.readFileSync('dist/index.html','utf8')
 if(!html.slice(0,html.indexOf('</style>')).includes('/*LOCAL_SLATE_BEGIN*/')){
- const allowed=[...packsOut,hdri,'index.html','_headers','swarmfx.mjs','swarmfx-cli.tgz','guide/index.html','LICENSES.txt','checksums.txt']
+ const allowed=[...packsOut,hdri,'llms.txt','catalog.json','index.html','_headers','swarmfx.mjs','swarmfx-cli.tgz','guide/index.html','LICENSES.txt','checksums.txt']
  assert.ok(!/--sl-Body:url|--sl-Check:url|chat\/completions|[A-Z]:[\\/]+Users[\\/]+[^\\/"'\s]{2,}|AI 助手/.test(html))
  fs.mkdirSync(web+'/assets',{recursive:true})
  fs.mkdirSync(web+'/guide',{recursive:true})

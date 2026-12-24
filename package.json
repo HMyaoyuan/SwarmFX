@@ -1,7 +1,7 @@
 {
   "name": "swarmfx",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs && node build-cli.mjs",
@@ -14,7 +14,7 @@
     "native:audit": "node native/audit.mjs",
     "lint": "eslint src tests native *.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:gpu": "node tests/dawn.mjs && node tests/load.mjs && node tests/particle-grid.mjs && node tests/material-gpu.mjs && node tests/stage-gpu.mjs",
+    "test:gpu": "node tests/dawn.mjs && node tests/load.mjs && node tests/particle-grid.mjs && node tests/material-gpu.mjs && node tests/stage-gpu.mjs && node tests/render-cli.mjs",
     "verify:ue59": "node native/verify59.mjs"
   },
   "dependencies": {

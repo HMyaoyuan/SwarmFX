@@ -142,16 +142,19 @@ export async function parseAsset(asset,files){
  })
  try{
    if(asset.kind==='texture'){
-    if(isLibraryTexture(asset)&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas==='function'){
-     const {size}=textureByKey.get(asset.library)
-     const image=await createImageBitmap(new Blob([data],{type:'image/png'}),{colorSpaceConversion:'none'})
-     const canvas=new OffscreenCanvas(size,size),ctx=canvas.getContext('2d')
+    if((isLibraryTexture(asset)||typeof document==='undefined')&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas==='function'){
+     const expected=isLibraryTexture(asset)?textureByKey.get(asset.library).size:null
+     const image=await createImageBitmap(new Blob([data],{type:'image/'+(type==='jpg'?'jpeg':type)}),{colorSpaceConversion:'none'})
+     const {width,height}=image
+     let canvas,ctx
      try{
-      if(image.width!==size||image.height!==size)throw Error('内置贴图尺寸不符 '+asset.name)
+      if(expected&&(width!==expected||height!==expected))throw Error('内置贴图尺寸不符 '+asset.name)
+      if(!width||!height||width*height>16777216)throw Error('离线纹理尺寸超限 '+asset.name)
+      canvas=new OffscreenCanvas(width,height);ctx=canvas.getContext('2d')
       ctx.drawImage(image,0,0)
      }finally{image.close?.()}
-     const pixels=new Uint8Array(ctx.getImageData(0,0,size,size).data.buffer)
-     const tex=new T.DataTexture(pixels,size,size)
+     const pixels=new Uint8Array(ctx.getImageData(0,0,width,height).data.buffer)
+     const tex=new T.DataTexture(pixels,width,height)
      tex.flipY=true;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter
      tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=asset.linear?T.NoColorSpace:T.SRGBColorSpace;tex.needsUpdate=true
      return {texture:tex,canvas}
