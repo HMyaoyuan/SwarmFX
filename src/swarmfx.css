@@ -25,6 +25,8 @@
 .miParam label,.miInfo label,.miProp{display:flex;align-items:center;gap:8px}
 .miProp,.miInfo label{justify-content:space-between;min-height:27px;padding:1px 7px}
 .miInfo input,.miInfo select,.miProp input,.miProp select{width:56%;min-width:0}
+.miProp input[type=checkbox]{width:15px;height:15px}
+.miProp input:disabled{opacity:.5}
 .miParam input:not([type=checkbox]),.miParam select{width:100%;height:21px}
 .miParam input:disabled,.miParam select:disabled{opacity:.53}
 #desk .miPanel .searchline{margin:0 0 6px}

@@ -68,7 +68,7 @@ export function workbench(api){
     if(!k||!e.receiver)return
     const v=ev.target.value
     const count=k==='eventCount'?Number(v):e.eventCount
-    try{api.apply([{op:'eventHandler',id:e.id,source:k==='source'?v:e.receiver.source,event:k==='event'?v:e.event,minimum:k==='minimum'?Number(v):e.receiver.minimum===e.eventCount?count:Math.min(count,e.receiver.minimum),values:{eventCount:count}}],'更新事件处理器')}
+    try{api.apply([{op:'eventHandler',id:e.id,source:k==='source'?v:e.receiver.source,event:k==='event'?v:e.event,random:k==='random'?ev.target.checked:e.receiver.random,minimum:k==='minimum'?Number(v):k==='random'&&ev.target.checked&&e.receiver.minimum===count?1:Math.min(count,e.receiver.minimum),values:{eventCount:count}}],'更新事件处理器')}
     catch(err){api.toast(err.message);api.renderRight()}
    })
    const fitOnResize=new ResizeObserver(()=>{
@@ -238,6 +238,11 @@ export function workbench(api){
      function group(key){
        const section=host+'-'+key,fold=collapsed.has(section)
        let content=''
+       if(key==='receiveEvent'){
+        const source=p.emitters.find(e=>e.id===o.receiver.source),name=o.event==='death'?'Death':'Collision'
+        content=row('receiveEvent','Event Handler Properties',icon('settings-2',12))+row('receiveEvent','Receive '+name+' Event',icon('link-2',12))
+        return `<div class="nodeGroup ${scope('particleUpdate')}"><div><button data-act="foldNode:${section}" title="${esc(source.name)}">${icon(fold?'chevron-right':'chevron-down',12)}Event Handler · ${name}</button></div>${fold?'':content}</div>`
+       }
        if(key==='systemUpdate')content+=row('systemState','System State',icon('lock',11))
        if(key==='emitterUpdate')content+=row('emitterState','Emitter State','<small>'+(o.timing.mode==='self'?'Self':'System')+'</small><small>'+({once:'Once',multiple:'Multiple',infinite:'Infinite'})[o.timing.loop]+'</small>'+icon('lock',11))
        if(key==='particleUpdate'){
@@ -251,7 +256,7 @@ export function workbench(api){
          if(target===key&&(!ui.hideDisabled||has(o,k)))content+=row(k,labelMod(o,k),tick('nodeToggle:'+host+':'+k,has(o,k),'启用或禁用 '+groups[k][0]),has(o,k)?'':'off')
        }
        if(key==='particleUpdate')content+=row('solve','Solve Forces and Velocity',tick('solver:'+host,o.solve!==false,'启用或禁用 Solve Forces and Velocity'),o.solve===false?'off':'')
-       if(key==='particleUpdate'&&o.receiver)content+=row('receiveEvent',o.event==='death'?'Receive Death Event':'Receive Collision Event',icon('link-2',12))
+
        for(const a of o.scripts){
          const m=p.library.find(m=>m.id===a.script)
          if(m.stage===key&&(!ui.hideDisabled||a.enabled))content+=row(scriptId(a),'ƒ　'+m.name,tick('insToggle:'+host+':'+a.id,a.enabled,'切换模块实例'),'custom')
@@ -259,8 +264,8 @@ export function workbench(api){
        return `<div class="nodeGroup ${scope(key)}"><div><button data-act="foldNode:${section}">${icon(fold?'chevron-right':'chevron-down',12)}${stages[key]||'渲染'}</button>${cmd('stageAdd:'+host+':'+key,'circle-plus','添加'+(stages[key]||'渲染')+'模块')}</div>${fold?'':content}</div>`
      }
      return `<div data-card="${host}" class="stackNode ${sys?'systemNode':''} ${here?'picked':''}" style="left:${x}px;top:${y}px"><div class="nodeHead">${sys?'':cmd('foldEmitter:'+host,'chevron-down','折叠或展开节点')+tick('eye:'+host,o.enabled,'启用发射器')}<b>${esc(sys?systemName(p):emitterName(p,o))}</b>${sys?cmd('system','settings-2','系统设置'):cmd('emMenu:'+host,'ellipsis','发射器操作')}</div>
-     ${sys?row('systemState','属性',icon('settings-2',13))+row('userPanel','用户参数',cmd('userNew','circle-plus','添加用户参数')):`<div class="stackMeta">${cmd('solo:'+host,'headphones','独显','',ui.solo===host?'blue':'')}<span class="renderSphere">${icon('box',16)}</span><i style="background:radial-gradient(#eee 26%,#888 33%,#131313 48%)"></i><div class="grow"></div>${cmd('emMenu:'+host,'settings-2','发射器设置')}</div>`+row('emitterProps','属性',cmd('stageAdd:'+host+':emitterUpdate','plus','阶段','阶段'))+row('emitterProps','发射器摘要',icon('list-tree',13))}
-     ${(sys?['systemSpawn','systemUpdate']:['emitterSpawn','emitterUpdate','particleSpawn','particleUpdate','render']).map(group).join('')}</div>`
+     ${sys?row('systemState','属性',icon('settings-2',13))+row('userPanel','用户参数',cmd('userNew','circle-plus','添加用户参数')):`<div class="stackMeta">${cmd('solo:'+host,'headphones','独显','',ui.solo===host?'blue':'')}<span class="renderSphere">${icon('box',16)}</span><i style="background:radial-gradient(#eee 26%,#888 33%,#131313 48%)"></i><div class="grow"></div>${cmd('emMenu:'+host,'settings-2','发射器设置')}</div>`+(o.receiver?row('receiveEvent','Source · '+p.emitters.find(e=>e.id===o.receiver.source).name,icon('link-2',13)):row('emitterProps','属性',cmd('stageAdd:'+host+':emitterUpdate','plus','阶段','阶段'))+row('emitterProps','发射器摘要',icon('list-tree',13)))}
+     ${(sys?['systemSpawn','systemUpdate']:o.receiver?['receiveEvent','render']:['emitterSpawn','emitterUpdate','particleSpawn','particleUpdate','render']).map(group).join('')}</div>`
    }
    $('#board').className='nodeBoard'
    $('#board').innerHTML=`<strong id="scaleRead"></strong><div class="watermark">系统</div><div class="boardCaption">${esc(systemName(p))}</div><div id="worldNodes">${card(p,-1)+p.emitters.map(card).join('')}</div>`
@@ -322,7 +327,7 @@ export function workbench(api){
    head('systemSpawn')+instances('system','systemSpawn')+head('systemUpdate')+panel('systemState','System State',sub('生命周期')+timingPanel('system',lifeKeys)+button('system','settings-2','工程设置'),!open('systemState'))+instances('system','systemUpdate')
    const handler=()=>panel('receiveEvent','Event Handler Properties',sub('Source')+
     `<label class="miProp">Source<select data-receive="source">${options(Object.fromEntries(p.emitters.filter(n=>!n.receiver).map(n=>[n.id,n.name])),e.receiver.source)}</select></label><label class="miProp">Event Name<select data-receive="event">${options({death:'Death',hit:'Collision'},e.event)}</select></label>`+
-    sub('Spawned Particles')+`<label class="miProp">Spawn Number<input type="number" min="1" max="8" data-receive="eventCount" value="${e.eventCount}"></label><label class="miProp">Min Spawn Number<input type="number" min="1" max="${e.eventCount}" data-receive="minimum" value="${e.receiver.minimum}"></label>`+
+    sub('Spawned Particles')+`<label class="miProp">Spawn Number<input type="number" min="1" max="8" data-receive="eventCount" value="${e.eventCount}"></label><label class="miProp">Random Spawn Number<input type="checkbox" data-receive="random" ${e.receiver.random?'checked':''}></label><label class="miProp">Min Spawn Number<input type="number" min="0" ${e.receiver.random?'':'disabled'} max="${e.eventCount}" data-receive="minimum" value="${e.receiver.minimum}"></label>`+
     ['eventLife','eventSpeed','eventSize','eventColor'].map(k=>field(e,k)).join('')+button('unbindEvent:'+id,'unlink','解除事件绑定'),true,icon('link-2',12),'particle')
    const emitterBody=()=>e.receiver?handler()+group('render'): head('emitterSpawn')+instances(id,'emitterSpawn')+head('emitterUpdate')+
     panel('emitterState','Emitter State',`<div class="stateTabs">${['Life Cycle','Scalability','所有'].map((l,i)=>button('lifeTab:'+i,'',l,(ui.lifeTab??2)===i?'blue':'')).join('')}</div>`+

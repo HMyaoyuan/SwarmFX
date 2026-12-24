@@ -139,7 +139,10 @@ export function validate(raw){
     if(e.material==='texture'&&!e.texture)fail('请先导入精灵贴图')
     if(e.shape==='data'&&!e.data)fail('请先导入点云文件')
     if(e.model==='custom'&&!e.mesh)fail('请先导入 OBJ')
-    if(src.receiver)e.receiver={source:src.receiver.source,minimum:src.receiver.minimum??e.eventCount}
+    if(src.receiver){
+      const minimum=src.receiver.minimum??e.eventCount
+      e.receiver={source:src.receiver.source,minimum,random:src.receiver.random??minimum<e.eventCount}
+    }
     p.emitters.push(e)
   }
   validateReceivers(p.emitters)

@@ -40,7 +40,9 @@ try{
  {
   const test=prepare({life:1})
   test.apply([{op:'eventHandler',id:'death',source:'test',create:true,event:'death',minimum:2,values:{eventCount:4,eventLife:.8}}])
-  for(const time of [.5,1.2,1.9]){
+  for(const [event,time,fixed] of [['death',.5],['death',1.2],['death',1.9],['death',1.2,true],['hit',.35,true]]){
+   if(fixed)test.apply([{op:'eventHandler',id:'death',event,random:false}])
+   if(event==='hit')test.apply([{op:'set',id:'test',values:{shape:'point',speed:0,noise:0,rise:0,gravity:-2,y:0,floor:0}}])
    gpu.draw(dest.createView(),test.p,time,camera(),size,size,1,1/60,++revision)
    const child=gpu.layers.get('death')
    assert.ok(child,'receiver buffer')
@@ -52,9 +54,9 @@ try{
    for(let i=0;i<30;i+=5){
     assert.equal(v[i*16+3],0,'must not draw a copy of the source')
     const live=[1,2,3,4].filter(j=>v[(i+j)*16+3]>0).length
-    assert.ok(time===1.2?live>=2&&live<=4:live===0,'unexpected offspring at '+time+' count '+live)
+    assert.ok(fixed?live===4:time===1.2?live>=2&&live<=4:live===0,'unexpected '+event+' offspring at '+time+' count '+live)
    }
-   rows.push({group:'Event Handler',key:'death '+time,test:'birth, visibility, lifetime and spawn count'})
+   rows.push({group:'Event Handler',key:event+' '+time+(fixed?' fixed':''),test:'birth, visibility, lifetime and spawn count'})
   }
  }
  for(const [k,[name,options]] of Object.entries(enums))for(const opt of Object.keys(options)){

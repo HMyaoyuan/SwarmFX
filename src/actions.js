@@ -69,7 +69,9 @@ export class Studio{
         if(type==='hit'&&!source.modules.includes('collision'))source.modules.push('collision')
         if(type==='hit')source.muted=source.muted.filter(x=>x!=='collision')
         assign(target,a.values||{},new Set(['eventCount','eventLife','eventSpeed','eventSize','eventColor','name']))
-        target.event=type;target.receiver={source:source.id,minimum:a.minimum??target.eventCount}
+        const minimum=a.minimum??Math.min(target.receiver?.minimum??target.eventCount,target.eventCount)
+        const random=a.random??(a.minimum!==undefined?minimum<target.eventCount:target.receiver?.random??false)
+        target.event=type;target.receiver={source:source.id,minimum,random}
         continue
       }
       if(a.op==='add'){
@@ -138,7 +140,7 @@ export class Studio{
   }
 }
 export const catalog=()=>({
-  eventHandler:{op:'eventHandler',create:true,id:'sparks',source:'SOURCE_ID',event:'death',minimum:2,values:{eventCount:5,eventLife:.7,eventSpeed:2,eventColor:'#ffee88'}},
+  eventHandler:{op:'eventHandler',create:true,id:'sparks',source:'SOURCE_ID',event:'death',random:true,minimum:2,values:{eventCount:5,eventLife:.7,eventSpeed:2,eventColor:'#ffee88'}},
   production:productionCatalog,parameterInputs:{attributes:'attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。',userKinds,enumTypes,records,arrayTypes,curveTypes,objectTypes,functions,fieldLabels,initialValues,inputKeys,examples:[
    {op:'curve',key:'di_rate_lo',value:{type:'linear',points:[[0,1],[1,0]]}},
    {op:'bind',key:'rate',value:{mode:'random',lo:0,hi:4100,recalculate:true,loInput:{mode:'curve',channel:'di_rate_lo',index:{mode:'parameter',path:'Emitter.NormalizedLoopAge'},scale:1800}}},

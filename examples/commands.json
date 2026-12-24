@@ -5,6 +5,7 @@
     "id": "sparks",
     "source": "SOURCE_ID",
     "event": "death",
+    "random": true,
     "minimum": 2,
     "values": {
       "eventCount": 5,
