@@ -25,6 +25,23 @@ test('agent can discover the correct workflow and real limits without reading a 
  assert.throws(()=>st.apply(Array.from({length:all.limits.emitters},(_,i)=>({op:'add',id:'new'+i}))),/24/)
  assert.throws(()=>st.apply(Array(all.limits.actionsPerBatch+1).fill({op:'select'})),/100/)
 })
+test('CLI preserves and restores a mixed stage order through revision-guarded edits',t=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'swarmfx-order-')),file=join(dir,'stack.swarmfx.json')
+ t.after(()=>{for(const name of fs.readdirSync(dir))fs.unlinkSync(join(dir,name));fs.rmdirSync(dir)})
+ const start=run(['init',file,'--preset','stack'])
+ const read=()=>run(['stack',file,'--emitter','em1']).hosts[0].order.particleUpdate
+ const order=read()
+ assert.deepEqual(order.slice(0,5),['vortex','script-roll','size','script-grain','color'])
+ const edits=[{op:'stackMove',id:'em1',instance:'grain',after:'solve'}]
+ const args=['apply',file,'--revision',start.revision,'--json',JSON.stringify(edits)]
+ assert.deepEqual(run([...args,'--dry-run']).review.afterSolve.layers,['em1/grain'])
+ assert.deepEqual(read(),order)
+ const edit=run(args)
+ assert.equal(read().at(-1),'script-grain')
+ assert.match(run(args,false),/conflict/)
+ run(['undo',file,'--revision',edit.revision])
+ assert.deepEqual(read(),order)
+})
 test('CLI starts a basic project, applies the documented sequence and embeds a GLB without touching a browser',t=>{
  const dir=fs.mkdtempSync(join(tmpdir(),'swarmfx-agent-')),file=join(dir,'我的关卡.swarmfx.json')
  t.after(()=>{for(const name of fs.readdirSync(dir))fs.unlinkSync(join(dir,name));fs.rmdirSync(dir)})

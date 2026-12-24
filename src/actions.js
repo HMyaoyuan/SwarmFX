@@ -1,4 +1,5 @@
-import {expandLayer,layersCatalog} from './particle-layers.js'
+import {moveRow,stackCatalog} from './stack-order.js'
+import {duplicateInstance,expandLayer,layersCatalog} from './particle-layers.js'
 import {limits,workflow} from './agent-catalog.js'
 import {curveTypes,getChannel,enumTypes,arrayTypes,records,objectTypes} from './user-schema.js'
 import {userKinds,functions,fieldLabels,initialValues,privateCurve,richChannel} from './links.js'
@@ -23,6 +24,46 @@ function assign(dst,values,keys){
     if(!keys.has(k))throw Error('不支持参数 '+k)
     dst[k]=clone(v)
   }
+}
+// A cross-emitter drop operates on the cloned transaction. Bound inputs travel
+// with the module. Never overwrite an existing module or a destination curve.
+function transferRow(p,{src,dst,key,ins,def,targetPhase},a){
+ if(ins){
+  let moved=ins
+  if(src!==dst||a.copy){
+   const id=a.as??(a.copy||dst.scripts.some(v=>v.id===ins.id)?uid():ins.id)
+   if(dst.scripts.some(v=>v.id===id))throw Error('目标实例 ID 重复')
+   moved=duplicateInstance(ins,id,dst===p?p.systemCurves:dst.curves,src===p?p.systemCurves:src.curves)
+   if(!a.copy){moved.label=ins.label;src.scripts.splice(src.scripts.indexOf(ins),1)}
+   dst.scripts.push(moved)
+  }
+  if(targetPhase===def.stage)delete moved.stage
+  else moved.stage=targetPhase
+  return 'script-'+moved.id
+ }
+ if(src===dst)return key
+ const settings=groups[key][2].filter(k=>!k.endsWith('Curve'))
+ const extra={spawn:['prewarm','rateScale','burstTime','probability'],shape:['data'],motion:['initialVelocity'],color:['colorBy']}
+ const props=[...settings,...extra[key]||[]]
+ const bindings=Object.fromEntries(props.filter(k=>src.bindings[k]).map(k=>[k,src.bindings[k]]))
+ const copy=duplicateInstance({bindings},key,dst.curves,src.curves)
+ for(const k of props){
+  if(src[k]!==undefined)dst[k]=clone(src[k])
+  if(copy.bindings[k])dst.bindings[k]=copy.bindings[k]
+  else delete dst.bindings[k]
+ }
+ for(const k of ({shape:['x','y','z'],motion:['speed'],size:['size'],color:['r','g','b','alpha']})[key]||[])dst.curves[k]=clone(src.curves[k])
+ if(key==='motion'){
+  if(src.initial.initialVelocity)dst.initial.initialVelocity=clone(src.initial.initialVelocity)
+  else delete dst.initial.initialVelocity
+  if(!a.copy){delete src.initial.initialVelocity;delete src.bindings.initialVelocity}
+ }
+ if(key==='spawn')dst.timing={...dst.timing,...Object.fromEntries(['burstTime','probability','rateScale'].map(k=>[k,src.timing[k]]))}
+ dst.modules.push(key)
+ dst.muted=dst.muted.filter(k=>k!==key)
+ if(src.muted.includes(key))dst.muted.push(key)
+ if(!a.copy){src.modules=src.modules.filter(k=>k!==key);src.muted=src.muted.filter(k=>k!==key)}
+ return key
 }
 export class Studio{
   constructor(project=preset()){
@@ -52,6 +93,10 @@ export class Studio{
     let p=clone(this.p),selected=this.selected
     for(let a of actions){
       if(a.op==='layer'||a.op==='layerKey'||a.op==='module'&&a.key==='noise'&&a.instance)a=expandLayer(p,a.op==='module'?{...a,op:'layer',type:'curl'}:a,selected)
+      if(a.op==='stackMove'){
+       moveRow(p,{...a,id:a.id??selected},(plan,edit)=>transferRow(p,plan,edit))
+       continue
+      }
       if(a.op==='vfx'){vfxAction(p,a,selected);continue}
       if(authorAction(p,a)||extraAction(p,a,selected))continue
       if(a.op==='preset'){p=validate({...preset(a.key),production:p.production});selected=p.emitters[0].id;continue}
@@ -146,7 +191,7 @@ export class Studio{
   }
 }
 export const catalog=()=>({
-  limits,workflow,layers:layersCatalog,
+  limits,workflow,layers:layersCatalog,stack:stackCatalog,
   eventHandler:{op:'eventHandler',create:true,id:'sparks',source:'SOURCE_ID',event:'death',random:true,minimum:2,values:{eventCount:5,eventLife:.7,eventSpeed:2,eventColor:'#ffee88'}},
   vfx:vfxCatalog,production:productionCatalog,parameterInputs:{attributes:'attribute 使用 path，例如 System.Power、Emitter.Gain 或 Particles.Offset，支持 type、value、rename 和 remove。Module 按阶段读写，Engine 内置属性只读。',userKinds,enumTypes,records,arrayTypes,curveTypes,objectTypes,functions,fieldLabels,initialValues,inputKeys,examples:[
    {op:'curve',key:'di_rate_lo',value:{type:'linear',points:[[0,1],[1,0]]}},

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {create,globals} from 'webgpu'
+import {createCanvas} from '@napi-rs/canvas'
+import {createCPU} from '../src/cpu.js'
 import fs from 'node:fs'
 import {Studio} from '../src/actions.js'
 import {emitter,preset,validate,enums,groups,dynamic,bake,sampleTable} from '../src/model.js'
@@ -37,6 +39,43 @@ async function check(s,group,key,t=.8){
  return v
 }
 try{
+ {
+  const st=prepare({shape:'point',speed:0,rise:0,spread:0,gravity:-2,life:4,size:3,variance:0,modules:['spawn','shape','motion','gravity','size','color','render']})
+  st.apply([
+   {op:'gradient',stops:[[0,'#ffffff'],[1,'#ffffff']]},
+   {op:'curve',key:'size',value:{type:'linear',points:[[0,1],[1,1]]}},
+   {op:'defineModule',module:{id:'write',name:'Write',stage:'particleUpdate',source:'Particles.Position.y *= 3\nParticles.SpriteSize *= 2\nParticles.Color.r = 0.25'}},
+   {op:'instance',script:'write',instance:'edit'},
+   {op:'layer',type:'acceleration',instance:'lift',inputs:{Acceleration:[0,8,0]}},
+   {op:'defineModule',module:{id:'stop',name:'Stop',stage:'particleSpawn',source:'Particles.Velocity = vec3(0,0,0)'}},
+   {op:'instance',script:'stop',instance:'stop'}
+  ])
+  const cpu=createCPU(()=>createCanvas(48,48)),ctx=createCanvas(size,size).getContext('2d')
+  const probe=async(name,y,px,red)=>{
+   const values=await check(st,'内置和暂存模块混排',name,1)
+   cpu.draw(ctx,st.p,1,camera(),size,size,1,1/60,revision)
+   const debug=cpu.layers.get('test').debug
+   for(let i=0;i<32;i++){
+    for(const [slot,expected] of [[1,y],[3,px],[4,red]]){
+     const actual=values[16*i+slot]
+     assert.ok(Math.abs(actual-expected)<.0001,name+' GPU '+i+' slot '+slot+' '+actual+' vs '+expected)
+     if(slot!==3)assert.ok(Math.abs(actual-debug[12*i+slot])<.0001,name+' CPU '+debug[12*i+slot]+' vs GPU '+actual)
+    }
+   }
+  }
+  await probe('original',1,6,.25)
+  st.apply([{op:'stackMove',instance:'edit',before:'gravity'}])
+  await probe('write before gravity and color',3,3,1)
+  st.apply([{op:'stackMove',key:'color',before:'script-edit'}])
+  await probe('native color before scratch',3,3,.25)
+  st.apply([{op:'stackMove',instance:'lift',after:'solve'}])
+  await probe('force after solve',-1,3,.25)
+  st.apply([{op:'set',values:{rise:2}},{op:'stackMove',instance:'stop',before:'motion'}])
+  await probe('stop before initial velocity',5,3,.25)
+  st.apply([{op:'stackMove',key:'motion',before:'script-stop'}])
+  await probe('stop after initial velocity',-1,3,.25)
+  cpu.dispose()
+ }
  {
   const st=prepare({shape:'point',speed:0,rise:0,spread:0,gravity:0,spin:0,noise:0,life:4,glow:1,x:.1,y:.2,z:.3,modules:['spawn','shape','motion','size','color','render']})
   const keys=[[0,.2],[107,.6],[108,2.8],[109,.85],[240,.4]]

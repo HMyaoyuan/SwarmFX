@@ -54,14 +54,14 @@ function fresh(pool,kind,key){
  for(let n=2;own(pool,id);n++)id=prefix+'_'+n
  return id
 }
-export function duplicateInstance(original,id,pool){
+export function duplicateInstance(original,id,pool,source=pool){
  const copy=clone(original),curves=new Map()
  copy.id=id;copy.label=original.label?original.label.slice(0,54)+' · 副本':''
  function channel(k){
-  if(typeof k!=='string'||!/^([ds]i_)/.test(k)||!own(pool,k))return k
+  if(typeof k!=='string'||!/^([ds]i_)/.test(k)||!own(source,k))return k
   if(!curves.has(k)){
    const name=fresh(pool,k.slice(0,3),id+'_'+k.slice(3))
-   pool[name]=clone(pool[k]);curves.set(k,name)
+   pool[name]=clone(source[k]);curves.set(k,name)
   }
   return curves.get(k)
  }

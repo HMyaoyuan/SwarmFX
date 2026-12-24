@@ -1,4 +1,5 @@
-import {fields,groups,enums,has,stage,assets,channels,dynamic} from './model.js'
+import {stackRows,isInstance} from './stack-order.js'
+import {fields,groups,enums,has,assets,channels,dynamic} from './model.js'
 import {clamp,curveAt} from './math.js'
 export const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s))
 export const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))
@@ -56,7 +57,12 @@ export function layout(){
   <nav id="mobile">${cmd('layers','layers','系统','系统')}${cmd('viewport','box','预览','预览')}${cmd('props','sliders-horizontal','属性','属性')}${cmd('editors','spline','编辑','编辑')}</nav>
   <div id="popup" hidden></div><dialog id="dialog"></dialog><input type="file" id="open" hidden><div id="toast" role="status"></div>`
 }
-function moduleRow(e,k){
+function moduleRow(p,e,k){
+  if(k==='solve'||isInstance(k)){
+   const a=e.scripts.find(v=>v.id===k.slice(7)),m=a&&p.library.find(v=>v.id===a.script)
+   const name=a?a.label||m.name:'Solve Forces and Velocity',on=a?a.enabled:e.solve
+   return `<div class="modrow ${on?'':'off'}" draggable="true" data-mod="${k}">${icon('grip-vertical',14)}<button class="modlabel" data-act="pick:${e.id}:${k}">${esc(name)}</button>${cmd(a?'insToggle:'+e.id+':'+a.id:'solver:'+e.id,on?'check':'','启用或禁用'+name,'','tick '+(on?'checked':''))}</div>`
+  }
   const [name,ico]=groups[k],on=has(e,k)
   return `<div class="modrow ${on?'':'off'}" draggable="true" data-mod="${k}">
    ${icon('grip-vertical',14)}<button class="modlabel" data-act="go:${k}">${icon(ico,15)}<span>${name}</span></button>
@@ -73,7 +79,7 @@ export function outliner(st,ui){
     ${cmd('eye:'+v.id,v.enabled?'eye':'eye-off','切换可见性')+cmd('emMenu:'+v.id,'ellipsis','发射器操作')}</div>`).join('')}</div>
    </div>
    <div class="stackhead">${icon('list-tree',17)}<b>模块堆栈</b><div class="grow"></div>${cmd('modules','plus','添加模块')}</div>
-   <div class="scroll modList">${['粒子生成','粒子更新','渲染'].map((name,i)=>`<div class="subhead c${i}">${icon('chevron-down',13)}${name}<div class="grow"></div>${cmd('modules:'+i,'plus','添加'+name+'模块')}</div>${e.modules.filter(k=>stage(k)===i).map(k=>moduleRow(e,k)).join('')}`).join('')}</div>`}`
+   <div class="scroll modList">${['粒子生成','粒子更新','渲染'].map((name,i)=>`<div class="subhead c${i}">${icon('chevron-down',13)}${name}<div class="grow"></div>${cmd('modules:'+i,'plus','添加'+name+'模块')}</div>${[['emitterSpawn','emitterUpdate','particleSpawn'],['particleUpdate'],['render']][i].flatMap(phase=>stackRows(st.p,e,phase)).map(k=>moduleRow(st.p,e,k)).join('')}`).join('')}</div>`}`
 }
 export function field(e,k){
  if(k==='eventColor')return '<div class="field"><span>子粒子颜色</span><input aria-label="子粒子颜色" data-prop="eventColor" type="color" value="'+e.eventColor+'"></div>'

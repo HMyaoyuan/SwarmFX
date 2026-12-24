@@ -16,13 +16,13 @@ import {provideVfx,bytesFor,isLibraryTexture} from './src/vfx-media.js'
 import {revisionOf,decodeProject,encodeProject,toBase64,limit} from './src/project-file.js'
 provideVfx(folder=>typeof SWARMFX_PACKS==='undefined'?fs.readFile(new URL('./resources/vfx/'+folder+'.zip',import.meta.url)):Buffer.from(SWARMFX_PACKS[folder],'base64'))
 
-const version='1.3.0'
+const version='1.4.0'
 const [cmd,path,...flags]=process.argv.slice(2)
 const arg=k=>flags.includes('--'+k)?flags[flags.indexOf('--'+k)+1]:undefined
 const send=v=>process.stdout.write(JSON.stringify(v)+'\n')
 const help=`SwarmFX ${version}  |  Node.js 22+  |  Local files only
 Create and deliver a local .swarmfx.json with CLI or stdio MCP. No browser, UE installation or desktop clicks required.
-  swarmfx init scene.swarmfx.json [--preset production|impact|layered|galaxy|orb|fire|smoke|shards|ribbons|basic]
+  swarmfx init scene.swarmfx.json [--preset production|impact|layered|stack|galaxy|orb|fire|smoke|shards|ribbons|basic]
   swarmfx read scene.swarmfx.json [--path /emitters/0 | --summary]
   swarmfx stack scene.swarmfx.json [--emitter em1] [--instance grain]
   Refine existing layers before creating emitters. See catalog /layers/example. Give each layer a label and note.
@@ -132,14 +132,14 @@ function inspectFlags(){
 async function tool(name,a={}){
  if(name==='catalog'){
   const c=catalog()
-  return a.all?c:a.path?pointer(c,a.path):{sections:Object.keys(c),usage:'Index only. Use catalog /workflow, catalog /layers, catalog /limits, catalog /production/actions or catalog --all.',examples:c.examples,eventHandler:c.eventHandler}
+  return a.all?c:a.path?pointer(c,a.path):{sections:Object.keys(c),usage:'Index only. Use catalog /workflow, catalog /stack, catalog /layers, catalog /limits, catalog /production/actions or catalog --all.',examples:c.examples,eventHandler:c.eventHandler}
  }
  if(!path||!/\.json$/i.test(path))throw Error('Select one .swarmfx.json file')
  const f=resolve(path)
  if(name==='init'){
   const k=arg('preset')||'production'
-  if(!['production','impact','layered'].includes(k)&&!catalog().presets.includes(k))throw Error('Unknown preset')
-  const project=new Studio(k==='production'?productionExample():k==='impact'?impactExample():k==='layered'?layeredExample():preset(k)).p
+  if(!['production','impact','layered','stack'].includes(k)&&!catalog().presets.includes(k))throw Error('Unknown preset')
+  const project=new Studio(k==='production'?productionExample():k==='impact'?impactExample():['stack','layered'].includes(k)?layeredExample(k==='stack'):preset(k)).p
   const data=encodeProject(project)
   await fs.writeFile(f,data,{flag:'wx',mode:0o600})
   return {file:basename(f),revision:await revisionOf(data),...summary(project)}
@@ -191,7 +191,7 @@ const str={type:'string'},bool={type:'boolean'}
 const def=(name,description,properties,required=[])=>({name:'swarmfx_'+name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},annotations:{readOnlyHint:!['apply','undo'].includes(name)}})
 const defs=[
  def('read','Read a fresh file revision and project, summary or JSON Pointer. Opaque asset bytes are omitted.',{path:str,summary:bool}),
- def('stack','Read ordered emitter layers, artistic notes, connections and curve keys. Supply emitter and instance for one layer. Inspect this before adding an emitter.',{emitter:str,instance:str}),
+ def('stack','Read per-stage execution order for all modules, artistic notes, connections and keys. Use stackMove for reordering. Supply emitter and instance for one layer. Inspect this before adding an emitter.',{emitter:str,instance:str}),
  def('catalog','List sections or read a JSON Pointer such as /workflow, /limits, /fields, /production/actions or /vfx.',{path:str,all:bool}),
  def('details','Inspect properties, conditions and preview support for one actor or material.',{id:str,material:str,node:str,scope:str,query:str}),
  def('check','Validate the bound local project and embedded resources. Use swarmfx_render for visual checks.',{}),

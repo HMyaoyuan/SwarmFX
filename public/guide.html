@@ -33,6 +33,14 @@ node $sf catalog /workflow
 node $sf catalog /limits
 node $sf catalog /production/actions</pre>
 <p><code>catalog</code> 默认返回索引，用 <code>catalog --all</code> 获取全部目录。还可查 <code>/fields</code>、<code>/pipeline</code>、<code>/production/actorRanges</code>、<code>/vfx</code>。每个系统最多 24 个发射器，每次最多 100 条指令。</p>
+<h2 id="stack">内置模块和暂存区模块怎么交错排列</h2>
+<p><a href="/?example=stack&amp;workspace=niagara">打开混排实例</a>。在「系统概览」里，拖到目标行的上半部或下半部，再按照蓝色插入线松手。放到阶段标题可移到该阶段开头。按住 Ctrl 或 Command 拖动可以复制实例。右侧上下箭头也按同一顺序移动。</p>
+<p>试把「粒径 · 跟随能量」从 SpriteSize 下方移到它上方。后面的大小赋值会覆盖之前的缩放，画面会改变。再试把大场移到 Solve Forces and Velocity 下方，这时力赶不上本次解算，点警告可以移回去。修改都能撤销。</p>
+<p>模块可以移到其他兼容的发射器。暂存区勾选「生成和更新」可以让同一脚本在所属范围的两个阶段间移动。固定状态行、事件接收器、渲染器不参与脚本混排。每种传统内置配置仍只有一份，拖入有同名配置的发射器不会覆盖它。</p>
+<pre>node $sf init mixed.swarmfx.json --preset stack
+node $sf stack mixed.swarmfx.json --emitter em1
+node $sf catalog /stack</pre>
+<p>请用 1.4.0 或更新版处理混排文件。智能体读取 <code>hosts[].order</code> 后可提交 <code>[{"op":"stackMove","id":"em1","instance":"body","before":"size"}]</code>。移动内置模块时用 <code>key</code>，例如 <code>{"op":"stackMove","id":"em1","key":"size","before":"script-body"}</code>。</p>
 <h2 id="layers">在同一发射器里逐层精修</h2>
 <p><a href="/?example=layered&amp;workspace=niagara">打开「潮汐」单发射器样例</a>。大场 roll 控制主流，小场 grain 反向漂移，到粒子寿命中段才逐渐打散边缘。两层各有自己的尺度、速度、种子和曲线。mass 让长寿命的粒子更大更亮。</p>
 <p>在 Niagara 的粒子更新阶段按加号，可以添加多次 Curl Noise Force。点击模块可以在原位调参数、改名和写注释。复制时私有曲线独立，User 曲线仍然共用。用 <strong>A/B</strong> 临时关闭当前层，按 Esc 恢复。输入帧号或用两侧箭头逐帧走。标量常量旁的菱形可以建立时间曲线，已有时间曲线支持在当前帧改值、加键、删键和跳到相邻键。</p>

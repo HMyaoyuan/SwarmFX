@@ -80,7 +80,13 @@ main{grid-template-columns:var(--left) var(--params) minmax(0,1fr) var(--right);
 .system{--ns:#45afcc}.emitter{--ns:#e48744}.particle{--ns:#86bd49}.renderer{--ns:#d05652}
 .nodeGroup>div:first-child>button:first-child{flex:1;justify-content:flex-start;padding:0;font-size:11px}
 .nodeRow>button:first-child{padding:0 1px;font-size:11px;height:100%}
-.nodeRow[draggable=true]{cursor:grab}.nodeRow.dropLine{box-shadow:inset 0 -2px #4ba6fe}
+.scratchTools .fxUsage{display:flex;align-items:center;gap:3px;flex:none;white-space:nowrap;font-size:11px}
+.scratchTools .fxUsage #fxBothStages{flex:none;width:13px;min-width:13px;height:13px;margin:0}
+.nodeRow[draggable=true]{cursor:grab}.nodeGroup .dropBefore{box-shadow:inset 0 2px #4ba6fe}.nodeGroup .dropAfter{box-shadow:inset 0 -2px #4ba6fe}
+.nodeRow .stackWarn,.properties .stackNotice{color:#efb05c}
+.properties .stackNotice{padding:5px 9px;background:var(--ue-Recessed,#161616);line-height:1.55;font-size:11px}
+.properties .stackNotice button{display:flex;margin:3px 0}
+.stackDropHint{position:fixed;z-index:9999;pointer-events:none;color:var(--ue-Foreground,#ddd);background:var(--ue-Recessed,#161616);border:1px solid #9c5537;border-radius:3px;padding:5px 9px;max-width:310px;box-shadow:0 3px 12px #0009;font-size:12px}
 .nodeRow:hover{background:#393939}.nodeRow.chosen{background:#385774}.nodeRow small{font-size:10px;border-radius:3px;background:#111;padding:0 3px;color:#d0d0d0}
 button.boxTick,.nodeRow .boxTick{background:#0e0e0e;width:15px;height:15px;min-width:15px;color:#1c93ff;box-shadow:0 0 0 1px #3a3a3a;border-radius:2px}
 .boxTick .i{stroke-width:3.5;width:12px;height:12px}.boxTick:hover{background:#313131}

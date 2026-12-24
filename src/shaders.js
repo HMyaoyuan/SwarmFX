@@ -1,3 +1,5 @@
+import {defaultUpdate} from './trajectory-code.js'
+import {curlWGSL} from './curl-field.js'
 export const shared=`
 struct Params { v:array<vec4f,16> }
 struct Particle { pos:vec4f, col:vec4f, attr:vec4f, fluidOffset:vec4f }
@@ -23,7 +25,7 @@ fn lattice(p:vec3f)->vec3f{
  let b=mix(mix(flow[i+400u],flow[i+401u],f.x),mix(flow[i+420u],flow[i+421u],f.x),f.y);
  return mix(a,b,f.z).xyz;
 }
-struct Sample { loc:vec3f, radial:f32, impact:f32, color:vec4f, appearance:vec4f, alive:f32 }
+struct Sample { loc:vec3f, radial:f32, impact:f32, color:vec4f, appearance:vec4f, alive:f32, offset:vec3f }
 fn paramValue(ix:u32,id:u32)->f32{
  let d=table[6144u+ix];
  if(d==0.){return table[ix];}
@@ -31,7 +33,8 @@ fn paramValue(ix:u32,id:u32)->f32{
  if(seed<0.){return table[ix]+d*clamp(f32((id-u32(table[12310u])*15901u)/13u)/table[12311u],0.,1.);}
  return table[ix]+d*hash(id+u32(seed));
 }
-fn trajectory(age:f32,id:u32,t:f32,h:u32)->Sample{
+fn trajectory(age:f32,id:u32,t:f32,h:u32,slot:u32,current:bool)->Sample{
+ var offset=vec3f(0.);
  let a=hash(id);let b=hash(id+1u);let c=hash(id+2u);let d=hash(id+3u);let f=hash(id+4u);let g=hash(id+5u);
  let life=U.v[0].y*(1.-U.v[13].y*hash(id+10u));let seconds=life*age;
  let shape=u32(U.v[1].x);let arms=U.v[1].y;let twist=U.v[1].z;let spread=U.v[1].w;
@@ -93,45 +96,8 @@ fn trajectory(age:f32,id:u32,t:f32,h:u32)->Sample{
  if(U.v[15].w>0.&&speed>U.v[15].w){velocity*=U.v[15].w/speed;}
  baseVel=velocity;
  var deltaPos=velocity*travel;
- for(var j=0u;j<8u;j++){
-    let op=u32(U.v[8u+j/4u][j%4u]);
-    if(op==0u){break;}
-    switch op{
-      case 1u:{deltaPos.y+=.5*paramValue(h+10u,id)*travel*travel;}
-      case 2u:{
-        let rot=paramValue(h+7u,id)*t*(1.+.2*(1.-rad));let sc=cos(rot);let sn=sin(rot);
-        let q=(loc+deltaPos)*max(.015,1.-paramValue(h+11u,id)*travel);
-        loc=vec3f(q.x*sc-q.z*sn,q.y,q.x*sn+q.z*sc);
-        deltaPos=vec3f(0.);
-      }
-      case 3u:{let damp=1./(1.+paramValue(h+13u,id)*seconds);deltaPos*=damp;travel*=damp;}
-      case 4u:{
-        let w=paramValue(h+16u,id);let q=(loc+deltaPos)*w;let s=t*w+6.28*g;
-        deltaPos+=paramValue(h+8u,id)*vec3f(sin(q.y+s)+cos(q.z-s*.7),sin(q.z+s*.8)+cos(q.x+s),sin(q.x-s*.6)+cos(q.y+s*.75));
-      }
-      case 6u:{
-        let toward=vec3f(U.v[2].w,U.v[11].w,U.v[12].w)-origin-loc-deltaPos;
-        let range=length(toward);
-        if(range>.0001&&range*100.<U.v[15].x){
-          deltaPos+=toward/range*(.005*U.v[9].w*travel*travel*pow(1.-range*100./U.v[15].x,U.v[15].y));
-        }
-      }
-      case 5u:{
-        let dy=loc.y+deltaPos.y+origin.y-U.v[3].y;
-        if(dy<0.){
-          let v=max(.18,abs(velocity.y+paramValue(h+10u,id)*travel));
-          hit=abs(dy)/v;
-          deltaPos.y+=-dy+abs(dy)*U.v[3].z*exp(-hit*2.5);
-        }
-      }
-      default:{}
-    }
- }
- loc=select(originalLoc,loc+deltaPos,U.v[15].z>.5)+origin;
- fxAge=seconds;fxNorm=age;
- // FX_UPDATE
- if(U.v[15].z>.5){loc+=(velocity/(1.+max(0.,fxDrag)*seconds)-baseVel)*seconds+.5*fxAccel*seconds*seconds/max(.001,fxMass);}
- return Sample(loc,rad,hit,fxColor*fxMaterial,vec4f(fxSize*fxScale.xy*select(0.,1.,fxAlive>.5),fxGlow,fxRotation),fxAlive);
+${defaultUpdate}
+ return Sample(loc,rad,hit,fxColor*fxMaterial,vec4f(fxSize*fxScale.xy*select(0.,1.,fxAlive>.5),fxGlow,fxRotation),fxAlive,offset);
 }
 @compute @workgroup_size(128)
 fn simulate(@builtin(global_invocation_id) index:vec3u){
@@ -164,17 +130,10 @@ fn simulate(@builtin(global_invocation_id) index:vec3u){
    state[idx]=Particle(vec4f(0.),vec4f(0.),vec4f(0.,0.,0.,-1.),vec4f(0.));return;
  }
  let h=u32(min(age*255.,255.))*24u;
- let s=trajectory(age,id,select(t,t-elapsedDeath,death),h);
+ let s=trajectory(age,id,select(t,t-elapsedDeath,death),h,idx,true);
  if(s.alive<=.5){state[idx]=Particle(vec4f(0.),vec4f(0.),vec4f(0.,0.,0.,-1.),vec4f(0.));return;}
  var loc=s.loc;
- var offset=vec3f(0.);
- if(U.v[3].x>0.){
-   let old=state[idx].fluidOffset;
-   if(old.w<=age&&U.v[7].x>=0.){offset=old.xyz;}
-   let dt=max(0.,U.v[7].x);
-   offset=offset*exp(-.39*dt)+lattice(loc+offset)*U.v[3].x*dt;
-   loc+=offset;
- }
+ let offset=s.offset;
  let f=hash(id+4u);let g=hash(id+5u);
  var size=s.appearance.y;var col=s.color.rgb;var alpha=s.color.a;
  if(child>0u){
@@ -195,23 +154,23 @@ fn simulate(@builtin(global_invocation_id) index:vec3u){
  if(U.v[2].z==2.){
    for(var j=0u;j<7u;j++){
      let dt=min(age*life,U.v[6].z*f32(j)/6.);
-     let u=max(0.,age-dt/life);let prev=trajectory(u,id,t-dt,u32(u*255.)*24u);
-     let back=select(prev.loc+offset,loc-vec3f(.03,dt*.8,.03),child>0u);
+     let u=max(0.,age-dt/life);let prev=trajectory(u,id,t-dt,u32(u*255.)*24u,idx,false);
+     let back=select(prev.loc,loc-vec3f(.03,dt*.8,.03),child>0u);
      trail[idx*7u+j]=vec4f(select(back,loc,j==0u),1.);
    }
  }
 }
 `
-import {curlWGSL} from './curl-field.js'
 export function computeFor(program){
  if(!program)return compute
  const {particleSpawn,particleUpdate}=program.parts
+ const body=program.order?.particleUpdate?compute.replace(defaultUpdate,particleUpdate):compute.replace('// FX_UPDATE',particleUpdate)
  const fields=(particleSpawn+particleUpdate).includes('sfCurl(')?curlWGSL:''
- return (fields+compute).replace('fn lattice',`
+ return (fields+body).replace('fn lattice',`
  @group(0) @binding(6) var<storage,read> fxData:array<f32>;
  fn fxDiv(a:f32,b:f32)->f32{if(abs(b)<1e-7){return 0.;}return a/b;}
  fn fxNum(a:f32)->f32{return a;}
- fn lattice`).replace('// FX_SPAWN','fxAge=fxData[0]*0.;\n'+particleSpawn).replace('// FX_UPDATE',particleUpdate)
+ fn lattice`).replace('// FX_SPAWN','fxAge=fxData[0]*0.;\n'+particleSpawn)
 }
 export const render=shared+`
 @group(0) @binding(1) var<storage,read> state:array<Particle>;

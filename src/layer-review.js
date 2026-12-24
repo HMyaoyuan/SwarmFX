@@ -1,3 +1,4 @@
+import {phaseOf,stackSteps} from './stack-order.js'
 import {compileModule} from './modules.js'
 import {layerType} from './particle-layers.js'
 import {getChannel} from './user-schema.js'
@@ -43,13 +44,22 @@ export function layerCurveUsers(p){
  return users
 }
 
+export function afterSolve(p,e){
+ if(!e.stackOrder?.particleUpdate||!e.solve)return []
+ const order=e.stackOrder.particleUpdate,late=order.slice(order.indexOf('solve')+1)
+ const forceTargets=['Particles.Acceleration','Particles.Velocity','Particles.Mass','Particles.Drag']
+ return e.scripts.filter(a=>a.enabled&&late.includes('script-'+a.id)&&
+  compileModule(p.library.find(m=>m.id===a.script),p).lines.some(l=>forceTargets.includes(l.target))).map(a=>a.id)
+}
+
 // Report concrete overlap, never an emitter quota or an aesthetic score.
 // Different event sources, spawn windows, local spaces and renderers are
 // legitimate reasons to keep separate emitters. A match merits a review only.
 export function stackReview(p,actions=[]){
- const groups=new Map(),overlap=[],sameField=[],noSolver=[],unlabelled=[],frames=new Set(),audition=new Set()
+ const groups=new Map(),overlap=[],sameField=[],noSolver=[],late=[],unlabelled=[],frames=new Set(),audition=new Set()
  for(const e of p.emitters){
   if(!e.enabled||e.receiver)continue
+  for(const id of afterSolve(p,e))late.push(e.id+'/'+id)
   const signature=JSON.stringify([e.start,e.end,e.prewarm,e.timing,e.burst>0,e.rate>0,e.shape,e.radius,e.width,e.x,e.y,e.z,e.kind,e.material,e.model,e.spriteAsset,e.blend,e.bindings?.x,e.bindings?.y,e.bindings?.z,p.sequence.tracks.filter(t=>t.target===e.id&&['x','y','z','rate'].includes(t.key)).map(({key,keys})=>[key,keys])])
   if(!groups.has(signature))groups.set(signature,[])
   groups.get(signature).push(e.id)
@@ -77,6 +87,7 @@ export function stackReview(p,actions=[]){
  if(overlap.length)review.similarSources={groups:overlap,check:'Same timing, shape, origin and renderer settings. Check distinct roles before adding emitters. Try named layers for motion or shading on the same particles.'}
  if(sameField.length)review.matchingCurlFields={pairs:sameField,check:'These sample the same field. Compare each contribution before keeping both.'}
  if(noSolver.length)review.solverDisabled=noSolver
+ if(late.length)review.afterSolve={layers:late,check:'A force or velocity write follows Solve Forces and Velocity. Move the instance before solve for it to affect the current position.'}
  if(unlabelled.length)review.needsLabel=unlabelled
  if(Object.keys(linked).length)review.sharedCurveUsers=linked
  if(audition.size)review.compare=[...audition]
@@ -112,9 +123,9 @@ export function describeStack(p,{emitter,instance}={}){
    for(const [k,b] of Object.entries(a.bindings||{}))visit(b,a.id+'.'+k)
    for(const [k,path] of Object.entries(a.links||{}))visit({mode:'parameter',path},a.id+'.'+k)
    const writes=[...new Set(program.lines.map(l=>l.target).filter(k=>!k.startsWith('Local.')))]
-   return {instance:a.id,type:layerType(def),module:def.name,stage:def.stage,enabled:a.enabled,label:a.label,note:a.note,inputs,links:a.links,bindings:a.bindings,writes,...(instance?{source:def.source,reads:program.refs}:{})}
+   return {instance:a.id,type:layerType(def),module:def.name,stage:phaseOf(p,a),enabled:a.enabled,label:a.label,note:a.note,inputs,links:a.links,bindings:a.bindings,writes,...(instance?{source:def.source,reads:program.refs}:{})}
   })
-  const item={id,name:e.name,layers:chain,curves:[...curves.values()],connections:Object.fromEntries(links)}
+  const item={id,name:e.name,order:stackSteps(p,e),layers:chain,curves:[...curves.values()],connections:Object.fromEntries(links)}
   if(e!==p)Object.assign(item,{enabled:e.enabled,source:{shape:e.shape,origin:[e.x,e.y,e.z],renderer:e.kind,rate:e.rate,burst:e.burst,interval:[e.start,e.end]},life:e.life,lifeRandom:e.timing.lifeRandom,solver:e.solve,modules:e.modules.map(k=>e.muted.includes(k)?'-'+k:k),tracks:p.sequence.tracks.filter(t=>t.target===id).map(t=>({key:t.key,keys:t.keys.length}))})
   report.hosts.push(item)
  }

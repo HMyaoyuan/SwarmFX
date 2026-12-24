@@ -20,7 +20,7 @@ SwarmFX 是独立的 WebGPU 编辑器。用户说“在 vfx.swarming.cn 里做�
 
 ## Set up in the working directory (Node.js 22+)
 
-Use CLI 1.3.0 or newer for editable layers, frame keys, stack review and A/B renders. Check --version before reusing a previous installation. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
+Use CLI 1.4.0 or newer to preserve interleaved module order, editable layers and frame keys. Check --version before reusing a previous installation. For editing plus native WebGPU rendering, install a private local copy of the official npm bundle. Use npm.cmd on Windows PowerShell where needed.
 
     npm install --prefix .swarmfx-tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund https://vfx.swarming.cn/swarmfx-cli.tgz
     node .swarmfx-tools/node_modules/swarmfx-cli/swarmfx.mjs --version
@@ -56,6 +56,20 @@ The single-file CLI renders when webgpu@0.6.2 and @napi-rs/canvas@0.1.80 are ins
 8. For a requested video use CLI render with an end-exclusive seconds range and even dimensions. No need to launch a browser or a recording tool.
     swarmfx render shot.swarmfx.json --range 0:6 --fps 60 --width 1280 --height 720 --output demo.mp4
    Use a new file. --out and --output are aliases. Select a range within the project. Requires FFmpeg with libx264 on PATH or an absolute SWARMFX_FFMPEG path. Output is silent H.264 MP4. Return the actual file path and report any unavailable capability.
+
+## Interleaved stage order
+
+Read stack shot.swarmfx.json --emitter em1 and catalog /stack. hosts[].order contains the real order for each stage. Do not infer execution order by concatenating modules and scripts. Keep existing artist decisions and named controls. Use stackMove for one change, with instance for a script or key for a built-in and exactly one before or after anchor from the order array. Omit both to append. A different compatible emitter goes in to. Set copy=true and as to a new ID for an independent instance. A single-instance built-in cannot overwrite a destination setting.
+
+    swarmfx init mixed.swarmfx.json --preset stack
+    swarmfx stack mixed.swarmfx.json --emitter em1
+    swarmfx catalog /stack
+
+Example edits on that project
+    [{"op":"stackMove","id":"em1","instance":"body","before":"size"}]
+    [{"op":"stackMove","id":"em1","key":"size","before":"script-body"}]
+
+A later size or color assignment can overwrite earlier adjustments. Check review.afterSolve for velocity and force writes placed after the solver. Validate at the same frame before and after a move. Reorder rather than remove/recreate. An explicitly compatible script may cross its spawn/update stage boundary using module.usages. Only stages in its declared scope are accepted.
 
 ## Layered example and fine edits
 

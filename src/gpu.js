@@ -18,10 +18,11 @@ function meshBuffer(e){
   return new Float32Array(out)
 }
 export function eventCount(e){return (e.receiver||has(e,'collision'))&&e.event!=='none'?e.eventCount:0}
+export const forceIndices={gravity:1,vortex:2,drag:3,noise:4,collision:5,point:6}
 export function uniform(e,t,w,h,dpr,cam,dt,total){
   const params=new Float32Array(64)
   const burst=e.burst/Math.max(1,e.burst+e.rate*e.life)
-  const forces={gravity:1,vortex:2,drag:3,noise:4,collision:5,point:6}
+  const forces=forceIndices
   params.set([e._clock?.local??t-e.start,e.life,total,e.seed,has(e,'shape')?Object.keys(shapes).indexOf(e.shape):5,e.arms,e.twist,has(e,'motion')?e.spread:0,
     burst,+e.prewarm,Object.keys(kinds).indexOf(e.kind),0,has(e,'fluid')?e.fluid:0,e.floor,e.bounce,e.event==='death'?2:1,
     cam.yaw,cam.pitch,cam.roll,scaleFor(w,h,cam),w,h,Math.min(dpr*1.15,scaleFor(w,h,cam)/cam.zoom/95)**.85*cam.zoom,cam.perspective?.042:0,cam.panX*dpr,-cam.panY*dpr,e.trail,e.sharpness,

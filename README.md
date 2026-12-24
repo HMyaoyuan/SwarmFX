@@ -20,6 +20,24 @@ swarmfx render shot.swarmfx.json --view particles --time 1 --out particles.png
 
 本机渲染需要可用的 WebGPU 适配器。npm 安装包声明了可选原生依赖。单独下载脚本时，在同目录安装 `webgpu@0.6.2` 和 `@napi-rs/canvas@0.1.80` 可启用渲染。新建、编辑和结构校验只需要 Node.js。单文件资源可使用 `swarmfx import shot.swarmfx.json --file model.glb --id model1 --revision HASH --dry-run`，正式导入后再用 actor 指令放入关卡。`import` 只在 CLI 中可用，MCP 的读写范围始终是绑定的工程。
 
+## 在系统概览里混排模块
+
+[打开混排示例](https://vfx.swarming.cn/?example=stack&workspace=niagara)。从「系统概览」中拖动模块，指向一行上半部或下半部会在对应一侧显示插入线。放到阶段标题会插到首位。内置模块和暂存区实例共用顺序，细节面板的上移、下移按钮也能越过另一类模块。按住 Ctrl 或 Command 拖动可以复制实例。跨发射器时独立曲线随模块复制，User 曲线仍引用原参数。
+
+例子里，大场、SpriteSize、小场和 Color 交错排列。将「粒径 · 跟随能量」拖到 SpriteSize 之前，后面的赋值会覆盖前面的粒径修改。把加速度放到 Solve Forces and Velocity 之后会错过当前解算，点击警告即可移回解算前。可撤销、重做和保存。请用 1.4.0 或更新版读写混排工程。
+
+```sh
+swarmfx init mixed.swarmfx.json --preset stack
+swarmfx stack mixed.swarmfx.json --emitter em1
+swarmfx catalog /stack
+```
+
+`stack` 的 `hosts[].order` 按阶段给出行标识。用 `[{"op":"stackMove","id":"em1","instance":"body","before":"size"}]` 调整位置，或用 `{"op":"stackMove","id":"em1","key":"size","before":"script-body"}` 移动内置模块。也可以指定 `after`、目标发射器 `to`，以及 `copy:true` 和新实例 ID `as`。
+
+暂存区勾选「生成和更新」后，脚本可在所属范围的两个阶段间移动。也可在模块定义中声明 `usages`。不兼容的阶段、固定状态行、渲染器与事件接收栈不参与混排。同一发射器中，每种传统内置模块仍是单个配置，跨发射器遇到同名配置会阻止覆盖。需要重复的卷动、大小、颜色等可用多实例模块。
+
+实现依据为 UE 5.9 的 `NiagaraStackScriptItemGroup.cpp` 中的 `CanDropEntriesOnTarget` 和 `GetTargetIndexForTargetEntry`，以及 `NiagaraStackGraphUtilities.cpp` 的 `MoveModule`。SwarmFX 使用自己的工程格式和解析式粒子解算。
+
 ## 在原发射器上精修
 
 [单发射器样例「潮汐」](https://vfx.swarming.cn/?example=layered&workspace=niagara) 在一个发射器里叠加两层动态卷动，分别控制主流和细扰动。寿命权重决定颗粒轻重，`User.Energy.Curve` 按年龄联动大小、颜色和发光。镜头时间上的亮度、粒径和大场强度依次在 108、约 112 和 118 帧到达局部峰值。

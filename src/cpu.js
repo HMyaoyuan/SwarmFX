@@ -2,7 +2,7 @@ import {sampleTable} from './model.js'
 import {hash,clamp} from './math.js'
 import {bake,animated,population,has} from './model.js'
 import {Flow,interpolate} from './fluid.js'
-import {uniform,eventCount,triangles,materialBytes} from './gpu.js'
+import {uniform,eventCount,triangles,materialBytes,forceIndices} from './gpu.js'
 
 const {sin,cos,pow,floor,exp}=Math,TAU=2*Math.PI
 const rgb=(r,g,b)=>'rgb('+[r,g,b].map(v=>Math.round(clamp(v)*255)).join(',')+')'
@@ -70,7 +70,17 @@ export function createCPU(makeCanvas=()=>document.createElement('canvas')){
         const zoom=1/Math.max(.43,1+(b*c1-y*s1)*u[23])
         return [w*.5+u[24]+(a*c2-q*s2)*u[19]*zoom,h*.5-u[25]-(a*s2+q*c2)*u[19]*zoom,zoom]
       }
-      function loc(id,age,t,h){
+      function advect(pos,i,age,current){
+        const off=l.off,k=i*4
+        if(current){
+          if(off[k+3]>age)off.fill(0,k,k+3)
+          const ax=(pos[0]+off[k])*20/6+10,ay=(pos[1]+off[k+1])*20/6+10,az=(pos[2]+off[k+2])*20/6+10
+          for(let j=0;j<3;j++)off[k+j]=off[k+j]*exp(-.39*dt)+interpolate(l.flow.data,ax,ay,az,j)*e.fluid*dt
+          off[k+3]=age
+        }
+        for(let j=0;j<3;j++)pos[j]+=off[k+j]
+      }
+      function loc(id,age,t,h,current=false){
         const a=hash(id),b=hash(id+1),c=hash(id+2),d=hash(id+3),f=hash(id+4),g=hash(id+5)
         const width=sampleTable(tab,h+14,id),r=sampleTable(tab,h+15,id)
         let rad=a,angle=b*TAU,x=0,y=0,z=0
@@ -97,39 +107,59 @@ export function createCPU(makeCanvas=()=>document.createElement('canvas')){
         }
         const original=[x,y,z],dlen=Math.hypot(dx,dy,dz)
         if(u[63]>0&&dlen>u[63]*travel){const factor=u[63]*travel/dlen;dx*=factor;dy*=factor;dz*=factor}
-        for(let j=32;j<39&&u[j];j++){
-          if(u[j]===1)dy+=.5*sampleTable(tab,h+10,id)*travel*travel
-          if(u[j]===2){
+        function force(op){
+          if(op===1)dy+=.5*sampleTable(tab,h+10,id)*travel*travel
+          if(op===2){
             const rot=sampleTable(tab,h+7,id)*t*(1+.2*(1-rad)),s=sin(rot),co=cos(rot),k=Math.max(.015,1-sampleTable(tab,h+11,id)*travel)
             const qx=(x+dx)*k,qz=(z+dz)*k
             x=qx*co-qz*s;z=qx*s+qz*co;y=(y+dy)*k;dx=dy=dz=0
           }
-          if(u[j]===3){const k=1/(1+sampleTable(tab,h+13,id)*sec);dx*=k;dy*=k;dz*=k;travel*=k}
-          if(u[j]===4){
+          if(op===3){const k=1/(1+sampleTable(tab,h+13,id)*sec);dx*=k;dy*=k;dz*=k;travel*=k}
+          if(op===4){
             const w=sampleTable(tab,h+16,id),a=(x+dx)*w,b=(y+dy)*w,c=(z+dz)*w,s=t*w+6.28*g,mag=sampleTable(tab,h+8,id)
             dx+=mag*(sin(b+s)+cos(c-s*.7));dy+=mag*(sin(c+s*.8)+cos(a+s));dz+=mag*(sin(a-s*.6)+cos(b+s*.75))
           }
-          if(u[j]===6){
+          if(op===6){
             const tx=u[11]-x-dx-sampleTable(tab,h+18,id),ty=u[47]-y-dy-sampleTable(tab,h+19,id),tz=u[51]-z-dz-sampleTable(tab,h+20,id),r=Math.hypot(tx,ty,tz)
             if(r>.0001&&r*100<u[60]){
               const scale=.005*u[39]*travel*travel*pow(1-r*100/u[60],u[61])/r
               dx+=tx*scale;dy+=ty*scale;dz+=tz*scale
             }
           }
-          if(u[j]===5){
+          if(op===5){
             const diff=y+dy+sampleTable(tab,h+19,id)-e.floor
             if(diff<0){hit=-diff/Math.max(.18,Math.abs(vy+sampleTable(tab,h+10,id)*travel));dy-=diff*(1+e.bounce*exp(-hit*2.5))}
           }
         }
-        if(!u[62]){[x,y,z]=original;dx=dy=dz=0}
-        const pos=[x+dx+sampleTable(tab,h+18,id),y+dy+sampleTable(tab,h+19,id),z+dz+sampleTable(tab,h+20,id),rad,hit]
+        const origin=[sampleTable(tab,h+18,id),sampleTable(tab,h+19,id),sampleTable(tab,h+20,id)]
+        const readPosition=()=>[x+dx+origin[0],y+dy+origin[1],z+dz+origin[2]]
+        const native=()=>{if(u[62]){for(let j=32;j<39&&u[j];j++)force(u[j])}else dx=dy=dz=0}
         if(vel){
+          const trace={origin,start(pos,v){
+            const speed=Math.hypot(...v)
+            if(u[63]>0&&speed>u[63])v.forEach((_,j)=>v[j]*=u[63]/speed)
+            x=pos[0]-origin[0];y=pos[1]-origin[1];z=pos[2]-origin[2]
+            dx=v[0]*sec;dy=v[1]*sec;dz=v[2]*sec;vy=v[1]
+            if(!e._program.order.particleUpdate)native()
+            else if(!u[62])dx=dy=dz=0
+            pos.splice(0,3,...readPosition())
+          },step(key,pos,v){
+            if(key==='fluid'){
+              if(l.flow)advect(pos,Math.round((id-e.seed*15901)/13),age,current)
+              return
+            }
+            if(!u[62])return
+            x=pos[0]-dx-origin[0];y=pos[1]-dy-origin[1];z=pos[2]-dz-origin[2];vy=v[1]
+            force(forceIndices[key])
+            pos.splice(0,3,...readPosition())
+          }}
           const tc=e.colorBy==='radius'?rad+.16*(g-.5):e.colorBy==='seed'?g:age,k=floor(clamp(tc)*255)*24
           const sz=sampleTable(tab,h,id)*(1+sampleTable(tab,h+17,id)*(pow(f,4)*2.45-.65))
-          const fx=cpuParticle(e._program,e,id,age,life,pos.slice(0,3),vel,[sampleTable(tab,k+4,id)*sampleTable(tab,h+21,id),sampleTable(tab,k+5,id)*sampleTable(tab,h+22,id),sampleTable(tab,k+6,id)*sampleTable(tab,h+23,id),sampleTable(tab,h+1,id)*(.67+.33*g)],[sz,sz],sampleTable(tab,h+3,id),sec)
+          const fx=cpuParticle(e._program,e,id,age,life,original.map((q,j)=>q+origin[j]),vel,[sampleTable(tab,k+4,id)*sampleTable(tab,h+21,id),sampleTable(tab,k+5,id)*sampleTable(tab,h+22,id),sampleTable(tab,k+6,id)*sampleTable(tab,h+23,id),sampleTable(tab,h+1,id)*(.67+.33*g)],[sz,sz],sampleTable(tab,h+3,id),sec,trace)
           return [...fx.pos,rad,hit,fx]
         }
-        return pos
+        native()
+        return [...readPosition(),rad,hit]
       }
       for(let i=0;i<n;i++){
         l.debug[i*12+11]=-1
@@ -143,15 +173,9 @@ export function createCPU(makeCanvas=()=>document.createElement('canvas')){
         if(actualAge<0||(ended&&(!death||elapsedDeath>e.eventLife)))continue
         const age=Math.min(1,actualAge)
         const h=floor(age*255)*24,f=hash(id+4),g=hash(id+5)
-        const pos=loc(id,age,t,h)
+        const pos=loc(id,age,t,h,true)
         if(pos[5]?.alive===false)continue
-        if(l.flow){
-          const off=l.off,k=i*4
-          if(off[k+3]>age)off.fill(0,k,k+3)
-          const ax=(pos[0]+off[k])*20/6+10,ay=(pos[1]+off[k+1])*20/6+10,az=(pos[2]+off[k+2])*20/6+10
-          for(let j=0;j<3;j++){off[k+j]=off[k+j]*exp(-.39*dt)+interpolate(l.flow.data,ax,ay,az,j)*e.fluid*dt;pos[j]+=off[k+j]}
-          off[k+3]=age
-        }
+        if(l.flow&&!e._program?.order.particleUpdate)advect(pos,i,age,true)
         const [x,y,zoom]=project(pos[0],pos[1],pos[2])
         const fx=pos[5],size=(fx?.size[1]??sampleTable(tab,h,id)*(1+sampleTable(tab,h+17,id)*(pow(f,4)*2.45-.65)))*u[22]*zoom
 

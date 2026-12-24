@@ -73,6 +73,7 @@
     "initPresets": [
       "basic",
       "layered",
+      "stack",
       "impact",
       "production",
       "galaxy",
@@ -82,6 +83,7 @@
       "shards",
       "ribbons"
     ],
+    "stackDemo": "init shot.swarmfx.json --preset stack starts with built-ins and scripts interleaved. Read stack --emitter em1, then move one row with stackMove. See /stack for the schema.",
     "layeredDemo": "init shot.swarmfx.json --preset layered. One emitter, two moving curl fields, lifetime weighting, shared User.Energy.Curve and delayed expansion. Review light at 108, size at 112, motion at 118.",
     "refinement": [
       "Read --summary and stack before adding emitters. Name the visual job of each emitter. Check sharedCurveUsers and preserve manual work.",
@@ -94,6 +96,7 @@
     "existingProject": "read shot.swarmfx.json --summary",
     "discovery": [
       "/limits",
+      "/stack",
       "/layers",
       "/fields",
       "/pipeline",
@@ -373,6 +376,24 @@
         "input": "Intensity",
         "frame": 26,
         "value": 1.95
+      }
+    ]
+  },
+  "stack": {
+    "read": "Use stack --emitter em1. Each order array is the actual stage sequence. script-INSTANCE identifies an instance. Other tokens identify built-ins. Muted rows retain their position.",
+    "move": "stackMove takes id, instance or key, and BEFORE or AFTER a row token (lowercase before or after). Optional to selects another compatible emitter. Omit both anchors to append to a stage. Use copy:true and as for a new instance ID. The operation preserves private curves and named User links.",
+    "examples": [
+      {
+        "op": "stackMove",
+        "id": "em1",
+        "instance": "grain",
+        "before": "vortex"
+      },
+      {
+        "op": "stackMove",
+        "id": "em1",
+        "key": "color",
+        "after": "script-grain"
       }
     ]
   },

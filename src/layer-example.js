@@ -3,7 +3,7 @@ import {preset} from './model.js'
 
 // One source, one renderer. The keys on the shared age profile stay linked,
 // while the two vector fields and the shot accent have private curves.
-export function layeredExample(){
+export function layeredExample(mixed=false){
  const studio=new Studio(preset('basic'))
  const layer=(instance,type,label,note,settings)=>({op:'layer',id:'em1',instance,type,label,note,...settings})
  const energy=scale=>({mode:'curve',channel:'User.Energy.Curve',index:{mode:'parameter',path:'Particles.NormalizedAge'},scale})
@@ -41,6 +41,10 @@ export function layeredExample(){
    bindings:{Brightness:energy(1.1)},curves:{Alpha:[[0,.25],[.08,.86],[.22,1],[.63,.95],[1,0]]}}),
   layer('light','glow','潮峰 · 第 108 帧','Emissive 跟随每颗粒子的能量。Intensity 只管镜头节拍，逐帧看 106–110。',{
    bindings:{Emissive:energy(1)},curves:{Intensity:{frames:[[0,.54],[54,.86],[90,.61],[100,.42],[105,.8],[106,1],[107,1.52],[108,3.7],[109,2.26],[110,1.65],[114,1.17],[122,.93],[159,.64],[208,.86],[240,.54]]}}})
+ ])
+ if(mixed)studio.apply([
+  {op:'stackMove',id:'em1',instance:'roll',before:'size'},
+  {op:'stackMove',id:'em1',instance:'grain',before:'color'}
  ])
  return studio.p
 }

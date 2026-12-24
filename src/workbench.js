@@ -1,3 +1,6 @@
+import {builtinStage,stackRows,isInstance,phaseOf,rowId as scriptId} from './stack-order.js'
+import {afterSolve} from './layer-review.js'
+import {installStackDrag} from './stack-drag.js'
 import {layerTypes,layerType} from './particle-layers.js'
 import {curveAt} from './math.js'
 import {editorURL} from './editor-url.js'
@@ -6,7 +9,7 @@ import {zoomAt,wheelZoom,fitZoom} from './graph-zoom.js'
 import {counts,fieldLabels} from './links.js'
 import {parameterEditor} from './parameters.js'
 import {$,$$,icon,esc,cmd,options,outliner,field,precision} from './ui.js'
-import {inputKeys,uid,groups,has,stage,fields,kinds,dynamic,validate} from './model.js'
+import {inputKeys,uid,groups,has,fields,kinds,dynamic,validate} from './model.js'
 import {typeMap,stages,compileModule,attributes} from './modules.js'
 import {timingNames,timingEnums,sceneTypes,ownerKeys,actorKeys,cameraKeys,defaults} from './pipeline.js'
 import {scratchPad} from './scratch.js'
@@ -28,7 +31,6 @@ const sub=t=>`<div class="substrip">${icon('chevron-down',12)}${esc(t)}</div>`
 const titlebar=(ic,title,extra='')=>`<div class="dockTitle"><b>${icon(ic,15)}${esc(title)}</b><div class="grow"></div>${extra}</div>`
 const search=(id,label,q='')=>`<label class="searchline">${icon('search',14)}<input id="${id}" placeholder="${label}" aria-label="${label}" value="${esc(q)}"></label>`
 const lifeKeys=['mode','response','loop','loops','duration','delay','firstOnly','interval','warmup']
-const scriptId=a=>'script-'+a.id
 const scope=k=>k.startsWith('system')?'system':k.startsWith('emitter')?'emitter':k.startsWith('particle')?'particle':'renderer'
 const position=(e,i)=>e.editorPos||[245+i*244,0]
 const labelMod=(e,k)=>({spawn:'Spawn Rate',shape:'Shape Location',motion:'Add Velocity',gravity:'Gravity Force',vortex:'Vortex Force',drag:'Drag',noise:'Curl Noise Force',fluid:'Fluid',collision:'Collision',size:'SpriteSize',color:'Color',point:'Point Attraction Force',render:(({mesh:'Mesh',ribbon:'Ribbon'})[e.kind]||'Sprite')+'渲染器'})[k]||groups[k][0]
@@ -123,36 +125,7 @@ export function workbench(api){
       }catch(err){toast(err.message);log('错误　'+err.message)}
    }
    $('#pSplit').onpointerdown=()=>drag(e=>{const rect=$('main').getBoundingClientRect();document.documentElement.style.setProperty('--previewHeight',clamp(e.clientY-rect.top,125,rect.height-140)+'px')})
-   let dragSource
-   const overview=$('#overview')
-   document.addEventListener('dragstart',ev=>{
-     const param=ev.target.closest('[data-path]'),row=ev.target.closest('[data-row]')
-     dragSource=null
-     if(param){ev.dataTransfer.setData('text/plain',param.dataset.path);return}
-     if(!row)return
-     dragSource=row;ev.dataTransfer.setData('text/plain',row.dataset.row)
-   })
-   document.addEventListener('dragend',()=>{dragSource=null;for(const node of $$('.dropLine'))node.classList.remove('dropLine')})
-   overview.addEventListener('dragover',ev=>{
-     const dest=ev.target.closest('[data-row]')
-     if(!dest||!dragSource||dest===dragSource)return
-     ev.preventDefault();dest.classList.add('dropLine')
-   })
-   overview.addEventListener('dragleave',ev=>ev.target.closest('[data-row]')?.classList.remove('dropLine'))
-   overview.addEventListener('drop',ev=>{
-     const dest=ev.target.closest('[data-row]'),src=dragSource
-     if(!src||!dest)return
-     ev.preventDefault();dest.classList.remove('dropLine')
-     if(src===dest)return
-     if(src.closest('.nodeGroup')!==dest.closest('.nodeGroup')){toast('请在同一对象的同一阶段中排序');return}
-     const id=src.closest('[data-card]').dataset.card,obj=id==='system'?st.p:st.p.emitters.find(e=>e.id===id)
-     const a=src.dataset.row,b=dest.dataset.row
-     try{
-       if(a.startsWith('script-')&&b.startsWith('script-'))apply([{op:'instance',id,instance:a.slice(7),index:obj.scripts.findIndex(m=>m.id===b.slice(7))}],'调整自定义模块顺序')
-       else if(Object.hasOwn(groups,a)&&Object.hasOwn(groups,b))apply([{op:'module',id,key:a,index:obj.modules.indexOf(b)}],'调整内置模块顺序')
-       else toast('内置模块和暂存区模块分别排序')
-     }catch(e){toast(e.message)}
-   })
+   installStackDrag($('#overview'),api,select)
    $('#overview').addEventListener('wheel',ev=>{
      const board=ev.target.closest('.nodeBoard');if(!board)return
      ev.preventDefault();if(!ev.deltaY)return
@@ -252,9 +225,9 @@ export function workbench(api){
    const p=st.p
    function card(o,i){
      const sys=i===-1,host=sys?'system':o.id,here=sys?ui.inspection==='system':st.selected===host&&ui.inspection==='emitter'
-     const [x,y]=sys?sysPos:position(o,i)
+     const [x,y]=sys?sysPos:position(o,i),late=sys?[]:afterSolve(p,o)
      const go=k=>'pick:'+host+':'+k
-     const row=(k,n,tail='',c='')=>`<div ${Object.hasOwn(groups,k)||k.startsWith("script-")?`draggable="true" data-row="${k}"`:""} class="nodeRow ${here&&selected===k?'chosen':''} ${c}"><button data-act="${go(k)}" title="${esc(n)}">${k==='size'||k==='color'?'<span class="setText">集  <em>粒子</em> </span>':''}${esc(n)}${k==='shape'?'<small>'+({galaxy:'Ring / Disc',ring:'Ring / Disc',sphere:'Sphere',box:'Box / Plane',cone:'Cone',spline:'Spline',data:'Point Cloud'})[o.shape]+'</small>':''}</button>${tail}</div>`
+     const row=(k,n,tail='',c='')=>`<div ${(Object.hasOwn(groups,k)&&k!=='render')||k==='solve'||isInstance(k)?`draggable="true" data-row="${k}"`:""} class="nodeRow ${here&&selected===k?'chosen':''} ${c}"><button data-act="${go(k)}" title="${esc(n)}">${k==='size'||k==='color'?'<span class="setText">集  <em>粒子</em> </span>':''}${esc(n)}${k==='shape'?'<small>'+({galaxy:'Ring / Disc',ring:'Ring / Disc',sphere:'Sphere',box:'Box / Plane',cone:'Cone',spline:'Spline',data:'Point Cloud'})[o.shape]+'</small>':''}</button>${tail}</div>`
      function group(key){
        const section=host+'-'+key,fold=collapsed.has(section)
        let content=''
@@ -265,22 +238,16 @@ export function workbench(api){
        }
        if(key==='systemUpdate')content+=row('systemState','System State',icon('lock',11))
        if(key==='emitterUpdate')content+=row('emitterState','Emitter State','<small>'+(o.timing.mode==='self'?'Self':'System')+'</small><small>'+({once:'Once',multiple:'Multiple',infinite:'Infinite'})[o.timing.loop]+'</small>'+icon('lock',11))
-       if(key==='particleUpdate'){
-         for(const k of ['size','color'])if(o.modules.includes(k)&&(!ui.hideDisabled||has(o,k)))content+=row(k,labelMod(o,k),tick('nodeToggle:'+host+':'+k,has(o,k),'启用或禁用 '+groups[k][0]),has(o,k)?'':'off')
-         content+=row('particleState','Particle State',icon('lock',11))
-       }
+       if(key==='particleUpdate')content+=row('particleState','Particle State',icon('lock',11))
        if(key==='particleSpawn')content+=row('initialize','Initialize Particle',icon('lock',11))
-       for(const k of o.modules||[]){
-         if(k==='size'||k==='color')continue
-         const target=k==='spawn'?'emitterUpdate':stage(k)===0?'particleSpawn':stage(k)===1?'particleUpdate':'render'
-         if(target===key&&(!ui.hideDisabled||has(o,k)))content+=row(k,labelMod(o,k),tick('nodeToggle:'+host+':'+k,has(o,k),'启用或禁用 '+groups[k][0]),has(o,k)?'':'off')
+       for(const k of stackRows(p,o,key)){
+        if(k==='solve')content+=row('solve','Solve Forces and Velocity',tick('solver:'+host,o.solve!==false,'启用或禁用 Solve Forces and Velocity'),o.solve===false?'off':'')
+        else if(isInstance(k)){
+         const a=o.scripts.find(s=>scriptId(s)===k),m=p.library.find(m=>m.id===a.script)
+         if(!ui.hideDisabled||a.enabled)content+=row(k,(layerType(m)?'':'ƒ　')+(a.label||m.name),(late.includes(a.id)?cmd('fixSolve:'+host+':'+a.id,'triangle-alert','在解算器之后写入力或速度。移到解算器前','','stackWarn'):'')+tick('insToggle:'+host+':'+a.id,a.enabled,'切换模块实例'),'custom'+(!a.enabled||ui.bypass===host+'/'+a.id?' off':''))
+        }else if(!ui.hideDisabled||has(o,k))content+=row(k,labelMod(o,k),tick('nodeToggle:'+host+':'+k,has(o,k),'启用或禁用 '+groups[k][0]),has(o,k)?'':'off')
        }
-       for(const a of o.scripts){
-         const m=p.library.find(m=>m.id===a.script)
-         if(m.stage===key&&(!ui.hideDisabled||a.enabled))content+=row(scriptId(a),(layerType(m)?'':'ƒ　')+(a.label||m.name),tick('insToggle:'+host+':'+a.id,a.enabled,'切换模块实例'),'custom'+(!a.enabled||ui.bypass===host+'/'+a.id?' off':''))
-       }
-       if(key==='particleUpdate')content+=row('solve','Solve Forces and Velocity',tick('solver:'+host,o.solve!==false,'启用或禁用 Solve Forces and Velocity'),o.solve===false?'off':'')
-       return `<div class="nodeGroup ${scope(key)}"><div><button data-act="foldNode:${section}">${icon(fold?'chevron-right':'chevron-down',12)}${stages[key]||'渲染'}</button>${cmd('stageAdd:'+host+':'+key,'circle-plus','添加'+(stages[key]||'渲染')+'模块')}</div>${fold?'':content}</div>`
+       return `<div class="nodeGroup ${scope(key)}" data-phase="${key}"><div ${key==='render'?'':'data-stack-head'}><button data-act="foldNode:${section}">${icon(fold?'chevron-right':'chevron-down',12)}${stages[key]||'渲染'}</button>${cmd('stageAdd:'+host+':'+key,'circle-plus','添加'+(stages[key]||'渲染')+'模块')}</div>${fold?'':content}</div>`
      }
      return `<div data-card="${host}" class="stackNode ${sys?'systemNode':''} ${here?'picked':''}" style="left:${x}px;top:${y}px"><div class="nodeHead">${sys?'':cmd('foldEmitter:'+host,'chevron-down','折叠或展开节点')+tick('eye:'+host,o.enabled,'启用发射器')}<b>${esc(sys?systemName(p):emitterName(p,o))}</b>${sys?cmd('system','settings-2','系统设置'):cmd('emMenu:'+host,'ellipsis','发射器操作')}</div>
      ${sys?row('systemState','属性',icon('settings-2',13))+row('userPanel','用户参数',cmd('userNew','circle-plus','添加用户参数')):`<div class="stackMeta">${cmd('solo:'+host,'headphones','独显','',ui.solo===host?'blue':'')}<span class="renderSphere">${icon('box',16)}</span><i style="background:radial-gradient(#eee 26%,#888 33%,#131313 48%)"></i><div class="grow"></div>${cmd('emMenu:'+host,'settings-2','发射器设置')}</div>`+(o.receiver?row('receiveEvent','Source · '+p.emitters.find(e=>e.id===o.receiver.source).name,icon('link-2',13)):row('emitterProps','属性',cmd('stageAdd:'+host+':emitterUpdate','plus','阶段','阶段'))+row('emitterProps','发射器摘要',icon('list-tree',13)))}
@@ -343,15 +310,16 @@ export function workbench(api){
   if(!time||host==='system')return control
   return control+`<div class="layerKeyRow">${cmd('insPrev:'+a.id+':'+key,'chevron-left','上一关键帧')}<span>当前帧</span><input type="number" step="any" aria-label="${esc(key)} 当前帧曲线值" data-layer-value="${esc(key)}" data-channel="${esc(b.channel)}" data-instance="${a.id}">${cmd('insKey:'+a.id+':'+key,'diamond','插入关键帧')}${cmd('insUnkey:'+a.id+':'+key,'trash-2','删除此帧关键帧')}${cmd('insNext:'+a.id+':'+key,'chevron-right','下一关键帧')}</div>`
  }
- function instances(host,phase){
+ function instances(host,phase,only){
   const obj=host==='system'?st.p:st.e
   return obj.scripts.map(a=>{
    const m=st.p.library.find(d=>d.id===a.script)
-   if(m.stage!==phase||ui.hideDisabled&&!a.enabled)return ''
+   if(only&&scriptId(a)!==only||phaseOf(st.p,a)!==phase||ui.hideDisabled&&!a.enabled)return ''
    const {params}=compileModule(m,st.p)
    const bypass=ui.bypass===host+'/'+a.id
    return panel(scriptId(a),a.label||m.name,
     `<div class="layerMeta"><input data-layer-meta="label" data-instance="${a.id}" maxlength="60" placeholder="${esc(m.name)}" title="${esc(m.name)} · ${a.id}" aria-label="模块实例名称" value="${esc(a.label)}"><textarea data-layer-meta="note" data-instance="${a.id}" maxlength="500" rows="1" placeholder="添加注释…" aria-label="模块注释">${esc(a.note)}</textarea></div>`+
+    (host!=='system'&&afterSolve(st.p,obj).includes(a.id)?'<div class="stackNotice">此模块在解算之后写入力或速度，无法改变本次解算的位置。'+button('fixSolve:'+host+':'+a.id,'chevron-up','移至解算前')+'</div>':'')+
     Object.entries(params).map(([k,v])=>layerPin(host,a,k,v)).join('')+
     `<div class="insBtns">${button('fxOpen:'+m.id,'pen-line','编辑模块')+cmd('insUp:'+a.id,'chevron-up','上移')+cmd('insDown:'+a.id,'chevron-down','下移')+cmd('insRemove:'+a.id,'trash-2','移除实例')}</div>`,
     ui.fold[scriptId(a)]!==true,(a.enabled?cmd('insCompare:'+host+':'+a.id,bypass?'eye-off':'eye',bypass?'B · 已旁路，点击恢复完整效果':'A/B · 临时旁路此层，不改工程',bypass?'B':'A/B','layerCompare'+(bypass?' blue':'')):'')+cmd('insCopy:'+a.id,'copy','复制模块实例，独立复制私有曲线')+tick('insToggle:'+host+':'+a.id,a.enabled,'模块启用'),'custom'+(bypass||!a.enabled?' muted':''))
@@ -369,6 +337,7 @@ export function workbench(api){
    const control=pins.control
    const opt=(k,checked,action,txt='')=>control(k,{label:txt,toggle:cmd(action,checked?'check':'','启用 '+(txt||fieldLabels[k]),'','niCheck '+(checked?'checked':'')),disabled:!checked})
    const adv=(k,html)=>advanced(ui.advanced?.[k],html)+cmd('advanced:'+k,ui.advanced?.[k]?'chevron-up':'chevron-down','显示高级选项','','niReveal')
+   const arrows=k=>cmd('rowUp:'+k,'chevron-up','上移模块')+cmd('rowDown:'+k,'chevron-down','下移模块')
    const group=(k)=>{
       if(!e.modules.includes(k)||ui.hideDisabled&&!has(e,k))return ''
       const skip=v=>['x','y','z'].includes(v)||['rotation','uvSpin','material'].includes(v)&&e.kind!=='sprite'||v.startsWith('event')&&v!=='event'&&e.event==='none'||v==='model'&&e.kind!=='mesh'||v==='trail'&&e.kind!=='ribbon'||v==='arms'&&e.shape!=='galaxy'||v==='twist'&&!['galaxy','spline'].includes(e.shape)
@@ -377,11 +346,12 @@ export function workbench(api){
       if(k==='shape')body+=sub('Transform')+['x','y','z'].map(v=>control(v)).join('')+button('data','file-up','导入点云','textlink')
       if(k==='motion')body=control('initialVelocity')+body
       if(k==='render')body+=button('obj','file-up','导入 OBJ','textlink')+button('texture','image','导入贴图','textlink')+button('vfxSprites','library','特效贴图','textlink')
-      const extra=cmd('modDel:'+k,'trash-2','移除 '+labelMod(e,k))+tick('toggle:'+k,has(e,k),'启用或禁用 '+labelMod(e,k))
+      const extra=(k==='render'?'':arrows(k))+cmd('modDel:'+k,'trash-2','移除 '+labelMod(e,k))+tick('toggle:'+k,has(e,k),'启用或禁用 '+labelMod(e,k))
       return panel(k,labelMod(e,k),body,!ui.fold[k],extra,(k==='spawn'?'emitter':k==='render'?'renderer':'particle')+(has(e,k)?'':' muted'))
    }
    const head=key=>`<div class="stageStrip ${scope(key)}">${icon('chevron-down',12)}${icon('move-up-right',14)}${stages[key]||'渲染'}<span class="grow"></span>${cmd('stageAdd:'+(sys?'system':id)+':'+key,'circle-plus','添加模块')}</div>`
    const open=k=>ui.fold[k]??false
+   const rows=phase=>stackRows(p,e,phase).map(k=>isInstance(k)?instances(id,phase,k):k==='solve'?panel('solve','Solve Forces and Velocity',control('speedLimit')+control('initialMass'),!open('solve'),arrows('solve')+tick('solver:'+id,e.solve,'启用解算'),'particle'):group(k)).join('')
    const sysBody=()=>panel('userPanel','用户参数',Object.entries(p.user).map(([k,v])=>pins.userRow(k,v)).join(''),!open('userPanel'),cmd('userNew','plus','添加用户参数'))+
    head('systemSpawn')+instances('system','systemSpawn')+head('systemUpdate')+panel('systemState','System State',sub('生命周期')+timingPanel('system',lifeKeys)+button('system','settings-2','工程设置'),!open('systemState'))+instances('system','systemUpdate')
    const handler=()=>panel('receiveEvent','Event Handler Properties',sub('Source')+
@@ -392,16 +362,16 @@ export function workbench(api){
     panel('emitterState','Emitter State',`<div class="stateTabs">${['Life Cycle','Scalability','所有'].map((l,i)=>button('lifeTab:'+i,'',l,(ui.lifeTab??2)===i?'blue':'')).join('')}</div>`+
     (ui.lifeTab!==1?sub('Life Cycle')+timingPanel(id,lifeKeys):'')+
     (ui.lifeTab!==0?sub('Scalability')+attr('系统采样比例','system:quality',p.quality)+api.slate.limits():''),!open('emitterState'),icon('lock',12),'emitter')+
-    group('spawn')+instances(id,'emitterUpdate')+head('particleSpawn')+
+    rows('emitterUpdate')+head('particleSpawn')+
     panel('initialize','Initialize Particle',`<div class="stateTabs">${['Ribbon','Mesh','Sprite','Point','所有'].map((l,i)=>button('initTab:'+i,'',l,(ui.initTab??4)===i?'blue':'')).join('')}</div>`+
     ((ui.initTab??4)>=3?sub('Point Attributes')+attr('Lifetime Mode','lifetimeMode:mode',e.bindings.life?.mode==='random'?'random':'direct',{direct:'Direct Set',random:'Random'})+control('life')+control('initialColor')+control('initialPosition')+control('initialMass'):'')+
     ([2,4].includes(ui.initTab??4)?sub('Sprite Attributes')+control('initialSize')+control('rotation'):'')+
     ([1,4].includes(ui.initTab??4)?sub('Mesh Attributes')+field(e,'model'):'')+
     ([0,4].includes(ui.initTab??4)?sub('Ribbon Attributes')+control('trail'):'')+
     adv('init',control('lifeRandom')+control('initialAge')+control('seed')),!open('initialize'),icon('lock',12),'particle')+
-    e.modules.filter(k=>stage(k)===0&&k!=='spawn').map(group).join('')+instances(id,'particleSpawn')+
+    rows('particleSpawn')+
     head('particleUpdate')+panel('particleState','Particle State',control('kill')+control('ageScale')+control('initialAge'),!open('particleState'),icon('lock',12),'particle')+
-    e.modules.filter(k=>stage(k)===1).map(group).join('')+instances(id,'particleUpdate')+panel('solve','Solve Forces and Velocity',control('speedLimit')+control('initialMass'),!open('solve'),tick('solver:'+id,e.solve,'启用解算'),'particle')+head('render')+group('render')
+    rows('particleUpdate')+head('render')+group('render')
    return titlebar('pen-line',scene?'预览场景设置':'细节',cmd('pane:right','x','关闭细节'))+
      `<div class="stackTitle">${scene?icon('boxes')+'预览场景设置':sys?icon('boxes')+esc(systemName(p)):tick('eye:'+id,e.enabled,'发射器启用')+'<div class="niEmitterTitle"><input data-prop="name" aria-label="发射器名称" value="'+esc(emitterName(p,e))+'"><span>'+esc(e.template||profile.nativeTemplate.split('/').at(-1))+'</span></div>'}${scene?cmd('inspectEmitter','x','关闭场景设置'):cmd(sys?'system':'emMenu:'+id,'settings','设置')}</div>
       ${sys||scene?'':`<div class="layerTransport"><div id="stackCount"></div><span class="grow"></span>${cmd('back','chevron-left','上一帧')}<input id="layerFrame" type="number" min="0" max="${Math.floor(p.duration*p.sequence.fps)}" step="1" value="${Math.round(ui.time*p.sequence.fps)}" aria-label="定位到帧"><span>帧</span>${cmd('next','chevron-right','下一帧')}</div>`}<div class="niFind">${search('stackFind','搜索堆栈',stackQuery)}${cmd('wbSettings','settings','堆栈视图选项')}</div>
@@ -488,8 +458,8 @@ export function workbench(api){
    case 'copyPath':navigator.clipboard.writeText(k).then(()=>toast('已复制 '+k),()=>toast(k));break
    case 'stageAdd':{
      if(k!=='system'&&st.selected!==k){st.selected=k;st.rev++}
-     const list=Object.keys(groups).filter(g=>(g==='spawn'?'emitterUpdate':stage(g)===0?'particleSpawn':stage(g)===1?'particleUpdate':'render')===x)
-     menu([stages[x]||'渲染器',...list.filter(g=>g!=='noise').map(g=>['attach:'+g,has(st.e,g)?'check':groups[g][1],labelMod(st.e,g)]),...(x==='particleUpdate'?['-',...Object.entries(layerTypes).map(([type,m])=>['layerAdd:'+k+':'+type,'plus',m.name])]:[]),...p.library.filter(m=>m.stage===x&&!layerType(m)).map(m=>['mount:'+k+':'+m.id,'file-code',m.name]),x!=='render'&&['fxCreate:'+x,'plus','新建暂存区 Module']],anchor)
+     const list=Object.keys(groups).filter(g=>builtinStage(g)===x)
+     menu([stages[x]||'渲染器',...list.filter(g=>g!=='noise').map(g=>['attach:'+g,has(st.e,g)?'check':groups[g][1],labelMod(st.e,g)]),...(x==='particleUpdate'?['-',...Object.entries(layerTypes).map(([type,m])=>['layerAdd:'+k+':'+type,'plus',m.name])]:[]),...p.library.filter(m=>(m.stage===x&&!layerType(m))||m.stage!==x&&m.usages?.includes(x)).map(m=>['mount:'+k+':'+m.id+'|'+x,'file-code',m.name]),x!=='render'&&['fxCreate:'+x,'plus','新建暂存区 Module']],anchor)
      ui.inspection=k==='system'?'system':'emitter';break
    }
    case 'layerAdd':{
@@ -498,8 +468,8 @@ export function workbench(api){
     select(k,'script-'+id);break
    }
    case 'insCopy':{
-    const id=uid(),src=o.scripts.find(a=>a.id===k),base=src.label||p.library.find(m=>m.id===src.script).name
-    instance(host,id,{copyFrom:k,label:base.slice(0,54)+' · 副本'})
+    const id=uid()
+    apply([{op:'stackMove',id:host,instance:k,after:'script-'+k,copy:true,as:id}],'复制模块实例')
     select(host,'script-'+id);break
    }
    case 'insCompare':case 'insRestore':{
@@ -514,13 +484,19 @@ export function workbench(api){
     if(t)api.seek(t[0]);else toast('没有更多关键帧')
     break
    }
-   case 'mount':instance(k,uid(),{script:x});break
+   case 'mount':{
+    const [script,stage]=x.split('|')
+    instance(k,uid(),{script,stage});break
+   }
    case 'insToggle':instance(k,x,{enabled:!(k==='system'?p:p.emitters.find(e=>e.id===k)).scripts.find(a=>a.id===x).enabled});break
    case 'insReset':instance(host,k,{reset:x});break
-   case 'insUp':case 'insDown':{
-     const i=o.scripts.findIndex(a=>a.id===k),phase=a=>p.library.find(m=>m.id===a.script).stage,dir=op==='insUp'?-1:1
-     let next=i+dir;while(o.scripts[next]&&phase(o.scripts[next])!==phase(o.scripts[i]))next+=dir
-     if(o.scripts[next])instance(host,k,{index:next});else toast('已到达此阶段边界')
+   case 'fixSolve':apply([{op:'stackMove',id:k,instance:x,before:'solve'}],'移至解算前');break
+   case 'rowUp':case 'rowDown':case 'insUp':case 'insDown':{
+     const key=op.startsWith('ins')?'script-'+k:k
+     const phase=isInstance(key)?phaseOf(p,o.scripts.find(a=>scriptId(a)===key)):builtinStage(key)
+     const rows=stackRows(p,o,phase),up=op.endsWith('Up'),next=rows[rows.indexOf(key)+(up?-1:1)]
+     if(next)apply([{op:'stackMove',id:host,key,[up?'before':'after']:next}],'移动模块')
+     else toast('已到达此阶段边界')
      break
    }
    case 'insRemove':instance(host,k,{remove:true});break

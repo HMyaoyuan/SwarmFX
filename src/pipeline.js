@@ -1,3 +1,4 @@
+import {restoreOrder} from './stack-order.js'
 import {duplicateInstance} from './particle-layers.js'
 import {bindReceivers} from './event-receivers.js'
 import {curveTypes,validateUser,expandUser,arrayTypes,objectTypes,expandedParameters,namespaces,defaultUser} from './user-schema.js'
@@ -77,6 +78,10 @@ export function validateExtra(p,raw,normalizeCurve){
  for(const def of raw.library||[]){
   check(idOK(def.id)&&!defs.has(def.id)&&def.name?.trim()&&p.library.length<48,'模块 ID 重复或名称为空')
   const mod={id:def.id,name:def.name.slice(0,60),stage:def.stage,source:def.source}
+  if(def.usages!==undefined){
+   check(Array.isArray(def.usages)&&def.usages.every(s=>Object.hasOwn(stages,s)&&s.replace(/Spawn|Update/,'')===def.stage.replace(/Spawn|Update/,'')),'无效的模块适用阶段')
+   mod.usages=[...new Set(def.usages)]
+  }
   const result=compileModule(mod,p)
   defs.set(mod.id,{mod,result});p.library.push(mod)
  }
@@ -85,6 +90,7 @@ export function validateExtra(p,raw,normalizeCurve){
   return (entries||[]).map(item=>{
    const d=defs.get(item.script)
    check(d&&d.mod.stage.startsWith('system')===isSystem&&idOK(item.id)&&!ids.has(item.id)&&ids.size<24,'模块实例引用无效或阶段不符')
+   if(item.stage!==undefined)check([d.mod.stage,...d.mod.usages||[]].includes(item.stage),'模块不支持该阶段')
    ids.add(item.id)
    const inputs={}
    for(const [k,v] of Object.entries(item.inputs||{})){
@@ -103,16 +109,18 @@ export function validateExtra(p,raw,normalizeCurve){
      bindings[key]=checkInput(b,'module:'+d.result.scope,typeMap(p),curves,0,d.result.params[key].length)
    }
    for(const [text,limit] of [[item.label,60],[item.note,500]])check(text===undefined||typeof text==='string'&&text.length<=limit,'实例名称最多 60 字，注释最多 500 字')
-   return {id:item.id,script:item.script,enabled:item.enabled!==false,inputs,...(item.label?.trim()?{label:item.label.trim()}:{}),...(item.note?.trim()?{note:item.note.trim()}:{}),...(Object.keys(links).length?{links}:{}),...(Object.keys(bindings).length?{bindings}:{})}
+   return {id:item.id,script:item.script,...(item.stage&&item.stage!==d.mod.stage?{stage:item.stage}:{}),enabled:item.enabled!==false,inputs,...(item.label?.trim()?{label:item.label.trim()}:{}),...(item.note?.trim()?{note:item.note.trim()}:{}),...(Object.keys(links).length?{links}:{}),...(Object.keys(bindings).length?{bindings}:{})}
   })
  }
  p.scripts=stack(raw.scripts,true,p.systemCurves)
+ restoreOrder(p,p,raw.stackOrder)
  for(let i=0;i<p.emitters.length;i++){
   const e=p.emitters[i],src=raw.emitters[i]
   e.timing=timing(src.timing,p.duration)
   e.scalability=scalability(src.scalability)
   e.scripts=stack(src.scripts,false,e.curves)
-  if(e.scripts.length||Object.keys(e.initial).length)particleProgram(p,e)
+  restoreOrder(p,e,src.stackOrder)
+  if(e.stackOrder||e.scripts.length||Object.keys(e.initial).length)particleProgram(p,e)
   const pt=src.editorPos
   if(Array.isArray(pt)&&pt.length===2&&pt.every(Number.isFinite))e.editorPos=pt.map(v=>clamp(v,-4000,12000))
  }
@@ -215,6 +223,7 @@ export function extraAction(p,a,sel){
      const original=a.copyFrom?stack.find(x=>x.id===a.copyFrom):null
      if(a.copyFrom)check(i<0&&original&&idOK(a.instance)&&!a.script,'复制模块需要源实例和新的实例 ID')
      const ins=original?duplicateInstance(original,a.instance,host===p?p.systemCurves:host.curves):i<0?{script:a.script,id:a.instance||tag(),enabled:true,inputs:{}}:stack.splice(i,1)[0]
+     if(a.stage!==undefined)ins.stage=a.stage
      if(a.label!==undefined)ins.label=a.label
      if(a.note!==undefined)ins.note=a.note
      if(a.enabled!=null)ins.enabled=!!a.enabled
@@ -263,10 +272,16 @@ function compiled(p){
  const programs=new Map(p.emitters.map(e=>[e.id,particleProgram(p,e)]))
  const cache={mods,programs,properties:expandedParameters(p)};scriptsCache.set(p,cache);return cache
 }
-function execute(mods,stack,vars,stage,curves,user){
- for(const ins of stack||[]){
+function execute(mods,stack,vars,stage,curves,user,order){
+ const sequence=order?order.map(k=>k==='spawn'?k:stack.find(s=>s.id===k.slice(7))):stack||[]
+ for(const ins of sequence){
+  if(ins==='spawn'){
+   const rate=vars['Emitter.SpawnRate'][0]
+   vars['Emitter.SpawnInterval']=[rate>0?1/rate:0]
+   continue
+  }
   const def=mods.get(ins.script)
-  if(def?.stage===stage&&ins.enabled){
+  if((ins.stage||def?.stage)===stage&&ins.enabled){
     const overrides={...ins.inputs}
     for(const [key,path] of Object.entries(ins.links||{}))overrides[key]=readLink(vars,path).slice()
     for(const [k,b] of Object.entries(ins.bindings||{})){
@@ -334,7 +349,7 @@ export function evaluateScene(p,time,dt,baseCam,overrideAge,realTime=time){
    ctx['Engine.Emitter.InstanceSeed']=[e.seed]
    ctx['Engine.Emitter.SpawnCountScale']=[tm.rateScale*mult]
    execute(mods,e.scripts,ctx,'emitterSpawn',e.curves,user)
-   put(ctx,'Emitter',loopVars(clock,config));execute(mods,e.scripts,ctx,'emitterUpdate',e.curves,user)
+   put(ctx,'Emitter',loopVars(clock,config));execute(mods,e.scripts,ctx,'emitterUpdate',e.curves,user,e.stackOrder?.emitterUpdate)
    const get=k=>ctx['Emitter.'+k][0]
    e._culled=limits.enabled&&(dist<limits.minDistance||dist>limits.maxDistance||p.quality<limits.minQuality)
    e.rate=clamp(get('SpawnRate')*tm.rateScale*mult,0,30000);e.burst=clamp(Math.round(get('SpawnCount')*mult),0,80000)

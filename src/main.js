@@ -23,10 +23,10 @@ import {slate} from './slate.js'
 import {workbench} from './workbench.js'
 import {dialogs} from './dialogs.js'
 const sampleName=editorURL.searchParams.get('example')
-const example=['curves','shared','production','details','docking','impact','layered'].includes(sampleName)
+const example=['curves','shared','production','details','docking','impact','layered','stack'].includes(sampleName)
 const localKey=sampleName==='production'?'flux-production-v1':example?'flux-niagara-'+sampleName+'-v1':'flux-studio-v1'
 function restore(){
-  try{return validate(JSON.parse(localStorage.getItem(localKey)))}catch{return sampleName==='layered'?layeredExample():sampleName==='impact'?impactExample():['production','details','docking'].includes(sampleName)?productionExample():example?curveExample(sampleName==='shared'):preset()}
+  try{return validate(JSON.parse(localStorage.getItem(localKey)))}catch{return ['stack','layered'].includes(sampleName)?layeredExample(sampleName==='stack'):sampleName==='impact'?impactExample():['production','details','docking'].includes(sampleName)?productionExample():example?curveExample(sampleName==='shared'):preset()}
 }
 const st=new Studio(restore())
 const ui={tab:'timeline',inspection:'emitter',focusOnly:true,channel:'size',list:['size','alpha','speed'],visible:['size','alpha','speed'],point:null,yMin:0,yMax:1,graphTarget:'size',library:false,fold:{},solo:null,time:0,playing:true,grid:false,orbit:false,speed:1,raised:false}
@@ -232,7 +232,7 @@ function handle(action){
  case 'go':showGroup(k);break
  case 'warm':apply([{op:'set',values:{prewarm:!e.prewarm}}],'发射器预热');break
  case 'modMenu':menu([['toggle:'+k,'check',has(e,k)?'禁用模块':'启用模块'],['up:'+k,'chevron-up','向上移动'],['down:'+k,'chevron-down','向下移动'],['modDel:'+k,'trash-2','移除模块','danger']]);break
- case 'up':case 'down':module(k,{index:Math.max(0,e.modules.indexOf(k)+(op==='up'?-1:1))});break
+ case 'up':case 'down':wb.handle(op==='up'?'rowUp':'rowDown',k);break
  case 'modDel':module(k,{remove:true});break
  case 'modules':menu([...Object.keys(groups).filter(m=>k==null||stage(m)===+k).map(m=>['attach:'+m,has(e,m)?'check':groups[m][1],groups[m][0]]),'-',['plugins','blocks','自定义函数插件']]);break
  case 'attach':module(k,{enabled:true});showGroup(k);break
@@ -276,7 +276,7 @@ function modal(title,html,ok,confirmLabel='确定'){
 }
 const api={st,ui,toast,apply,drag,run,preview,endPreview,controls,timeDisplay,seek,play,history,download,upload,refresh,mobile,modal,menu,renderLeft,renderRight,changed,showChannel}
 const ed=api.ed=editors(api),view=api.view=viewport(api),forms=dialogs(api)
-if(sampleName==='layered'&&st.e.scripts.some(a=>a.id==='grain')){
+if(['stack','layered'].includes(sampleName)&&st.e.scripts.some(a=>a.id==='grain')){
  ui.time=Math.min(108/st.p.sequence.fps,st.p.duration-.0001)
  ui.playing=false;ui.initialGroup='script-grain';ui.leftTab='user'
  for(const key of ['Energy','Pulse'])ui.fold['value_'+key]=false
@@ -331,7 +331,11 @@ $('#left').addEventListener('dragover',ev=>{if(moving)ev.preventDefault()})
 $('#left').addEventListener('drop',ev=>{
  ev.preventDefault();const dest=ev.target.closest('[draggable]')?.dataset;if(!dest||!moving)return
  if(dest.em&&moving.em)apply([{op:'move',id:moving.em,index:st.p.emitters.findIndex(e=>e.id===dest.em)}],'调整发射器顺序')
- if(dest.mod&&moving.mod&&stage(dest.mod)===stage(moving.mod))apply([{op:'module',key:moving.mod,index:st.e.modules.indexOf(dest.mod)}],'调整模块顺序')
+ if(dest.mod&&moving.mod){
+  const rect=ev.target.closest('[data-mod]').getBoundingClientRect()
+  try{apply([{op:'stackMove',id:st.selected,key:moving.mod,[ev.clientY<rect.top+rect.height/2?'before':'after']:dest.mod}],'移动模块')}
+  catch(err){toast(err.message)}
+ }
  moving=null
 })
 document.addEventListener('dragend',()=>moving=null)

@@ -14,6 +14,10 @@ export function scratchPad(api){
  function sync(){
    if(!$('#fxSource'))return
    Object.assign(draft,{name:$('#fxName').value,source:$('#fxSource').value,stage:$('#fxStage').value})
+   if($('#fxBothStages').checked){
+    const scope=draft.stage.replace(/Spawn|Update/,'')
+    draft.usages=[scope+'Spawn',scope+'Update']
+   }else delete draft.usages
    dirty=JSON.stringify(draft)!==original
  }
  function open(def,stage){
@@ -44,7 +48,7 @@ export function scratchPad(api){
    node.innerHTML=`<div class="scratchTools">${cmd('fxNew','plus','新建模块')}<select id="fxLibrary" aria-label="暂存区模块">${!current()?'<option value="">新模块草稿</option>':''}${options(Object.fromEntries(st.p.library.map(m=>[m.id,m.name])),draft.id)}</select>
     ${cmd('fxApply','check','编译并应用模块','应用','blue')+cmd('fxMount','link','再添加一个模块实例')+cmd('fxExport','file-down','导出模块')+cmd('fxImport','file-up','导入模块')+cmd('fxDelete','trash-2','删除模块及所有引用')+cmd('boardFull','maximize-2','展开或还原暂存区')}</div>
     <div id="fxFlow" class="scroll"></div>
-    <div class="scratchTools"><input id="fxName" aria-label="模块名称" value="${esc(draft.name)}" maxlength="60"><select id="fxStage" aria-label="模块阶段">${options(stages,draft.stage)}</select>${cmd('fxTemplate','file-code','载入此阶段的示例','示例')}</div>
+    <div class="scratchTools"><input id="fxName" aria-label="模块名称" value="${esc(draft.name)}" maxlength="60"><select id="fxStage" aria-label="模块阶段">${options(stages,draft.stage)}</select><label class="fxUsage" title="同时允许拖到所属范围的生成和更新阶段"><input type="checkbox" id="fxBothStages" ${draft.usages?.some(s=>s!==draft.stage)?'checked':''}>生成和更新</label>${cmd('fxTemplate','file-code','载入此阶段的示例','示例')}</div>
     <div class="scratchTools">${cmd('fxInput','plus','新增可覆盖输入','输入')+cmd('fxGet','database','插入读取参数','Map Get')+cmd('fxSet','pen-line','追加参数写入','Map Set')+cmd('fxFunc','square-function','插入内置函数','函数')+cmd('fxHelp','circle-help','语法帮助')}</div>
     <textarea id="fxSource" aria-label="模块源码" autocomplete="off" spellcheck="false" wrap="off">${esc(draft.source)}</textarea><div id="fxMessage"></div>`
    $('#fxFlow').ondragstart=ev=>{const src=ev.target.closest('.get [data-pin]');if(src){wire=src.dataset.pin;ev.dataTransfer.setData('text/plain',wire)}}
@@ -59,7 +63,7 @@ export function scratchPad(api){
    }
    $('#fxLibrary').onchange=ev=>{const d=st.p.library.find(m=>m.id===ev.target.value);if(d)open(d)}
    $('#fxSource').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();api.run('fxApply')}}
-   for(const k of ['#fxSource','#fxStage','#fxName'])$(k).oninput=()=>{sync();graph()}
+   for(const k of ['#fxSource','#fxStage','#fxName','#fxBothStages'])$(k).oninput=()=>{sync();graph()}
    graph();$('#fxFlow').scrollLeft=scroll
  }
  function mount(def,save=false){

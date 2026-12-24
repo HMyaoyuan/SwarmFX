@@ -1,3 +1,5 @@
+import {orderedSpawn,orderedUpdate} from './trajectory-code.js'
+import {isInstance,rowId,stackRows} from './stack-order.js'
 import {curlNoise} from './curl-field.js'
 import {expandUser,expandedParameters,ownsParameter} from './user-schema.js'
 import {moduleValue,emitModuleValue} from './module-input.js'
@@ -264,6 +266,7 @@ export function particleProgram(p,e){
   const expr=Array.from({length:size},(_,i)=>'fxData['+(slots.push([key,i,'@initial'])-1)+'u]')
   parts.particleSpawn+=name+' = '+(size===1?expr[0]:'vec'+size+'f('+expr.join(',')+')')+';\n'
  }
+ const initialCode=parts.particleSpawn,blocks=new Map()
  let ordinal=0
  for(const a of e.scripts||[]){
    const def=p.library.find(m=>m.id===a.script)
@@ -288,32 +291,71 @@ export function particleProgram(p,e){
        })
      }else ctx['Module.'+key]=values.map((_,i)=>'fxData['+(slots.push([key,i,a.id,values])-1)+'u]')
    }
-   parts[def.stage]+=pre+compiled.generate(ctx)
-   scripts.push({stage:def.stage,compiled,id:a.id,seed:131*ordinal})
+   const stage=a.stage||def.stage,code=pre+compiled.generate(ctx)
+   parts[stage]+=code;blocks.set(rowId(a),code)
+   scripts.push({stage,compiled,id:a.id,seed:131*ordinal})
  }
- if(!scripts.length&&!parts.particleSpawn)return null
+ const order={}
+ for(const phase of ['particleSpawn','particleUpdate'])if(e.stackOrder?.[phase]){
+  order[phase]=stackRows(p,e,phase).filter(k=>isInstance(k)?blocks.has(k):k==='solve'||!e.muted.includes(k))
+ }
+ if(!scripts.length&&!parts.particleSpawn&&!Object.keys(order).length)return null
+ if(order.particleSpawn)parts.particleSpawn=orderedSpawn(order.particleSpawn,initialCode,blocks,!!(e.initial?.initialVelocity||e.bindings?.initialVelocity))
+ if(order.particleUpdate)parts.particleUpdate=orderedUpdate(order.particleUpdate,blocks)
  parts.particleSpawn=declarations+parts.particleSpawn
  if(parts.particleSpawn.length+parts.particleUpdate.length>56000)throw Error('发射器模块展开后过大')
- return {parts,scripts,particleDefaults,values(e){
+ return {parts,scripts,order,particleDefaults,values(e){
    const vars=e._vars
    return Float32Array.from(slots.map(([name,i,key,defaultValue])=>key==='@pin'?typeof name==='function'?name(e):name:key==='@attribute'?particleDefaults[name][i]:key==='@initial'?arr(e.initial[name])[i]:key?arr(e.scripts.find(v=>v.id===key)?.inputs[name]??defaultValue)[i]:vars?.[name]?.[i]??0))
  }}
 }
-export function cpuParticle(prog,e,id,age,life,pos,vel,color,size,glow,sec){
+export function cpuParticle(prog,e,id,age,life,pos,vel,color,size,glow,sec,trajectory){
  const ctx={...e._vars},init={Custom0:[0,0,0,0],Custom1:[0,0,0,0],Custom2:[0,0,0,0],Custom3:[0,0,0,0],Age:sec,NormalizedAge:age,Lifetime:life,UniqueID:id,ID:id,ExecutionIndex:(id-e.seed*15901)/13,Random:hash(id+5),MaterialRandom:hash(id+12),Position:pos,Velocity:vel,Acceleration:[0,0,0],Color:color,SpriteSize:size,SpriteRotation:0,Mass:1,Drag:0,Alive:1,Scale:[1,1,1],Glowing:glow,DynamicMaterialParameter:[1,1,1,1]}
  for(const [k,v] of Object.entries(init))ctx['Particles.'+k]=arr(v).slice()
  for(const [path,values] of Object.entries(prog.particleDefaults||{}))ctx[path]=values.slice()
  for(const [k,key] of Object.entries({initialColor:'Color',initialSize:'SpriteSize',initialMass:'Mass'}))if(e.initial?.[k]!=null)ctx['Particles.'+key]=arr(e.initial[k]).slice()
  const get=n=>ctx['Particles.'+n]
- const apply=stage=>{for(const a of prog.scripts)if(a.stage===stage){
+ const exec=a=>{
   const instance=e.scripts.find(v=>v.id===a.id),inputs={...instance.inputs}
   for(const [k,path] of Object.entries(instance.links||{}))inputs[k]=readLink(ctx,path).slice()
   for(const [k,b] of Object.entries(instance.bindings||{}))inputs[k]=moduleValue(b,ctx,e.curves,e._user,id+a.seed+17*Object.keys(a.compiled.params).indexOf(k))
   a.compiled.exec(ctx,inputs)
- }}
- ctx['Particles.Age']=[0];ctx['Particles.NormalizedAge']=[0];apply('particleSpawn')
- ctx['Particles.Age']=[sec];ctx['Particles.NormalizedAge']=[age];apply('particleUpdate')
- const drag=1/(1+Math.max(0,get('Drag')[0])*sec)
- return {alive:get('Alive')[0]>.5,pos:pos.map((_,j)=>get('Position')[j]+(get('Velocity')[j]*drag-vel[j])*sec+.5*get('Acceleration')[j]*sec*sec/Math.max(.001,get('Mass')[0])),
+ }
+ const runScript=key=>exec(prog.scripts.find(a=>rowId(a)===key))
+ const order=prog.order||{}
+ ctx['Particles.Age']=[0];ctx['Particles.NormalizedAge']=[0]
+ if(order.particleSpawn){
+  const origin=trajectory?.origin||[0,0,0]
+  ctx['Particles.Position']=origin.slice()
+  if(!e.initial?.initialVelocity)ctx['Particles.Velocity']=[0,0,0]
+  for(const key of order.particleSpawn){
+   if(key==='shape')get('Position').forEach((_,i,v)=>v[i]+=pos[i]-origin[i])
+   else if(key==='motion'){
+    if(!e.initial?.initialVelocity)get('Velocity').forEach((_,i,v)=>v[i]+=vel[i])
+   }else runScript(key)
+  }
+ }else for(const a of prog.scripts)if(a.stage==='particleSpawn')exec(a)
+ ctx['Particles.Age']=[sec];ctx['Particles.NormalizedAge']=[age]
+ trajectory?.start(get('Position'),get('Velocity'))
+ const base=trajectory?get('Velocity').slice():vel
+ const solve=()=>{
+  if(e.solve===false)return
+  const drag=1/(1+Math.max(0,get('Drag')[0])*sec)
+  get('Position').forEach((_,j,v)=>v[j]+=(get('Velocity')[j]*drag-base[j])*sec+.5*get('Acceleration')[j]*sec*sec/Math.max(.001,get('Mass')[0]))
+ }
+ if(order.particleUpdate){
+  const assignedSize=get('SpriteSize').slice(),assignedColor=get('Color').slice()
+  for(const key of order.particleUpdate){
+   if(isInstance(key))runScript(key)
+   else if(key==='size')ctx['Particles.SpriteSize']=assignedSize.slice()
+   else if(key==='color')ctx['Particles.Color']=assignedColor.slice()
+   else if(key==='solve')solve()
+   else trajectory?.step(key,get('Position'),get('Velocity'))
+  }
+ }else{
+  for(const a of prog.scripts)if(a.stage==='particleUpdate')exec(a)
+  solve()
+ }
+ return {alive:get('Alive')[0]>.5,pos:get('Position'),
   color:get('Color').map((v,i)=>v*get('DynamicMaterialParameter')[i]),size:get('SpriteSize').map((v,j)=>v*get('Scale')[j]*+(get('Alive')[0]>.5)),glow:get('Glowing')[0],rotation:get('SpriteRotation')[0]}
 }

@@ -1,5 +1,7 @@
 # SwarmFX CLI
 
+Use version 1.4.0 or later for mixed stacks. Read `hosts[].order` in the stack result and use `stackMove` to interleave native modules and Scratch Pad scripts. Try `swarmfx init mixed.swarmfx.json --preset stack` and `swarmfx catalog /stack`. Review `afterSolve` warnings and render both orders at the same frame.
+
 Start with `swarmfx read shot.swarmfx.json --summary` and `swarmfx stack shot.swarmfx.json --emitter em1`. Preserve manual keys and give each layer a purpose. Use `swarmfx catalog /layers/example` to discover repeatable moving curl fields, lifetime weighting and frame edits. Use `layerKey` for a single private key. Review shared curve users and overlapping emitter settings on dry-run.
 
 In a fresh directory, try `swarmfx init tide.swarmfx.json --preset layered`, then `swarmfx render tide.swarmfx.json --around 108 --compare em1/grain --width 480 --height 270 --out grain.png`. Check silhouette, peak and tail in actual frames. The right column temporarily mutes the selected layer. For MCP, use swarmfx_stack and swarmfx_render with around and compare.
