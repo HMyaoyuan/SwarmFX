@@ -6,7 +6,6 @@ SwarmFX 是一款轻量的 WebGPU 特效引擎。熟悉 UE 的特效师可以沿
 
 你和 Agent 可以一起编辑同一份本机工程。先在网页里逐帧验证，再让 Agent 通过[本机 UE 桥接工具](native/README.md)把支持的发射器参数和序列同步到 UE。
 
-我们的目标是让 Agent 验证同一特效时，Token 消耗降到直接操作 UE 的 **1/5**。这一目标尚待实测。
 
 ## [Niagara 系统](https://vfx.swarming.cn/?example=stack&workspace=niagara)
 
