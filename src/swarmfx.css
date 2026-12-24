@@ -9,9 +9,18 @@
 .wdTile small{color:var(--ue-Foreground)}
 .wdBar .searchline{width:min(30%,240px)}
 #desk .miPanel{padding:5px;flex:1;overflow:auto;background:var(--ue-Panel)}
-.miTree{padding:7px;overflow:auto}
-#desk .miTree button{height:24px;justify-content:start}
-#desk .miTree .sel{background:var(--ue-SelectInactive)}
+/* Standalone_MaterialInstanceEditor_Layout_v8, 70/30 horizontal split. */
+#desk[data-mode=material][data-mi] #wdBody{--miSide:clamp(205px,var(--miWidth,30%),72%);grid-template-columns:minmax(0,1fr) var(--miSide);grid-template-rows:minmax(0,1fr);gap:4px}
+#desk[data-mode=material][data-mi] #wdView{grid-area:1/1}
+#desk[data-mode=material][data-mi] #wdGraph{grid-area:1/2;display:flex;flex-direction:column;min-width:0}
+#desk[data-mode=material][data-mi] #wdInspector{display:none}
+#desk[data-mode=material][data-mi] #wdVSplit{display:block;right:var(--miSide)}
+#desk[data-mode=material][data-mi] .miInfo label{display:grid;grid-template-columns:minmax(76px,42%) minmax(0,1fr);gap:5px;white-space:nowrap}
+#desk[data-mi] .miInfo label :is(input,select){width:100%;height:22px;min-width:0}
+#desk[data-mi] .miParam input[type=checkbox]{flex:none}
+#desk[data-mi] .miParam label{white-space:nowrap;overflow:hidden}
+#desk[data-mi] .miParam .ddValue{min-width:0}
+#desk[data-mi] .miParam input[type=color]{padding:0;border-radius:2px}
 #desk .miPanel .miParam{display:grid;grid-template-columns:minmax(105px,42%) minmax(60px,1fr) 23px;gap:6px;padding:2px 9px;align-items:center;min-height:28px}
 .miParam label,.miInfo label,.miProp{display:flex;align-items:center;gap:8px}
 .miProp,.miInfo label{justify-content:space-between;min-height:27px;padding:1px 7px}

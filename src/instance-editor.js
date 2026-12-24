@@ -3,8 +3,6 @@ import {getNative,expressionClass} from './detail-model.js'
 import {esc,cmd,options,icon} from './ui.js'
 export function instanceEditor(api,m){
  const world=api.st.p.production,list=world.materials,base=list.find(x=>x.id===m.parent)
- const chain=[]
- for(let t=m;t;t=list.find(x=>x.id===t.parent))chain.unshift(t)
  const groups=new Map()
  for(const n of parametersOf(m)){
   const g=getNative(n,expressionClass(n.type),'Group','None')
@@ -19,10 +17,9 @@ export function instanceEditor(api,m){
   return `<div class="miParam ddRow" data-mi-search="${label}"><label><input type="checkbox" data-mi-toggle="${n.id}" aria-label="覆盖 ${label}" ${on?'checked':''}>${label}</label><div class="ddValue">${input}</div>${on?cmd('miReset:'+n.id,'rotate-ccw','恢复父材质值'):''}</div>`
  }
  const priority=n=>getNative(n,expressionClass(n.type),'SortPriority',32)
- const parent=`<div class="miInfo"><label>名称<input data-mi-field="name" maxlength="128" value="${esc(m.name)}"></label><label>父材质<select data-mi-field="parent">${options(Object.fromEntries(list.filter(x=>x!==m).map(x=>[x.id,x.name])),base.id)}</select></label>${cmd('wdMat:'+base.id,'external-link','打开父材质','打开父材质')}</div>`
+ const parent=`<div class="miInfo"><label><span>名称</span><input data-mi-field="name" maxlength="128" value="${esc(m.name)}"></label><label><span>父材质</span><select data-mi-field="parent">${options(Object.fromEntries(list.filter(x=>x!==m).map(x=>[x.id,x.name])),base.id)}</select></label>${cmd('wdMat:'+base.id,'external-link','打开父材质','打开父材质')}</div>`
  const editor=`<div class="dockTitle"><b>${icon('pen-line',14)}细节</b></div><div class="miPanel scroll"><label class="searchline">${icon('search',14)}<input type="search" placeholder="搜索" aria-label="搜索实例参数" id="miSearch"></label>${[...groups].map(([g,nodes])=>`<details class="wdGroup" open><summary>${icon('chevron-down',13)}${esc(g)}</summary>${nodes.sort((a,b)=>priority(a)-priority(b)).map(field).join('')}</details>`).join('')||'<div class="wdNote">父材质没有可覆盖的参数。</div>'}<details class="wdGroup" open><summary>${icon('chevron-down',13)}常规</summary>${parent}</details></div>`
- const details=`<div class="dockTitle"><b>父级层次结构</b></div><div class="miTree scroll">${chain.map((x,i)=>`<div style="padding-left:${i*14}px">${cmd('wdMat:'+x.id,'disc',x.name,esc(x.name),x===m?'sel':'')}</div>`).join('')}</div>`
- return {editor,details}
+ return editor
 }
 export function bindInstance(root,api,current){
  root.addEventListener('change',e=>{

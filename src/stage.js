@@ -224,10 +224,10 @@ export async function createStage(api,canvas,events){
  function previewLevel(){
   const w=st.p.production,level=activeLevel(w)
   const lights=[['sun',360,-450,600,2.65,'#ffebce'],['sky',0,0,400,1.65,'#badfff'],['point',-300,200,300,38,'#61adff']]
-  const actors=lights.map(([kind,x,y,z,intensity,color],i)=>({name:kind,id:'stage'+i,kind,x,y,z,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1,visible:true,color,intensity,shadow:false,distance:1800,decay:2}))
+  const actors=lights.map(([kind,x,y,z,intensity,color],i)=>({name:kind,id:'stage'+i,kind,x,y,z,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1,visible:true,color,intensity,shadow:kind==='sun',distance:1800,decay:2}))
   const model=typeof previewActor==='object'?previewActor:level.actors.find(v=>v.id===previewActor)
   if(mode==='mesh'&&model)actors.push({...model,x:0,y:0,z:0,sx:1,sy:1,sz:1,rx:0,ry:0,rz:0,visible:typeof previewActor==='object'?model.visible:true})
-  else actors.push({name:'Preview',id:'matPreview',kind:previewKind,material:previewOverride?.id,x:0,y:0,z:0,rx:previewKind==='plane'?90:0,ry:0,rz:0,sx:2.5,sy:2.5,sz:2.5,visible:true,shadow:false,opacity:1,color:'#aaaaaa'})
+  else actors.push({name:'Preview',id:'matPreview',kind:previewKind,material:previewOverride?.id,x:0,y:0,z:0,rx:previewKind==='plane'?90:0,ry:0,rz:0,sx:2.5,sy:2.5,sz:2.5,visible:true,shadow:true,opacity:1,color:'#aaaaaa'})
   return {id:'preview',actors,background:'#303642',tracks:[],movie:mode==='mesh'&&level.movie?{cuts:[],clips:[],bones:level.movie.bones}:undefined}
  }
  function particleUpdate(item,a,w){

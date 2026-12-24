@@ -221,6 +221,7 @@ export function desk(api){
   if(mode==='mesh'&&!sample()&&!level().actors.some(a=>a.id===previewId))mode='level'
   root.hidden=mode==='niagara'
   root.dataset.mode=modeName()
+  root.toggleAttribute('data-mi',mode==='material'&&!!graph.current().parent)
   if(mode==='mesh'){
    const c=profile.layouts[modeName()].coefficients
    css('paLeft',c[1]*100+'%');css('paRight',c[5]*100+'%');css('paTop',100*c[3]/(c[3]+c[4])+'%');css('paUpper',100*c[6]/(c[6]+c[7])+'%')
@@ -367,7 +368,7 @@ export function desk(api){
    ev.preventDefault();const r=row.getBoundingClientRect();pick(row.dataset.actor)
    menu([['wdRename','pen-line','重命名   F2'],['wdFrame','focus','聚焦选择   F'],['wdDup','copy','复制   Ctrl+D'],['wdEye:'+chosen,'eye','切换可见性'],['wdDelete','trash-2','删除']],{getBoundingClientRect:()=>r})
  })
- $('#wdVSplit').onpointerdown=()=>drag(e=>root.style.setProperty('--wdRight',clamp(root.getBoundingClientRect().right-e.clientX,190,root.clientWidth*.72)+'px'))
+ $('#wdVSplit').onpointerdown=()=>drag(e=>root.style.setProperty(root.hasAttribute('data-mi')?'--miWidth':'--wdRight',clamp(root.getBoundingClientRect().right-e.clientX,190,root.clientWidth*.72)+'px'))
  $('#wdHSplit').onpointerdown=()=>drag(e=>root.style.setProperty('--wdBottom',clamp(root.getBoundingClientRect().bottom-e.clientY-27,110,root.clientHeight*.72)+'px'))
  function handle(op,k,x,anchor){
   if(op==='sq'){sq.action(k,x,anchor);return true}
@@ -381,6 +382,13 @@ export function desk(api){
    case 'wdObject':componentOnly=k==='component';propertySearch='';inspector();$('#wdProps').scrollTop=0;break
    case 'wdFoldTree':treeFolded=!treeFolded;inspector();break
    case 'wdSelect':if(sample())break;if(mode==='mesh'){previewId=k;chosen=k;sync()}else pick(k);break
+   case 'miHierarchy':{
+    const rows=[],m=graph.current()
+    for(let v=m;v;v=w().materials.find(n=>n.id===v.parent))rows.unshift(['wdMat:'+v.id,v===m?'check':'disc',v.name])
+    const children=w().materials.filter(n=>n.parent===m.id)
+    if(children.length)rows.push('-','子材质实例',...children.map(v=>['wdMat:'+v.id,'disc',v.name]))
+    menu(rows,anchor);break
+   }
    case 'miCreate':{
     const base=w().materials.find(m=>m.id===(k||material))||w().materials[0]
     const id='mi'+uid(),name='MI_'+base.name.replace(/^(MI|M)_/,'')+'_'+(w().materials.filter(m=>m.parent===base.id).length+1)

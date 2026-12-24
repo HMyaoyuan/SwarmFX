@@ -67,11 +67,11 @@ export function materialGraph(api,current,sync,shape){
    act(m=>{const n=m.nodes.find(n=>n.id===to);if(from)n.inputs[port]=from;else delete n.inputs[port]},from?'连接材质引脚':'断开材质引脚')
  }
  function toolbar(){
-   if(current().parent)return cmd('wdMat:'+current().parent,'external-link','打开父材质','父材质')+cmd('miCreate:'+current().id,'plus','创建子材质实例','创建子实例')+cmd('mgAssign','check','应用到选中的关卡对象','应用到选择')
+   if(current().parent)return cmd('miHierarchy','git-fork','层次结构','层次结构')+cmd('wdMat:'+current().parent,'external-link','打开父材质','父材质')+cmd('miCreate:'+current().id,'plus','创建子材质实例','创建子实例')+cmd('mgAssign','check','应用到选中的关卡对象','应用到选择')
    return cmd('miCreate:'+current().id,'disc','创建材质实例','创建实例')+cmd('mgApply','badge-check','应用并保存','应用')+cmd('mgFit','scan','适配整个图表','适配')+cmd('mgMenu','plus','添加表达式','添加表达式')+cmd('mgPalette','list-tree','调色板','调色板',open?'blue':'')+cmd('mgStats','table-2','统计数据','统计数据',stats?'blue':'')+cmd('mgPreview','eye',preview?'停止预览节点':'开始预览节点',preview?'停止预览':'预览节点',preview?'blue':'')+cmd('mgAssign','check','应用到选中的关卡对象','应用到选择')
  }
  function details(){
-  if(current().parent)return instanceEditor(api,current()).details
+  if(current().parent)return ''
   const m=current(),n=node(),t=n.type
   const sel=(k,title,o,v=m[k])=>`<div class="wdField"><span>${title}</span><select aria-label="${title}" data-mat="${k}">${options(o,v)}</select></div>`
   const field=(k,l,v,type='text')=>`<div class="wdField"><span>${esc(l)}</span><input type="${type}" data-mat="${k}" aria-label="${esc(l)}" step="any" value="${esc(v)}"></div>`
@@ -199,7 +199,7 @@ export function materialGraph(api,current,sync,shape){
  }
  function draw(){
    const m=current(),reset=last!==m.id
-   if(m.parent){watching?.disconnect();preview='';last='';$('#wdGraph').innerHTML=instanceEditor(api,m).editor;return}
+   if(m.parent){watching?.disconnect();preview='';last='';$('#wdGraph').innerHTML=instanceEditor(api,m);return}
    types=pinTypes(m);used=new Set(m.nodes.flatMap(n=>Object.values(n.inputs)))
    if(!m.nodes.some(n=>n.id===selected))selected=m.nodes.find(n=>n.type==='Output').id
    if(reset){last=m.id;selected=m.nodes.find(n=>n.type==='Output').id;preview='';closePalette()}
