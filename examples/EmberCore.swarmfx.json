@@ -1,0 +1,1211 @@
+{
+  "version": 1,
+  "name": "EmberCore",
+  "duration": 3.6,
+  "loop": true,
+  "quality": 1,
+  "variable": 1,
+  "background": "#050711",
+  "plugins": [],
+  "emitters": [
+    {
+      "id": "embers",
+      "name": "GoldSparks",
+      "enabled": true,
+      "start": 0,
+      "end": 3.6,
+      "prewarm": true,
+      "modules": [
+        "spawn",
+        "shape",
+        "motion",
+        "vortex",
+        "noise",
+        "size",
+        "color",
+        "render"
+      ],
+      "muted": [],
+      "solve": true,
+      "speedLimit": 0,
+      "attraction": 35,
+      "attractRadius": 420,
+      "falloff": 0.5,
+      "attractX": 0,
+      "attractY": 0,
+      "attractZ": 0,
+      "rate": 450,
+      "life": 1.8,
+      "burst": 0,
+      "seed": 247,
+      "shape": "sphere",
+      "radius": 1.4,
+      "width": 0.04,
+      "arms": 3,
+      "twist": 6,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "speed": 1.52,
+      "rise": 0.35,
+      "spread": 0.38,
+      "spin": 0.45,
+      "pull": 0,
+      "gravity": -2,
+      "drag": 0.18,
+      "noise": 0.089,
+      "frequency": 2.1,
+      "fluid": 1,
+      "lift": 1.65,
+      "turbulence": 0.8,
+      "viscosity": 0.16,
+      "floor": -1.3,
+      "bounce": 0.54,
+      "event": "none",
+      "eventCount": 3,
+      "eventLife": 0.56,
+      "eventSpeed": 1,
+      "eventSize": 1.8,
+      "eventColor": "#ffd7a3",
+      "size": 2.15,
+      "variance": 0.92,
+      "alpha": 0.88,
+      "kind": "sprite",
+      "material": "soft",
+      "rotation": 0,
+      "uvSpin": 0,
+      "glow": 1.37,
+      "sharpness": 0.36,
+      "stretch": 1,
+      "model": "diamond",
+      "blend": "add",
+      "trail": 0.28,
+      "initial": {},
+      "palette": [
+        [
+          0,
+          "#fff2c5"
+        ],
+        [
+          0.11,
+          "#ffb648"
+        ],
+        [
+          0.47,
+          "#ff6309"
+        ],
+        [
+          0.75,
+          "#ff3404"
+        ],
+        [
+          1,
+          "#890627"
+        ]
+      ],
+      "colorBy": "age",
+      "curves": {
+        "size": {
+          "points": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.12,
+              1
+            ],
+            [
+              0.54,
+              0.76
+            ],
+            [
+              0.96,
+              0.22
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "alpha": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0.12,
+              1
+            ],
+            [
+              0.24,
+              0.62
+            ],
+            [
+              0.7,
+              0.65
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "speed": {
+          "points": [
+            [
+              0,
+              0.83
+            ],
+            [
+              0.45,
+              0.46
+            ],
+            [
+              1,
+              0.16
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "r": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "g": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "b": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "x": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "y": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "z": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "minBound": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        },
+        "maxBound": {
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "type": "smooth",
+          "wrap": "clamp",
+          "cycles": 1,
+          "source": "age",
+          "reverse": false
+        }
+      },
+      "bindings": {},
+      "graph": {
+        "nodes": [
+          {
+            "id": 1,
+            "op": "age",
+            "x": 22,
+            "y": 48,
+            "args": []
+          },
+          {
+            "id": 2,
+            "op": "mul",
+            "x": 202,
+            "y": 44,
+            "args": [
+              {
+                "link": 1
+              },
+              6.283
+            ]
+          },
+          {
+            "id": 3,
+            "op": "sin",
+            "x": 387,
+            "y": 46,
+            "args": [
+              {
+                "link": 2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "op": "add",
+            "x": 565,
+            "y": 42,
+            "args": [
+              {
+                "link": 3
+              },
+              1.1
+            ]
+          }
+        ],
+        "out": 4
+      },
+      "timing": {
+        "mode": "self",
+        "loop": "infinite",
+        "response": "complete",
+        "loops": 3,
+        "duration": 3.6,
+        "delay": 0,
+        "interval": 0,
+        "rateScale": 1,
+        "firstOnly": true,
+        "probability": 1,
+        "burstTime": 0,
+        "lifeRandom": 0,
+        "ageScale": 1,
+        "kill": true,
+        "initialAge": 0,
+        "warmup": 0
+      },
+      "scalability": {
+        "enabled": false,
+        "minDistance": 0,
+        "maxDistance": 100,
+        "spawnScale": 1,
+        "minQuality": 0
+      },
+      "scripts": []
+    }
+  ],
+  "production": {
+    "level": "main",
+    "levels": [
+      {
+        "name": "L_EmberCore",
+        "id": "main",
+        "background": "#03040b",
+        "actors": [
+          {
+            "name": "SM_EmberCore",
+            "visible": true,
+            "x": 0,
+            "y": 0,
+            "z": 180,
+            "rx": 0,
+            "ry": 0,
+            "rz": 0,
+            "sx": 2.8,
+            "sy": 2.8,
+            "sz": 2.8,
+            "color": "#c3c8cd",
+            "material": "solar",
+            "shadow": false,
+            "opacity": 1,
+            "materialParam": "",
+            "id": "sphere",
+            "kind": "sphere"
+          },
+          {
+            "name": "NS_Embers",
+            "visible": true,
+            "x": 0,
+            "y": 0,
+            "z": 180,
+            "rx": 0,
+            "ry": 0,
+            "rz": 0,
+            "sx": 1,
+            "sy": 1,
+            "sz": 1,
+            "color": "#c3c8cd",
+            "material": "",
+            "shadow": true,
+            "opacity": 1,
+            "size": 1,
+            "materialParam": "",
+            "id": "fx",
+            "kind": "fx"
+          },
+          {
+            "name": "Cine_Ember",
+            "visible": true,
+            "x": 0,
+            "y": -690,
+            "z": 180,
+            "rx": 0,
+            "ry": 0,
+            "rz": 90,
+            "sx": 1,
+            "sy": 1,
+            "sz": 1,
+            "color": "#c3c8cd",
+            "material": "",
+            "shadow": true,
+            "opacity": 1,
+            "focalLength": 35,
+            "fov": 33,
+            "focus": 690,
+            "aperture": 8,
+            "id": "cine",
+            "kind": "camera"
+          },
+          {
+            "name": "PostProcessVolume",
+            "visible": true,
+            "x": 0,
+            "y": 0,
+            "z": 100,
+            "rx": 0,
+            "ry": 0,
+            "rz": 0,
+            "sx": 1,
+            "sy": 1,
+            "sz": 1,
+            "color": "#c3c8cd",
+            "material": "",
+            "shadow": true,
+            "opacity": 1,
+            "blendWeight": 1,
+            "exposure": -0.34,
+            "bloom": 0.33,
+            "threshold": 0.61,
+            "contrast": 1,
+            "saturation": 1,
+            "vignette": 0.37,
+            "id": "grade",
+            "kind": "post"
+          }
+        ],
+        "tracks": [
+          {
+            "id": "grade",
+            "prop": "bloom",
+            "keys": [
+              [
+                0,
+                0.295
+              ],
+              [
+                0.74,
+                0.19
+              ],
+              [
+                1.79,
+                0.435
+              ],
+              [
+                2.84,
+                0.25
+              ],
+              [
+                3.6,
+                0.295
+              ]
+            ],
+            "mode": "smooth"
+          }
+        ],
+        "movie": {
+          "cuts": [
+            {
+              "id": "cine",
+              "time": 0
+            }
+          ],
+          "clips": [],
+          "bones": [],
+          "marks": []
+        }
+      }
+    ],
+    "materials": [
+      {
+        "id": "solar",
+        "name": "M_EmberCore",
+        "shading": "unlit",
+        "blend": "opaque",
+        "doubleSided": false,
+        "nodes": [
+          {
+            "id": "ember",
+            "type": "VectorParameter",
+            "x": 3302,
+            "y": 590,
+            "inputs": {},
+            "value": "#ff3606",
+            "name": "熔岩颜色"
+          },
+          {
+            "id": "time",
+            "type": "Time",
+            "x": -254,
+            "y": 164,
+            "inputs": {},
+            "value": 0.2777777777777778,
+            "name": "Time"
+          },
+          {
+            "id": "cos",
+            "type": "Cosine",
+            "x": 0,
+            "y": 0,
+            "inputs": {
+              "Input": "time"
+            },
+            "value": 1,
+            "name": "Cosine"
+          },
+          {
+            "id": "a",
+            "type": "VectorParameter",
+            "x": 0,
+            "y": -246,
+            "inputs": {},
+            "value": "#870000",
+            "name": "流向 X"
+          },
+          {
+            "id": "dx",
+            "type": "Multiply",
+            "x": 254,
+            "y": 0,
+            "inputs": {
+              "A": "cos",
+              "B": "a"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "sin",
+            "type": "Sine",
+            "x": 0,
+            "y": 328,
+            "inputs": {
+              "Input": "time"
+            },
+            "value": 1,
+            "name": "Sine"
+          },
+          {
+            "id": "b",
+            "type": "VectorParameter",
+            "x": 0,
+            "y": 492,
+            "inputs": {},
+            "value": "#008700",
+            "name": "流向 Y"
+          },
+          {
+            "id": "dy",
+            "type": "Multiply",
+            "x": 254,
+            "y": 328,
+            "inputs": {
+              "A": "sin",
+              "B": "b"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "flow",
+            "type": "Add",
+            "x": 508,
+            "y": 164,
+            "inputs": {
+              "A": "dx",
+              "B": "dy"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "normal",
+            "type": "NormalWS",
+            "x": 508,
+            "y": -66,
+            "inputs": {},
+            "value": 1,
+            "name": "NormalWS"
+          },
+          {
+            "id": "uv",
+            "type": "Add",
+            "x": 762,
+            "y": 164,
+            "inputs": {
+              "A": "normal",
+              "B": "flow"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "warp",
+            "type": "Noise",
+            "x": 1016,
+            "y": 328,
+            "inputs": {
+              "Position": "uv"
+            },
+            "value": 4.3,
+            "name": "Noise"
+          },
+          {
+            "id": "strength",
+            "type": "Parameter",
+            "x": 1016,
+            "y": 492,
+            "inputs": {},
+            "value": 0.32,
+            "name": "扭曲强度"
+          },
+          {
+            "id": "warpStrength",
+            "type": "Multiply",
+            "x": 1270,
+            "y": 328,
+            "inputs": {
+              "A": "warp",
+              "B": "strength"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "warped",
+            "type": "Add",
+            "x": 1524,
+            "y": 164,
+            "inputs": {
+              "A": "uv",
+              "B": "warpStrength"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "large",
+            "type": "Noise",
+            "x": 1778,
+            "y": 164,
+            "inputs": {
+              "Position": "warped"
+            },
+            "value": 2.52,
+            "name": "Noise"
+          },
+          {
+            "id": "detail",
+            "type": "Noise",
+            "x": 1778,
+            "y": 328,
+            "inputs": {
+              "Position": "warped"
+            },
+            "value": 14.7,
+            "name": "Noise"
+          },
+          {
+            "id": "weight",
+            "type": "Parameter",
+            "x": 1778,
+            "y": 492,
+            "inputs": {},
+            "value": 0.22,
+            "name": "细节权重"
+          },
+          {
+            "id": "grain",
+            "type": "Multiply",
+            "x": 2032,
+            "y": 328,
+            "inputs": {
+              "A": "detail",
+              "B": "weight"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "layers",
+            "type": "Add",
+            "x": 2286,
+            "y": 164,
+            "inputs": {
+              "A": "large",
+              "B": "grain"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "threshold",
+            "type": "Parameter",
+            "x": 2286,
+            "y": -164,
+            "inputs": {},
+            "value": 0.607,
+            "name": "熔点"
+          },
+          {
+            "id": "center",
+            "type": "Subtract",
+            "x": 2540,
+            "y": 0,
+            "inputs": {
+              "A": "layers",
+              "B": "threshold"
+            },
+            "value": 1,
+            "name": "Subtract"
+          },
+          {
+            "id": "edge",
+            "type": "Abs",
+            "x": 2794,
+            "y": 0,
+            "inputs": {
+              "Input": "center"
+            },
+            "value": 1,
+            "name": "Abs"
+          },
+          {
+            "id": "zero",
+            "type": "Scalar",
+            "x": 3048,
+            "y": -328,
+            "inputs": {},
+            "value": 0,
+            "name": "Scalar"
+          },
+          {
+            "id": "cracksWidth",
+            "type": "Scalar",
+            "x": 3048,
+            "y": 0,
+            "inputs": {},
+            "value": 0.0095,
+            "name": "Scalar"
+          },
+          {
+            "id": "cracksFade",
+            "type": "SmoothStep",
+            "x": 3302,
+            "y": -164,
+            "inputs": {
+              "Value": "edge",
+              "Min": "zero",
+              "Max": "cracksWidth"
+            },
+            "value": 1,
+            "name": "SmoothStep"
+          },
+          {
+            "id": "cracks",
+            "type": "OneMinus",
+            "x": 3556,
+            "y": -164,
+            "inputs": {
+              "Input": "cracksFade"
+            },
+            "value": 1,
+            "name": "OneMinus"
+          },
+          {
+            "id": "softWidth",
+            "type": "Scalar",
+            "x": 3048,
+            "y": 328,
+            "inputs": {},
+            "value": 0.049,
+            "name": "Scalar"
+          },
+          {
+            "id": "softFade",
+            "type": "SmoothStep",
+            "x": 3302,
+            "y": 164,
+            "inputs": {
+              "Value": "edge",
+              "Min": "zero",
+              "Max": "softWidth"
+            },
+            "value": 1,
+            "name": "SmoothStep"
+          },
+          {
+            "id": "soft",
+            "type": "OneMinus",
+            "x": 3556,
+            "y": 164,
+            "inputs": {
+              "Input": "softFade"
+            },
+            "value": 1,
+            "name": "OneMinus"
+          },
+          {
+            "id": "core",
+            "type": "VectorParameter",
+            "x": 3556,
+            "y": -492,
+            "inputs": {},
+            "value": "#ffbe46",
+            "name": "炽热颜色"
+          },
+          {
+            "id": "coreGain",
+            "type": "Parameter",
+            "x": 3556,
+            "y": -328,
+            "inputs": {},
+            "value": 4.25,
+            "name": "亮部强度"
+          },
+          {
+            "id": "hotGain",
+            "type": "Multiply",
+            "x": 3810,
+            "y": -328,
+            "inputs": {
+              "A": "core",
+              "B": "coreGain"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "yellow",
+            "type": "Multiply",
+            "x": 4064,
+            "y": -164,
+            "inputs": {
+              "A": "cracks",
+              "B": "hotGain"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "emberGain",
+            "type": "Parameter",
+            "x": 3556,
+            "y": 492,
+            "inputs": {},
+            "value": 1.9,
+            "name": "余热强度"
+          },
+          {
+            "id": "warmGain",
+            "type": "Multiply",
+            "x": 3810,
+            "y": 328,
+            "inputs": {
+              "A": "ember",
+              "B": "emberGain"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "orange",
+            "type": "Multiply",
+            "x": 4064,
+            "y": 164,
+            "inputs": {
+              "A": "soft",
+              "B": "warmGain"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "fresnel",
+            "type": "Fresnel",
+            "x": 4064,
+            "y": 492,
+            "inputs": {},
+            "value": 4.7,
+            "name": "Fresnel"
+          },
+          {
+            "id": "rim",
+            "type": "VectorParameter",
+            "x": 3810,
+            "y": 656,
+            "inputs": {},
+            "value": "#ff5807",
+            "name": "边缘颜色"
+          },
+          {
+            "id": "gain",
+            "type": "Parameter",
+            "x": 3810,
+            "y": 902,
+            "inputs": {},
+            "value": 5.2,
+            "name": "轮廓强度"
+          },
+          {
+            "id": "rimGain",
+            "type": "Multiply",
+            "x": 4064,
+            "y": 656,
+            "inputs": {
+              "A": "rim",
+              "B": "gain"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "rimColor",
+            "type": "Multiply",
+            "x": 4572,
+            "y": 492,
+            "inputs": {
+              "A": "fresnel",
+              "B": "rimGain"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "drift",
+            "type": "Subtract",
+            "x": 762,
+            "y": -328,
+            "inputs": {
+              "A": "normal",
+              "B": "flow"
+            },
+            "value": 1,
+            "name": "Subtract"
+          },
+          {
+            "id": "temperature",
+            "type": "Noise",
+            "x": 1016,
+            "y": -328,
+            "inputs": {
+              "Position": "drift"
+            },
+            "value": 1.47,
+            "name": "Noise"
+          },
+          {
+            "id": "cool",
+            "type": "Scalar",
+            "x": 1270,
+            "y": -451,
+            "inputs": {},
+            "value": 0.26,
+            "name": "Scalar"
+          },
+          {
+            "id": "warm",
+            "type": "Scalar",
+            "x": 1270,
+            "y": -230,
+            "inputs": {},
+            "value": 0.73,
+            "name": "Scalar"
+          },
+          {
+            "id": "regions",
+            "type": "SmoothStep",
+            "x": 1524,
+            "y": -328,
+            "inputs": {
+              "Value": "temperature",
+              "Min": "cool",
+              "Max": "warm"
+            },
+            "value": 1,
+            "name": "SmoothStep"
+          },
+          {
+            "id": "contrast",
+            "type": "Parameter",
+            "x": 1778,
+            "y": -533,
+            "inputs": {},
+            "value": 1.875,
+            "name": "亮区增益"
+          },
+          {
+            "id": "localHeat",
+            "type": "Multiply",
+            "x": 2032,
+            "y": -328,
+            "inputs": {
+              "A": "regions",
+              "B": "contrast"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "ambient",
+            "type": "Parameter",
+            "x": 2032,
+            "y": -164,
+            "inputs": {},
+            "value": 0.095,
+            "name": "暗区保留"
+          },
+          {
+            "id": "thermal",
+            "type": "Add",
+            "x": 2286,
+            "y": -328,
+            "inputs": {
+              "A": "localHeat",
+              "B": "ambient"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "lava",
+            "type": "Add",
+            "x": 4318,
+            "y": 0,
+            "inputs": {
+              "A": "yellow",
+              "B": "orange"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "emissive",
+            "type": "Multiply",
+            "x": 4572,
+            "y": -82,
+            "inputs": {
+              "A": "lava",
+              "B": "thermal"
+            },
+            "value": 1,
+            "name": "Multiply"
+          },
+          {
+            "id": "emission",
+            "type": "Add",
+            "x": 4826,
+            "y": 164,
+            "inputs": {
+              "A": "emissive",
+              "B": "rimColor"
+            },
+            "value": 1,
+            "name": "Add"
+          },
+          {
+            "id": "surface",
+            "type": "VectorParameter",
+            "x": 4826,
+            "y": -295,
+            "inputs": {},
+            "value": "#1d080d",
+            "name": "基色"
+          },
+          {
+            "id": "out",
+            "type": "Output",
+            "x": 5080,
+            "y": 0,
+            "inputs": {
+              "base": "surface",
+              "emission": "emission"
+            },
+            "value": 1,
+            "name": "Output"
+          }
+        ]
+      }
+    ],
+    "assets": []
+  },
+  "systemCurves": {},
+  "parameters": {},
+  "user": {
+    "Intensity": 1,
+    "Wind": [
+      0,
+      0,
+      0
+    ]
+  },
+  "userTypes": {
+    "Intensity": "float",
+    "Wind": "vec3"
+  },
+  "state": {
+    "mode": "self",
+    "loop": "infinite",
+    "response": "complete",
+    "loops": 3,
+    "duration": 3.6,
+    "delay": 0,
+    "interval": 0,
+    "rateScale": 1,
+    "firstOnly": true,
+    "probability": 1,
+    "burstTime": 0,
+    "lifeRandom": 0,
+    "ageScale": 1,
+    "kill": true,
+    "initialAge": 0,
+    "warmup": 0
+  },
+  "library": [],
+  "scripts": [],
+  "scene": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "environment": "space",
+    "ground": -1.3,
+    "brightness": 1,
+    "bounds": false,
+    "objects": []
+  },
+  "sequence": {
+    "start": 0,
+    "end": 3.6,
+    "mode": "desired",
+    "speed": 1,
+    "fps": 60,
+    "snap": true,
+    "tracks": []
+  },
+  "swarmfx": {
+    "version": 1,
+    "files": {}
+  }
+}
